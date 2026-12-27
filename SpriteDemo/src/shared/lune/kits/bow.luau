@@ -844,12 +844,10 @@ local function glide(g)
 		-- (몸을 그린 자리에 붙인다 — 순간이동으로 한 걸음 앞서 간 자리에 그리면 바람이 얼굴 앞에 나왔다 · S859)
 		blitF(ctx, g.art.bw_wind, WINDF[if k < 0.15 then 1 elseif k < 0.62 then 2 else 3], (hero.drawX or hero.x) - dir * 2, (hero.drawY or hero.y) - CHEST - 2, dir < 0, if k > 0.75 then (1 - k) / 0.25 else 1)
 	end, { back = true })
-	for i = 0, steps - 1 do
+	local from, to = g.blink(total, steps, 0.03) -- 몸은 여기서 한 번에(텔레포트 — 사이의 것에 맞지 않는다: 2026-12-27 S869) · 아래는 지나는 자리의 잔상
+	for i = 0, steps - 1, 2 do
 		g.after(i * 0.03, function()
-			if i % 2 == 0 then
-				g.ghost((g.dashTone or g.tone).n)
-			end
-			g.teleport(g.fwd(total / steps))
+			g.ghost((g.dashTone or g.tone).n, from + (to - from) * i / steps)
 		end)
 	end
 end

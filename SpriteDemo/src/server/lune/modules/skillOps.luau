@@ -179,6 +179,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		-- 쓴 자리: 서버가 아는 자리와 크게 다르지 않으면 화면이 말한 자리를 받아 적는다(이동 몫 안에서) — 받아 주지 않는 기술이면 되돌린다(2026-10-18 검토)
 		local ox, oy, ob = hero.x, hero.y, s.moveBudget
 		skillPlace(s, x, y)
+		local fromX, fromY = hero.x, hero.y -- (이동기는 시작하는 순간 몸이 도착한 자리에 있다 — 다른 사람들에게는 떠난 자리를 알린다: 아래 Act · 2026-12-27 S869)
 		local ok, lv, enh = roomOf(key).caster:begin(hero, id, seg, matesIn(key, hero), { hot = if typeof(hot) == "boolean" then hot else nil, claim = if typeof(hot) == "number" then hot else nil }) -- claim = 화면이 센 모은 단계(2026-11-11 밤 — Kit.chargeClaim)
 		if not ok then
 			hero.dir = was
@@ -195,6 +196,9 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		--  서버가 그 스킬을 돌리며 g.move · g.teleport를 부른 적이 있는 것. 처음 쓰는 때는 그 순간에 hero.warpMark가 선다)
 		if Caster.MOVERS[id] then
 			hero.warpAt = now
+			if castDef.type ~= "move" then
+				hero.warpShort = nil -- (앞서 쓴 텔레포트의 표시 — 이 스킬은 멀리 간 자리를 받는다)
+			end
 		end
 		if seg == 1 and castDef.type == "awaken" then
 			require(lune.sim.awaken).used(roomOf(key), hero, id, now) -- 각성기: 무적(guard초) · 다시 쓰기 60초 · 보스와의 싸움이면 그 싸움 동안 잠근다(2026-11-14)
@@ -210,7 +214,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		local actLv = (if actKit and actKit.actLv then actKit.actLv(hero.skills, id) else nil) or lv or 0
 		for _, other in inRoom(key) do
 			if other ~= s then
-				fire("Act", other.player, hero.id, id, seg, hero.x, hero.y, dir, actLv, enh == true, Kit.mode(hero)) -- (끝 = 사출기의 모습 — 무니의 모드, 2026-11-19) -- (enh = 강화판 — 그 사람들의 화면도 강화판을 그린다)
+				fire("Act", other.player, hero.id, id, seg, if castDef.type == "move" then fromX else hero.x, if castDef.type == "move" then fromY else hero.y, dir, actLv, enh == true, Kit.mode(hero)) -- (끝 = 사출기의 모습 — 무니의 모드, 2026-11-19) -- (enh = 강화판 — 그 사람들의 화면도 강화판을 그린다)
 			end
 		end
 		if enh then

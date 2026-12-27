@@ -439,6 +439,23 @@ local function makeG(self, a)
 		end
 		return true
 	end
+	-- 텔레포트(3차 이동기 — 2026-12-27 S869): 몸은 이 순간 도착한 자리로 옮긴다(서버도 같은 셈 — Physics.blink) → 떠난 자리, 닿은 자리.
+	--  그리는 자리만 every초마다 steps번에 나눠 간다(아래 Cast.glideX — 그 전과 같은 모습). 남의 몸은 서버가 알려 주는 자리를 이어 그린다(othersView)
+	function g.blink(d: number, steps: number, every: number): (number, number)
+		local x0 = a.x
+		if a.echo then
+			return x0, x0
+		end
+		if a.own and self.control then
+			local from, to = self.control.blink(a.dir * d)
+			if not from then
+				return x0, x0
+			end
+			a.glide = { x0 = from, x1 = to, t = 0, steps = steps, every = every }
+			return from, to
+		end
+		return x0, if self.scene then P.blink(self.scene, x0, a.y, a.dir * d) else x0 + a.dir * d
+	end
 	-- 버프 · 스킬 레벨 · 졸개의 표시: 서버가 정한 것을 읽기만 한다
 	function g.buff(_id, _dur) end
 	function g.has(id: string): boolean
@@ -468,10 +485,10 @@ local function makeG(self, a)
 	function g.chargeMax(): number
 		return if a.kit and a.kit.chargeMax then a.kit.chargeMax(g) else 2
 	end
-	function g.ghost(color)
+	function g.ghost(color, x: number?) -- x = 그 자리에(없으면 지금 몸의 자리 — 이동기가 지나는 자리마다 남긴다: 2026-12-27 S869)
 		local p = a.pose
 		if p and self.effects then
-			self.effects:ghost(a.who, p.clip, p.f + 1, a.x, a.y, a.dir, Color3.fromRGB(bit32.rshift(color or a.tone.n, 16), bit32.band(bit32.rshift(color or a.tone.n, 8), 255), bit32.band(color or a.tone.n, 255)), a.kit and a.kit.size) -- (size = 줄여 그리는 직업 — 잔상도 그 크기)
+			self.effects:ghost(a.who, p.clip, p.f + 1, x or a.x, a.y, a.dir, Color3.fromRGB(bit32.rshift(color or a.tone.n, 16), bit32.band(bit32.rshift(color or a.tone.n, 8), 255), bit32.band(color or a.tone.n, 255)), a.kit and a.kit.size) -- (size = 줄여 그리는 직업 — 잔상도 그 크기)
 		end
 	end
 	-- 잔상을 아무 자리에(리븐의 잔영 베기 — 2026-10-30): 그 동작의 f째 장(0부터)을 (x, y)에 한 색으로 남긴다(잔상처럼 옅어진다)
@@ -593,6 +610,21 @@ function Cast:summonLeft(a: any, id: string): number
 		end
 	end
 	return left
+end
+
+-- 텔레포트한 몸(g.blink)을 그리는 가로 자리: 몸(x)은 이미 도착해 있고, 그림만 every초마다 한 걸음씩 steps번에 나눠 따라간다. 다 갔거나 몸이 그 자리를 떠났으면(끌려감 · 되돌림 · 맵을 옮김) 몸의 자리
+function Cast.glideX(a, x: number, dt: number): number
+	local gl = a.glide
+	if not gl then
+		return x
+	end
+	gl.t += dt
+	local i = floor(gl.t / gl.every + 1e-6) + 1
+	if i >= gl.steps or abs(x - gl.x1) > 8 then
+		a.glide = nil
+		return x
+	end
+	return gl.x0 + (gl.x1 - gl.x0) * i / gl.steps
 end
 
 -- 그 사람의 몸을 그린다 — 버프가 입히는 모습까지(시험 탭이 몸을 그리는 그 줄들):

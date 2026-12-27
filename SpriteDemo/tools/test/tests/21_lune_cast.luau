@@ -1332,6 +1332,9 @@ do -- 살라맨더 리마스터의 그림(2026-11-30): 모든 기술 · 몸을 �
 			mobs = function()
 				return { mob }
 			end,
+			blink = function(d) -- (텔레포트 — 2026-12-27 S869: 떠난 자리, 닿은 자리)
+				return 0, d
+			end,
 		}, { __index = function()
 			return noop
 		end })

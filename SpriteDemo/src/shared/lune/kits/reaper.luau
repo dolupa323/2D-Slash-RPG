@@ -330,18 +330,17 @@ function hands(g)
 end
 
 -- 망령 돌진(3차 이동기 — 2026-10-25 사용자 "리퍼도 망령돌진 일반 이동기로 변경하고 사냥기 추가하자 리븐작업한것처럼"): 피해는 없다(리븐 연쇄 순보와 같게 — 마스터 5 · 다시 쓰기 5초 · 공중에서도).
---  유령처럼 몸이 비치며 앞으로 미끄러진다 — 아주 짧은 순간이동을 steps번(0.03초마다 · 지나는 자리마다 잔상) · 바닥을 긁는 자국 · 끝에서 작은 영혼 불씨. 거리(모두 합친 것)는 스킬 레벨마다(공방 combat.js의 MOVECAST → moveCast.dist)
+--  유령처럼 몸이 비치며 앞으로 미끄러진다 — 한 번의 텔레포트(2026-12-27 S869: g.blink — 그 전에는 아주 짧은 순간이동 steps번이라 사이의 것에 맞았다)를 steps번에 나눠 그린다(0.03초마다 · 지나는 자리마다 잔상) · 바닥을 긁는 자국 · 끝에서 작은 영혼 불씨. 거리(모두 합친 것)는 스킬 레벨마다(공방 combat.js의 MOVECAST → moveCast.dist)
 function ghostRush(g)
 	local mc = COMBAT.moveCast and COMBAT.moveCast.rp_drag
 	local steps = if mc then mc.steps else 6
 	local total = if mc then mc.dist[math.clamp(g.sk("rp_drag"), 1, #mc.dist)] else 90
 	local tone = g.tone
+	local from, to = g.blink(total, steps, 0.03) -- 몸은 여기서 한 번에(텔레포트 — 사이의 것에 맞지 않는다: S869) · 아래는 지나는 자리의 그림
 	for i = 0, steps - 1 do
 		g.after(i * 0.03, function()
-			local x0 = g.x
-			g.ghost()
-			g.teleport(g.fwd(total / steps))
-			local x1, y = g.x, R(g.y) - 1
+			local x0, x1, y = from + (to - from) * i / steps, from + (to - from) * (i + 1) / steps, R(g.y) - 1
+			g.ghost(nil, x0)
 			g.fx.add(0.4, function(ctx, k) -- 바닥을 긁는 자국
 				ctx:style(if k < 0.4 then tone.l else tone.n)
 				ctx:rect(R(min(x0, x1)), y, max(1, R(abs(x1 - x0))), 1)
@@ -349,7 +348,7 @@ function ghostRush(g)
 		end)
 	end
 	g.after(steps * 0.03, function()
-		g.fx.shards(g.x, g.y - 10, 5, tone, { kind = "dot", up = 40, speed = 30, life = 0.35 })
+		g.fx.shards(to, g.y - 10, 5, tone, { kind = "dot", up = 40, speed = 30, life = 0.35 })
 	end)
 end
 -- ---------- 2026-10-31 리퍼 리마스터의 그림(공방 kits/reaper.js와 같다) ----------

@@ -957,6 +957,16 @@ local function enterScene(key: string, x: number, y: number, room)
 			state.reportT = REPORT -- 옮긴 자리를 바로 알린다
 			return tx
 		end,
+		-- 텔레포트(3차 이동기 — 2026-12-27 S869): 지금 자리에서 가로로 dx만큼 한 번에(벽 앞에 선다 — 서버 caster.luau와 같은 셈) → 떠난 자리, 닿은 자리
+		blink = function(dx: number): (number?, number?)
+			if state.dead then
+				return nil, nil
+			end
+			local from = state.body.x
+			state.body.x = P.blink(SCENES.scenes[state.sceneKey], from, state.body.y, dx)
+			state.reportT = REPORT -- 옮긴 자리를 바로 알린다
+			return from, state.body.x
+		end,
 	}
 	syncKit()
 	-- 방에 서 있는 달 수정(무니)
@@ -2849,7 +2859,8 @@ local function draw(dt: number)
 	local cast, me = state.cast, state.actor
 	-- 몸을 그린다 — 버프가 입히는 모습까지(거신의 두 배 · 비치는 몸 · 실루엣 · 윤곽을 따라 도는 빛 · 얹는 색): cast.luau의 look
 	-- 탈것: 탄 동안 영웅은 서기 모습으로 앉는 자리에(사다리 위 · 기술 중 · 쓰러짐에는 탈것을 감추고 제 동작 그대로 — rideView.luau)
-	local hx, hy = body.x, body.y
+	local hx, hy = Cast.glideX(me, body.x, dt), body.y -- (텔레포트한 몸은 이미 도착해 있고 그림만 나눠 따라간다 — 2026-12-27 S869)
+	local glideX = hx
 	-- 의자(2026-12-18 S799 — chairView.luau): 앉아 있으면 그 자리에 서기 모습으로 · 의자가 보는 쪽으로(앉은 동안 탈것은 감춘다 — 서버가 내린다)
 	local seatX, seatY, seatD = nil, nil, nil
 	if state.chairs and not state.dead and not sk then
@@ -2861,7 +2872,7 @@ local function draw(dt: number)
 		-- (맞음은 뺐다 — 2026-12-03 플레이어 제보 「쿠폰으로 받은 펫이 공격받으면 사라졌다 생겼다 해요」: 맞을 때마다 0.25초 탈것을 감추고 영웅을 땅에 세워 깜빡여 보였다. 이제 탄 채 맞은 깜빡임만)
 		local hide = body.climb ~= nil or sk ~= nil or state.dead or seatX ~= nil
 		-- 내 펫은 떨어진 것에 닿으면 서버에 알린다(PetPick — 서버가 거리 · 주인을 확인하고 줍는다)
-		local rx, ry, rs = state.ride:update(state.now, dt, body.x, body.y, state.dir, math.abs(body.vx or 0) > 1, not body.ground, hide, state.fx and state.fx.drops, petPick)
+		local rx, ry, rs = state.ride:update(state.now, dt, glideX, body.y, state.dir, math.abs(body.vx or 0) > 1, not body.ground, hide, state.fx and state.fx.drops, petPick)
 		state.actor.rideSize = rs -- 탄 동안 영웅을 작게(cast.luau의 look이 곱한다 · 내리면 nil)
 		if rx then
 			hx, hy = rx, ry
@@ -2892,7 +2903,7 @@ local function draw(dt: number)
 	else
 		state.grave.Visible = false
 	end
-	me.x, me.y, me.dir, me.ground, me.vx, me.vy = body.x, body.y, state.dir, body.ground, body.vx or 0, body.vy or 0
+	me.x, me.y, me.dir, me.ground, me.vx, me.vy = glideX, body.y, state.dir, body.ground, body.vx or 0, body.vy or 0
 	if state.me then
 		me.skills = state.me.skills
 		me.toggle = state.me.kit ~= nil and state.me.kit.on == true
@@ -2972,7 +2983,7 @@ local function draw(dt: number)
 			seatUp = math.max(0, -(m.seat.dy or 0))
 		end
 	end
-	state.view:update(body.x, body.y, state.now, body.ground, body.lift ~= nil, body.flying == true, seatUp) -- (바람 기둥을 타는 동안은 위를 넓게 — 2026-12-09 S698)
+	state.view:update(glideX, body.y, state.now, body.ground, body.lift ~= nil, body.flying == true, seatUp) -- (바람 기둥을 타는 동안은 위를 넓게 — 2026-12-09 S698)
 	HallStones.update()
 	require(script.Parent.rankStatues).update()
 	-- 스마트폰의 상호작용 단추가 지금 할 일: 떨어진 물건 → 문 → 주민의 차례로 가까운 것
@@ -3080,7 +3091,7 @@ local function draw(dt: number)
 	end
 	-- 이름표(발밑): 모두 제 주인의 발밑 그 자리에 둔다 — 옮기지 않는다(사용자 2026-10-07: 내 이름이 주민 이름 아래로 밀려 내려가던 것).
 	--  겹치면 앞선 것만 보인다: 내 것 → 다른 사람들 → 주민 · 문 → 다친 졸개
-	local tags = { { x = Overlay.x(state.seatX or body.x) - math.floor(state.tag.Width / 2), y = Overlay.y(body.y) + Others.TAG_DOWN, w = state.tag.Width, frame = state.tag.Frame, move = true } }
+	local tags = { { x = Overlay.x(state.seatX or glideX) - math.floor(state.tag.Width / 2), y = Overlay.y(body.y) + Others.TAG_DOWN, w = state.tag.Width, frame = state.tag.Frame, move = true } }
 	for _, t in state.others:tags() do
 		t.move = true
 		table.insert(tags, t)

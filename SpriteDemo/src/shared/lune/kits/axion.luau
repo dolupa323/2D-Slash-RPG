@@ -456,15 +456,15 @@ local function assault(g)
 	local steps = if mc then mc.steps else 6
 	local total = if mc then mc.dist[math.clamp(g.sk("ax_leap"), 1, #mc.dist)] else 90
 	local tone = g.tone
+	local from, to = g.blink(total, steps, 0.03) -- 몸은 여기서 한 번에(텔레포트 — 사이의 것에 맞지 않는다: 2026-12-27 S869) · 아래는 지나는 자리의 그림
 	for i = 0, steps - 1 do
 		g.after(i * 0.03, function()
-			g.ghost()
-			g.teleport(g.fwd(total / steps))
-			g.fx.shards(g.x - g.dir * 6, g.y - 1, 2, tone, { kind = "dot", dir = -g.dir, spread = 0.5, speed = 50, up = 30, life = 0.3 })
+			g.ghost(nil, from + (to - from) * i / steps)
+			g.fx.shards(from + (to - from) * (i + 1) / steps - g.dir * 6, g.y - 1, 2, tone, { kind = "dot", dir = -g.dir, spread = 0.5, speed = 50, up = 30, life = 0.3 })
 		end)
 	end
 	g.after(steps * 0.03, function()
-		g.fx.ring(g.fwd(10), g.y, 3, 18, tone, { life = 0.2 })
+		g.fx.ring(to + g.dir * 10, g.y, 3, 18, tone, { life = 0.2 })
 		g.shake(1, 0.08)
 	end)
 end

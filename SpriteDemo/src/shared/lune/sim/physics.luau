@@ -50,6 +50,24 @@ function P.solidBox(scene, x: number, y: number): boolean
 	return false
 end
 
+-- 텔레포트(3차 이동기 다섯 — 2026-12-27 S869 사용자 "순수 이동기 … 리퍼로 치면 3차 망령돌진 이런거 텔포판정 들어가야해 … 중간에 데미지입는 기물이있으면 뛰어넘는개념 그 기물데미지가안들어오는거지"):
+--  (x, y)에서 가로로 dx만큼 한 번에 옮긴 자리. 사이는 지나지 않는다 — 가시 · 장판 · 탄 · 보스의 패턴은 모두 몸이 서 있는 자리만 보므로, 사이에 있는 것에는 맞지 않는다.
+--  막힌 칸(벽 · 턱)은 넘지 못하고 그 바로 앞에 선다(닫힌 길 · 맵의 순서를 건너뛰지 않게 — 제가 정한 것) · 맵의 좌우 밖으로는 나가지 않는다. 화면(boot.luau)과 서버(caster.luau)가 같은 셈을 쓴다
+P.BLINK = 2 -- 막힌 칸을 이 간격(점)으로 찾는다
+function P.blink(scene, x: number, y: number, dx: number): number
+	local dir = if dx < 0 then -1 else 1
+	local left, at = math.abs(dx), x
+	while left > 0 do
+		local step = math.min(P.BLINK, left)
+		local nx = math.clamp(at + dir * step, 8, scene.w * T - 8)
+		if nx == at or P.solidBox(scene, nx, y) then
+			break
+		end
+		at, left = nx, left - step
+	end
+	return at
+end
+
 -- 몸이 막힌 칸 안에 끼었으면 가장 가까운 빈 자리를 돌려준다(끼지 않았으면 그대로). 위가 먼저다: 칸의 윗면마다 올려 보고(그 땅 위에 선다),
 --  옆으로 가는 것은 두 배 먼 것으로 친다. 맵의 좌우 밖으로는 꺼내지 않는다.
 --  사용자 2026-10-21(폰): "대쉬하다가 맵을뚫고 낑기는 현상 발생합니다" — 끼면 걷기 · 뛰기 · 대쉬가 모두 막혀 그 자리에서 움직이지 못했다.

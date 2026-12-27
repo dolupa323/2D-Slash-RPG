@@ -667,6 +667,7 @@ local function makeG(self, a)
 			Caster.MOVERS[id] = true
 		end
 		if not self.dry and not self.probe then
+			hero.warpShort = nil
 			hero.warpMark = self.room.time -- 옮긴 때(방의 시계) — 서버는 이때부터 WARP_TIME초 안의 첫 보고에만 먼 자리를 받는다(2026-10-25: 전에는 true라 몇 초 뒤의 보고도 받았다)
 		end
 	end
@@ -715,6 +716,25 @@ local function makeG(self, a)
 			end
 		end
 		return true
+	end
+	-- 텔레포트(3차 이동기 — 2026-12-27 S869): 보는 쪽으로 d점을 한 번에 옮긴다(셈 = Physics.blink — 벽 앞에 선다) → 떠난 자리, 닿은 자리.
+	--  서버의 몸은 이 순간 도착한 자리에 있다: 사이의 가시 · 장판 · 탄 · 패턴에 맞지 않는다. 화면은 every초마다 steps번에 나눠 미끄러지는 모습을 그린다(cast.luau의 g.blink — 그 전에는 서버도 그렇게 나눠 옮겨 사이의 것에 맞았다)
+	function g.blink(d: number, steps: number, every: number): (number, number)
+		local x0 = hero.x
+		if echoing() then
+			return x0, x0
+		end
+		local x1 = if room.scene then Physics.blink(room.scene, x0, hero.y, hero.dir * d) else x0 + hero.dir * d
+		if not g.teleport(x1) then
+			return x0, x0
+		end
+		if not self.dry and not self.probe then
+			hero.warpShort = true -- (서버가 이미 도착한 자리를 안다 — 뒤따르는 먼 보고는 보통의 한도(MOVE_SLACK)까지만 받는다: world.luau onMove)
+		end
+		if hero.pass and hero.pass.link then
+			hero.pass.link += (steps - 1) * every -- (리븐 그림자 일격의 연계 시간: 그 전처럼 마지막 순간이동부터 센다)
+		end
+		return x0, x1
 	end
 	function g.shade(_clip, _f, _x, _y, _dir, _color) end -- 잔상(화면만)
 	function g.drag(m, x: number)

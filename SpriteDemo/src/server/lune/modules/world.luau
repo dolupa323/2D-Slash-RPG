@@ -1722,7 +1722,7 @@ local function onMove(player, x: number, y: number, dir: number, key: any)
 	local windOk = require(lune.sim.wind).within(scene, hero.x, hero.y, x, y) -- (맨 위의 local로 두지 않는다 — 이 파일은 맨 위 이름이 200개에 닿아 있다)
 	if not trusted and not jumpedOk and not atSpawn and (dx > MOVE_SLACK or dy > MOVE_SLACK * 2 or (not windOk and (dx > s.moveBudget or up > s.upBudget))) then
 		-- 순간이동하는 스킬을 쓴 직후에는 받는다(그 스킬이 갈 수 있는 거리 안에서) — 한 번 쓰면 한 번만(2026-10-18 검토: 보고마다 받아 1.5초 동안 끝없이 갔다)
-		local warped = hero.warpAt ~= nil and World.now - hero.warpAt <= WARP_TIME and math.abs(x - hero.x) <= WARP_SLACK and math.abs(y - hero.y) <= MOVE_SLACK * 2
+		local warped = hero.warpAt ~= nil and World.now - hero.warpAt <= WARP_TIME and math.abs(x - hero.x) <= (if hero.warpShort then MOVE_SLACK else WARP_SLACK) and math.abs(y - hero.y) <= MOVE_SLACK * 2
 		if warped then
 			hero.warpAt = nil
 		else

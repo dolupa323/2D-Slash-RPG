@@ -1693,19 +1693,23 @@ do
 	x1 = hc.x
 	hc.skills.ax_leap = math.max(hc.skills.ax_leap or 0, 1)
 	hc.cds.ax_leap = nil
+	-- (2026-12-27 S869: 돌격은 텔레포트다 — 쓰는 순간 서버의 몸이 도착한 자리에 있다. 화면의 보고도 그 자리이므로, 뒤따르는 먼 보고는 보통의 한도(90)까지만 받는다)
+	table.clear(sent)
 	handlers.Skill(pc, "ax_leap", 1, hc.x, hc.y, 1)
-	handlers.Move(pc, x1 + 200, hc.y, 1)
-	eq(hc.x, x1 + 200, "몸을 옮기는 스킬을 쓴 직후에는 멀리 간 자리도 받는다")
-	handlers.Move(pc, x1 + 400, hc.y, 1)
-	-- (되돌려 보낼 때 서버가 아는 자리가 땅 속이면 가장 가까운 빈 자리로 꺼낸다 — 2026-10-21. 이 시험의 x1 + 200은 사냥터의 턱에 조금 걸려 2점 옮겨진다)
-	expect(hc.x ~= x1 + 400 and math.abs(hc.x - (x1 + 200)) <= 16, ("한 번 쓰면 한 번만(이어서 또 멀리 간 자리는 받지 않는다) — %s"):format(tostring(hc.x)))
+	local leapTo = x1 + COMBAT.moveCast.ax_leap.dist[hc.skills.ax_leap]
+	eq(hc.x, leapTo, "돌격: 쓰는 순간 서버의 몸은 도착한 자리에 있다")
+	expect(#got("Act", pw) == 0 or got("Act", pw)[1].args[4] == x1, "같은 맵의 다른 사람에게는 떠난 자리를 알린다")
+	handlers.Move(pc, leapTo, hc.y, 1)
+	eq(hc.x, leapTo, "화면이 알린 도착한 자리를 받는다")
+	handlers.Move(pc, leapTo + 200, hc.y, 1)
+	expect(math.abs(hc.x - leapTo) <= 16, ("그 뒤의 먼 자리는 받지 않는다 — %s"):format(tostring(hc.x)))
 	expect(not req("ReplicatedStorage/shared/lune/sim/physics").solidBox(SCENES.scenes[sc.scene], hc.x, hc.y), "되돌려 보낸 자리는 땅 속이 아니다")
 	run(2)
 	hc.x = x1
 	hc.cds.ax_leap = nil
 	handlers.Skill(pc, "ax_leap", 1, hc.x, hc.y, 1)
 	handlers.Move(pc, x1 + 300, hc.y, 1)
-	eq(hc.x, x1, "그래도 너무 멀면 받지 않는다")
+	eq(hc.x, leapTo, "그래도 너무 멀면 받지 않는다(돌격이 옮긴 자리 그대로)")
 	run(2)
 	local before = hc.x -- (돌격은 서버가 몸을 앞으로 옮긴다 — 2026-10-25 도약 강타가 이동기 「돌격」이 됐다)
 	handlers.Move(pc, hc.x + 200, hc.y, 1)

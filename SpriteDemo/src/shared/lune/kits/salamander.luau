@@ -775,17 +775,16 @@ local function fireRush(g)
 	local steps = if mc then mc.steps else 6
 	local total = if mc then mc.dist[math.clamp(g.sk("sl_rush"), 1, #mc.dist)] else 90
 	local tone = g.tone
+	local from, to = g.blink(total, steps, 0.03) -- 몸은 여기서 한 번에(텔레포트 — 사이의 것에 맞지 않는다: 2026-12-27 S869) · 아래는 지나는 자리의 그림
 	for i = 0, steps - 1 do
 		g.after(i * 0.03, function()
-			local x0 = g.x
-			g.ghost()
-			g.teleport(g.fwd(total / steps))
-			g.fx.shards((x0 + g.x) / 2, g.y - 2, 2, tone, flameWith({ speed = 12, up = 30, life = 0.35 }))
+			g.ghost(nil, from + (to - from) * i / steps)
+			g.fx.shards(from + (to - from) * (i + 0.5) / steps, g.y - 2, 2, tone, flameWith({ speed = 12, up = 30, life = 0.35 }))
 		end)
 	end
 	g.after(steps * 0.03, function()
-		g.fx.pop(g.fwd(6), g.y - 8, tone, { r = 6, life = 0.16 })
-		g.fx.shards(g.x, g.y - 8, 6, tone, flame)
+		g.fx.pop(to + g.dir * 6, g.y - 8, tone, { r = 6, life = 0.16 })
+		g.fx.shards(to, g.y - 8, 6, tone, flame)
 	end)
 end
 -- 작열권(2차 보스기 — 2026-10-25 사용자 "샐래맨더도 불꽃돌진 일반이동기로 쿨타임달고 보스기 추가 … 액시온도 도약강타 일반 이동기로 바꾸고 앞으로 돌진하는스킬로 바꾸고 쿨타임달고 보스기 새로 만들어"): 주먹을 크게 내질러(punch 6장) 앞의 적에 박고(한 번) · 0.12초 뒤 그 자리에서 한 번 더.

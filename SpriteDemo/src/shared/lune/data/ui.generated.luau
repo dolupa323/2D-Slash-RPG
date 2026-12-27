@@ -380,7 +380,7 @@ return {
 			top = 40,
 			btnW = 64,
 			idle = 5,
-			words = { title = "피해 측정", total = "누적 피해", time = "잰 시간", dps = "초당 피해", top = "가장 큰 한 방", reset = "초기화", hint = "수련 인형을 치면 재기 시작합니다", done = "{n}초 동안 치지 않아 멈췄습니다", cd = "다시 쓰기 초기화" },
+			words = { title = "피해 측정", total = "누적 피해", time = "잰 시간", dps = "초당 피해", top = "가장 큰 한 방", reset = "초기화", hint = "수련 인형을 치면 재기 시작합니다", done = "{n}초 동안 치지 않아 멈췄습니다", cd = "쿨타임 초기화" },
 			cdH = 22,
 		},
 		skill = {

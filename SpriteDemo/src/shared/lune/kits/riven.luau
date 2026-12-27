@@ -516,14 +516,14 @@ function chainSteps(g)
 	local mc = COMBAT.moveCast and COMBAT.moveCast.rv_chain
 	local steps = if mc then mc.steps else 3
 	local total = if mc then mc.dist[math.clamp(g.sk("rv_chain"), 1, #mc.dist)] else 90
+	local from, to = g.blink(total, steps, 0.07) -- 몸은 여기서 한 번에(텔레포트 — 사이의 것에 맞지 않는다: 2026-12-27 S869) · 아래는 세 번 잇는 그림
 	for i = 0, steps - 1 do
 		g.after(i * 0.07, function()
-			local x0 = g.x
-			g.ghost()
+			local x0, x1 = from + (to - from) * i / steps, from + (to - from) * (i + 1) / steps
+			g.ghost(nil, x0)
 			g.fx.shards(x0, g.y - 8, 4, g.tone, { kind = "dot", up = 40, speed = 30, life = 0.3 })
-			g.teleport(g.fwd(total / steps))
-			g.fx.streaks((x0 + g.x) / 2, g.y - 6, 5, -g.dir, g.tone, { w = max(8, abs(g.x - x0)) })
-			g.fx.shards(g.x, g.y - 8, 3, g.tone, { kind = "dot", up = 30, speed = 20, life = 0.25 })
+			g.fx.streaks((x0 + x1) / 2, g.y - 6, 5, -g.dir, g.tone, { w = max(8, abs(x1 - x0)) })
+			g.fx.shards(x1, g.y - 8, 3, g.tone, { kind = "dot", up = 30, speed = 20, life = 0.25 })
 		end)
 	end
 end

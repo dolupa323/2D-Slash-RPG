@@ -65,7 +65,7 @@ local CDS = { 420, 390, 360, 330, 300 }
 for lv = 1, 5 do
 	eq(Buffs.cdOf({ skills = { [ID] = lv } }, ID), CDS[lv], ("Lv.%d의 다시 쓰기"):format(lv))
 	local text = COMBAT.kitEffects[ID] and COMBAT.kitEffects[ID][lv]
-	expect(typeof(text) == "string" and string.find(text, ("다시 쓰기 %d초"):format(CDS[lv]), 1, true) ~= nil and string.find(text, ("— %d초"):format(def.dur), 1, true) ~= nil, ("Lv.%d의 글 = 자료(%s)"):format(lv, tostring(text)))
+	expect(typeof(text) == "string" and string.find(text, ("쿨타임 %d초"):format(CDS[lv]), 1, true) ~= nil and string.find(text, ("— %d초"):format(def.dur), 1, true) ~= nil, ("Lv.%d의 글 = 자료(%s)"):format(lv, tostring(text)))
 end
 eq(Buffs.cdOf({ skills = {} }, "c_hero"), COMBAT.buffs.c_hero.cd, "다른 버프의 다시 쓰기는 설계 그대로")
 expect(Buffs.AILS.healBan ~= nil, "상태 이상의 칸: 회복 금지")
