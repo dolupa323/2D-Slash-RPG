@@ -283,7 +283,7 @@ do
 end
 -- 2026-10-28 사용자 "현재 매크로 방지문제가 뜨면 그걸 푸는동안 죽어버려 방지문제를 푸는동안은 무적이여야해": 몬스터 한가운데 체력 1로 20초를 서 있어도 쓰러지지 않는다
 do
-	local room = World.room(s.scene)
+	local room = World.room(s.field)
 	local mob = nil
 	for _, m in room.mobs do
 		if not m.afk and not m.away then
@@ -387,9 +387,14 @@ do
 	handlers.Party(pa, "invite", 8522)
 	handlers.Party(pb, "accept")
 	expect(World.sameParty(8521, 8522), "둘은 파티 · 같은 사냥터")
-	World.tick(1.1)
+	a.loading, b.loading = nil, nil -- (화면이 열렸다)
+	for _ = 1, 22 do
+		World.tick(0.05)
+	end
+	b.loading = nil
+	eq(a.field, b.field, "파티를 맺으면 한 사냥터로 합쳐진다(2026-12-28 S877)")
 	expect(a.macro ~= nil and b.macro ~= nil, "둘 다 매크로 확인이 시작됐다")
-	local room = World.room("hunt")
+	local room = World.room(a.field)
 	local xb0, kills = b.hero.xp, 0
 	a.hero.dmgBoost = 1000
 	for _ = 1, 80 do

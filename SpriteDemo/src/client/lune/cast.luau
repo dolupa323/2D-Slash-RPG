@@ -138,9 +138,17 @@ local function drawBurn(c, x: number, y: number, sc: number, clock: number)
 	end
 end
 
-function Cast:alive()
+-- 그 사람이 겨눌 수 있는 졸개들(2026-12-28 S877 — 사냥터 개인화): 다른 사냥터의 사람(파티가 아닌 사람)의 기술은 내 화면의 몬스터와 상관이 없다 —
+--  그 사람은 자기 몬스터를 치고 있다. 그대로 두면 남의 화살이 내 몬스터에 가 박히고, 남의 바인드가 내 몬스터를 묶은 것처럼 보였다.
+--  self.apart = othersView의 표({ [번호] = true } — 이름표 「Who」의 field가 나와 다른 사람)
+local NONE = {}
+function Cast:pack(a: any)
+	return if a and self.apart and self.apart[a.id] then NONE else self.mobView.mobs
+end
+
+function Cast:alive(a: any)
 	local out = {}
-	for _, m in self.mobView.mobs do
+	for _, m in self:pack(a) do
 		if aliveMob(m) then
 			out[#out + 1] = m
 		end
@@ -149,9 +157,9 @@ function Cast:alive()
 end
 
 -- 그 네모 안의 졸개들(시험 탭의 hitBox와 같은 몸 크기). 피해는 주지 않는다
-function Cast:box(xa: number, xb: number, ya: number, yb: number)
+function Cast:box(xa: number, xb: number, ya: number, yb: number, a: any)
 	local out = {}
-	for _, m in self.mobView.mobs do
+	for _, m in self:pack(a) do
 		if aliveMob(m) then
 			local hh, hw = if m.boss then 26 else 12, if m.boss then 12 else 7
 			local y = m.info.y
@@ -286,14 +294,14 @@ local function makeG(self, a)
 		local k = if a.scale > 1 then 1.5 else 1
 		local bx, by = ox(), oy()
 		local x0, x1 = bx + a.dir * from * k, bx + a.dir * to * k
-		local out = self:box(min(x0, x1), max(x0, x1), by - up * k, by + down)
+		local out = self:box(min(x0, x1), max(x0, x1), by - up * k, by + down, a)
 		if #out > 0 and o and o.stop and a.own and not a.echo then
 			self.stopT = max(self.stopT, o.stop) -- 멈칫: 내 타가 닿은 순간 잠깐 선다
 		end
 		return out
 	end
 	function g.hitAt(x: number, y: number, hw: number, h: number, _dmg: number, o)
-		local out = self:box(x - hw, x + hw, y - h, y + 6)
+		local out = self:box(x - hw, x + hw, y - h, y + 6, a)
 		if #out > 0 and o and o.stop and a.own and not a.echo then
 			self.stopT = max(self.stopT, o.stop)
 		end
@@ -303,13 +311,13 @@ local function makeG(self, a)
 		return true -- 피해는 서버가 준다
 	end
 	function g.mobs()
-		return self:alive()
+		return self:alive(a)
 	end
 	function g.nearest(range: number, o)
 		local bx, by = ox(), oy()
 		local from, not_, front = (o and o.from) or bx, o and o["not"], o and o.front
 		local best, bd = nil, range
-		for _, m in self:alive() do
+		for _, m in self:alive(a) do
 			local mx = m.aimX or m.x -- (부위가 있는 보스는 겨눌 자리 — 2026-11-10)
 			if m == not_ or abs(m.y - by) > 60 or (front and (mx - bx) * a.dir < -8) then
 				continue
@@ -328,7 +336,7 @@ local function makeG(self, a)
 	end
 	function g.boss()
 		local best = nil
-		for _, m in self:alive() do
+		for _, m in self:alive(a) do
 			if abs((m.aimX or m.x) - ox()) < 280 and (not best or m.max > best.max) then
 				best = m
 			end
@@ -1179,7 +1187,7 @@ function Cast:update(dt: number)
 		end
 		if p.dmg ~= 0 then
 			local boxUp, boxDown = p.up or p.h / 2, if p.up then p.down or 6 else p.h / 2 -- (서버 sim/caster.luau와 같은 셈 — S732)
-			for _, m in self.mobView.mobs do
+			for _, m in self:pack(p.owner) do
 				-- 몸의 크기: 서버와 같은 셈(2026-12-25 S860 — 그 전에는 종류와 상관없이 반폭 7 · 높이 12(보스 26)로 보아, 키가 크거나 떠 있는 적은 서버에서는 맞는데 화면의 맞은 그림이 안 났다)
 				local hh, hw, lift = if m.boss then 26 else 12, 7, m.h
 				if m.def.body then

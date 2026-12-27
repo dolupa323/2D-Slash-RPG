@@ -13,7 +13,12 @@ local M = {
 		count = 5,
 		gap = 10,
 		fill = 8,
-		words = { title = "채널", now = "지금", row = "채널 {n}", people = "{n}명", go = "이동", changed = "채널 {n}", wait = "{s}초 뒤에 바꿀 수 있다", busy = "지금은 채널을 바꿀 수 없다", town = "사냥터에 들어가면 이 채널로 간다", note = "사냥터만 채널마다 따로 — 마을은 모두 같이 쓴다", tag = "채널 {n}" },
+		words = { title = "채널", now = "지금", row = "채널 {n}", people = "{n}명", go = "이동", changed = "채널 {n}", wait = "{s}초 뒤에 바꿀 수 있다", busy = "지금은 채널을 바꿀 수 없다", town = "사냥터에 들어가면 이 채널로 간다", note = "사냥터에서는 같은 채널 사람만 보인다", tag = "채널 {n}" },
+	},
+	field = {
+		on = true,
+		keep = 600,
+		words = { joined = "이제 파티원과 몬스터를 함께 잡는다", left = "이제 몬스터를 따로 잡는다" },
 	},
 	huntCap = {
 		on = false,

@@ -12708,5 +12708,8 @@ return {
 		["퀘스트를 #개까지만 받는다 — 하던 것을 끝내거나 퀘스트 창에서 포기한다"] = "You can hold # quests — finish one or drop it in the Quest window",
 		["「모두」는 강화한 것(★) · 더 좋은 것(▲) · 이름 있는 것 · 곧 낄 것을 뺀다"] = "'All' skips enhanced (★), upgrades (▲), named and soon-usable gear",
 		["등급을 누르면 모두 고른다 · ★ · ▲ · 이름 있는 것 · 곧 낄 것은 빼고"] = "Tap a grade to select it all · skips ★, ▲, named and soon-usable gear",
+		["사냥터에서는 같은 채널 사람만 보인다"] = "Hunting maps show only your channel",
+		["이제 파티원과 몬스터를 함께 잡는다"] = "You now share monsters with your party",
+		["이제 몬스터를 따로 잡는다"] = "You now hunt your own monsters",
 	},
 }

@@ -69,10 +69,13 @@ local pb, b = join(18202, "파티무니", "mooni")
 handlers.Party(pa, "invite", 18202)
 handlers.Party(pb, "accept")
 expect(World.sameParty(18201, 18202), "둘은 파티")
-run(1)
+a.loading, b.loading = nil, nil -- (화면이 열렸다)
+run(1.1) -- 파티를 맺으면 같은 맵의 파티원은 1초 안에 한 사냥터로 합쳐진다(2026-12-28 S877 사냥터 개인화)
+b.loading = nil
+eq(a.field, b.field, "파티원은 같은 사냥터")
 
 -- 둘을 졸개 옆에 세운다
-local room = World.room("hunt")
+local room = World.room(a.field)
 local foe = nil
 for _, mob in room.mobs do
 	if mob.state ~= "gone" and mob.state ~= "dead" then

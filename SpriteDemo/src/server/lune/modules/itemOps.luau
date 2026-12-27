@@ -459,7 +459,7 @@ local function onPotion(player, id: any)
 		end
 		-- 보상의 방(2026-11-06 사용자 "보상방에서 마을귀환주문서 쓰면 완전 이상한대로 가버리잖아 … 보스 입구 기준으로 마을찾아야지"): 보상의 방은 모든 보스가 같이 쓰는 맵이라
 		--  그 맵의 「가장 가까운 마을」이 하나로 정해져 있었다 → 그 보스의 문이 있는 맵의 가장 가까운 마을로(문이 마을에 있으면 그 마을)
-		local boxRoom = rooms[s.scene]
+		local boxRoom = rooms[s.field]
 		if boxRoom and boxRoom.box then
 			local door = require(lune.sim.weekly).boss(boxRoom.box.boss).door.scene
 			local dsc = SCENES.scenes[door]
@@ -526,7 +526,7 @@ local function onPotion(player, id: any)
 	end
 	-- 레이드의 물약 제한(2026-11-07 사용자: "용암거인 포션 제한 걸자 한 레이드 내에서 20개 제한" — 공방 weekboss.js의 potionCap):
 	--  그 보스의 레이드 안에서 사람마다 n개까지(세 방이 하나로 — toStage가 쓴 수를 옮긴다). 다 썼으면 마시지 않는다(물약은 가방에 그대로)
-	local raid = rooms[s.scene]
+	local raid = rooms[s.field]
 	local RaidWeek = if raid and raid.weekly then require(lune.sim.weekly) else nil
 	if RaidWeek and not RaidWeek.canDrink(raid, player.UserId) then
 		fire("ItemDone", player, { action = "use", ok = false, why = (string.gsub(RaidWeek.DATA.words.potionOut, "{n}", tostring(RaidWeek.potionCap(raid)))) })

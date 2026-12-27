@@ -238,17 +238,17 @@ eq(p1.flies, nil, ("보상 멈춤 뒤 %d마리로는 아직 오지 않는다"):f
 Macro.onKill(s1.macro, os.time())
 tick(1.5)
 eq(p1.flies, 1, ("「사냥 보상 멈춤」인데도 %d마리를 잡으면 날파리가 온다(알림)"):format(AFK.when.kills))
-local f1 = World.room(s1.scene):flyOf(s1.hero.id)
+local f1 = World.room(s1.field):flyOf(s1.hero.id)
 expect(f1 ~= nil, "날파리가 쫓는다")
 -- 잡혀도 아직 그러면 again초 뒤에 또
-World.room(s1.scene):damageMob(f1, 1, f1.x, nil)
+World.room(s1.field):damageMob(f1, 1, f1.x, nil)
 tick(AFK.again + 2)
 eq(p1.flies, 2, "잡혀도 아직 보상 멈춤이면 또 온다")
 -- 매크로 확인 문제가 떠 있는 동안: 날파리가 찌르지 않고 새로 오지도 않는다
 Guard.force(s1)
 tick(1.2)
 expect(s1.hero.inCheck == true, "문제가 떴다")
-local f2 = World.room(s1.scene):flyOf(s1.hero.id)
+local f2 = World.room(s1.field):flyOf(s1.hero.id)
 local poked = false
 for _ = 1, 60 do
 	tick(DT)
@@ -325,7 +325,7 @@ do
 		Macro.onKill(s6.macro, os.time())
 	end
 	tick(2.5)
-	local room6 = World.room(s6.scene)
+	local room6 = World.room(s6.field)
 	local f6 = room6:flyOf(s6.hero.id)
 	expect(f6 ~= nil, "(보상 멈춤 뒤 30마리 — 날파리가 쫓는다)")
 	-- 「사냥 보상 멈춤」을 눌러 확인을 통과했다

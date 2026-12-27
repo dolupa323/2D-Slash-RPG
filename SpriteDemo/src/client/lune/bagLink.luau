@@ -110,6 +110,8 @@ function Ops.bind(Net, d)
 			state.fx:float("+" .. Format.short(e.result) .. " 달가루", state.body.x, state.body.y - 34, Effects.MINT)
 		elseif (e.action == "sell" or e.action == "sellMany") and e.ok and state.fx then -- (여러 개 판매도 — 2026-10-23)
 			state.fx:float("+" .. Format.short(e.result) .. " 달돈", state.body.x, state.body.y - 34, Effects.GOLD) -- 상점에 팔았다
+		elseif e.action == "party" and e.ok and e.why and state.fx then
+			state.fx:float(e.why, state.body.x, state.body.y - 46, Effects.MINT, 2.2) -- 파티를 맺어 · 나와 사냥터가 바뀌었다(2026-12-28 S877 — 서버 world.luau fieldTick)
 		elseif e.action == "use" and e.ok and e.why and state.fx then
 			if e.cos then
 				task.spawn(cashInvoke, "view") -- 상자 결과물을 계정에 넣었다(2026-11-11): 가방 캐시 탭의 가진 수를 다시 받는다

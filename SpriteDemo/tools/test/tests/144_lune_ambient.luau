@@ -548,7 +548,7 @@ do
 		end
 		handlers.Chars(p, "enter", cid)
 		local s = World.session(p)
-		s.scene = "town"
+		s.scene, s.field = "town", "town"
 		return p, s
 	end
 	local pa, sa = join(9101, "축포가")
@@ -577,7 +577,7 @@ do
 	clock.now += L.gap
 	handlers.Firework(pa)
 	eq(#sent, 6, "gap초 뒤에는 다시 쏜다")
-	sa.scene = "r1a1"
+	sa.scene, sa.field = "r1a1", "r1a1"
 	clock.now += L.gap
 	handlers.Firework(pa)
 	eq(#sent, 6, "다른 맵(상자가 없는 사냥터)에서는 쏘지 않는다")

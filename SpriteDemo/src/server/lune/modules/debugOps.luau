@@ -85,17 +85,17 @@ local function onDebug(player, what: string, n: number)
 		return
 	elseif what == "drop" then
 		-- 확인용: 발 앞에 그 단계의 장비 하나와 달가루를 떨어뜨린다
-		local room = roomOf(s.scene)
+		local room = roomOf(s.field)
 		local stage = math.max(1, math.floor(n))
 		local gear = room:addDrop({ kind = "gear", item = Items.make("weapon", stage, 5, hero.class), amount = 1 }, hero.x + 24, hero.y, hero.id)
 		local dust = room:addDrop({ kind = "dust", amount = 7 }, hero.x + 40, hero.y, hero.id)
-		toRoom(s.scene, "DropAdd", Room.dropView(gear))
-		toRoom(s.scene, "DropAdd", Room.dropView(dust))
+		World.toField(s.field, "DropAdd", Room.dropView(gear))
+		World.toField(s.field, "DropAdd", Room.dropView(dust))
 		local coin = room:addDrop({ kind = "money", amount = 12 }, hero.x + 58, hero.y, hero.id) -- 달돈의 그림도 본다
-		toRoom(s.scene, "DropAdd", Room.dropView(coin))
+		World.toField(s.field, "DropAdd", Room.dropView(coin))
 	elseif what == "qdrop" then
 		-- 확인용: 발 앞에 퀘스트의 물건들을 하나씩 떨어뜨린다(그림과 줍기를 본다 — 주우면 가방의 기타 탭에 들어간다. 받지 않은 퀘스트의 것은 숫자가 오르지 않는다)
-		local room = roomOf(s.scene)
+		local room = roomOf(s.field)
 		local i = 0
 		for _, def in Quests.list do
 			for k, step in def.steps do
@@ -148,7 +148,7 @@ local function onDebug(player, what: string, n: number)
 		fire("Bag", player, Bag.view(hero))
 	elseif what == "tough" then
 		-- 확인용: 이 방의 졸개들의 체력을 n배로 늘린다(쓰러지지 않고 오래 맞는다 — 사출기 · 장치가 나가는 것을 본다. 체력 띠는 방에 다시 들어와야 맞는다)
-		for _, mob in roomOf(s.scene).mobs do
+		for _, mob in roomOf(s.field).mobs do
 			mob.maxHp = math.floor(mob.maxHp * math.clamp(n, 1, 1000))
 			mob.hp = mob.maxHp
 		end
@@ -179,7 +179,7 @@ local function onDebug(player, what: string, n: number)
 		return
 	elseif what == "mob" then
 		-- 확인용: 이 장면의 n째 졸개 곁(같은 층 · 그 졸개의 구간 안 · 20점 옆)으로 옮긴다 — 층이 많은 맵(망루)에서 그 몬스터가 치는 것을 볼 때. 화면도 그 자리로 맞춘다
-		local m = roomOf(s.scene).mobs[math.floor(n)]
+		local m = roomOf(s.field).mobs[math.floor(n)]
 		if m then
 			local x = math.clamp(m.x + 20, m.a, m.b)
 			place(s, s.scene, x, m.y)

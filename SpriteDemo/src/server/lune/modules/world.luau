@@ -162,6 +162,7 @@ local function roomOf(key: string)
 			return World.alliesIn(key, h)
 		end
 		rooms[key] = room
+		room.own = string.find(key, "#%d+$") ~= nil and require(lune.sim.channel).personal(SCENES.base(key)) -- 사람마다(파티면 파티끼리) 따로 도는 사냥터(2026-12-28 S877 — World.fieldFor)
 	end
 	return room
 end
@@ -183,11 +184,30 @@ local function toRoom(key: string, name: string, ...)
 		fire(name, s.player, ...)
 	end
 end
+-- 사냥터 개인화(2026-12-28 S877 — 사용자 「사냥터 개인화작업을해볼래? / 매이플처럼?」 · 공방 design/world.js FIELD):
+--  s.scene = 서 있는 맵(· 채널) — 사람이 서로 보이는 넓이(이름표 · 자리 · 기술 · 버프 · 둘레 채팅은 모두 inRoom · toRoom).
+--  s.field = 몬스터가 도는 방 — 사냥터면 <맵>#번호(사람마다 · 파티면 파티끼리: 아래 World.fieldFor) · 그 밖은 s.scene과 같다.
+--  몬스터의 일(Snap · 맞은 것 · 떨어진 것 · 정예 · 날아오는 것 · 달 수정)은 같은 방의 사람에게만: World.inField · World.toField
+--  (World의 것으로 둔다 — 이 파일의 맨 바깥 local이 200개에 닿아 있다)
+function World.inField(field: string)
+	local list = {}
+	for _, s in sessions do
+		if s.hero and s.field == field and not s.shop then
+			table.insert(list, s)
+		end
+	end
+	return list
+end
+function World.toField(field: string, name: string, ...)
+	for _, s in World.inField(field) do
+		fire(name, s.player, ...)
+	end
+end
 -- 그 방에서 그 사람의 남은 것(늦은 타 · 놓인 것 · 달 수정)을 버린다(Room:forget) — 걷힌 달 수정(무니 2026-11-23)은 방에 남은 사람들에게 알린다
-local function forgetIn(room, key: string, hero)
+local function forgetIn(room, key: string, hero) -- key = 그 방(s.field)
 	local gone = room:forget(hero)
 	if gone then
-		toRoom(key, "Crystal", { add = {}, gone = gone })
+		World.toField(key, "Crystal", { add = {}, gone = gone })
 	end
 end
 
@@ -197,7 +217,7 @@ local function roster(key: string)
 	for _, s in inRoom(key) do
 		-- pet = 꺼내 둔 펫 · ride = 탄 탈것(2026-10-20 — 다른 사람의 화면도 같이 그린다)
 		local bm = s.acct and s.acct.bm
-		table.insert(list, { id = s.hero.id, name = s.name, class = s.hero.class, art = if s.hero.class == "bow" then Quests.bodyOf(s.hero.quests, s.hero.class) else nil, level = s.hero.level, pet = bm and bm.petOut or false, pets = if bm then Cash.petsOut(bm) else {}, ride = if s.riding and bm then bm.mount else false, look = require(lune.sim.dye).shown(s.hero.look, s.hero.class, s.hero.job), wskin = Cash.heroWskin(s.acct, s.hero), -- wskin = 그 캐릭터가 낀 캐시 무기(2026-11-03 — 전에는 계정의 것)
+		table.insert(list, { id = s.hero.id, field = if s.field ~= s.scene then s.field else nil, name = s.name, class = s.hero.class, art = if s.hero.class == "bow" then Quests.bodyOf(s.hero.quests, s.hero.class) else nil, level = s.hero.level, pet = bm and bm.petOut or false, pets = if bm then Cash.petsOut(bm) else {}, ride = if s.riding and bm then bm.mount else false, look = require(lune.sim.dye).shown(s.hero.look, s.hero.class, s.hero.job), wskin = Cash.heroWskin(s.acct, s.hero), -- wskin = 그 캐릭터가 낀 캐시 무기(2026-11-03 — 전에는 계정의 것)
 			 dskin = bm and bm.dskin or false, bubble = bm and bm.bubble or false, ntag = bm and bm.ntag or false, title = s.hero.title or false, guild = s.hero.gname or false, chair = require(script.Parent.chairOps).whoOf(s) }) -- chair = 펴 둔 의자 · 같이 앉은 자리(2026-12-18 S799 — sim/chair.luau Chair.whoOf) -- ntag = 장착한 이름표 테두리(2026-11-10) -- bubble = 장착한 말풍선 꾸밈(2026-11-07) -- dskin = 장착한 데미지 스킨(2026-10-29 — 그 사람이 때린 숫자의 모습) -- look = 무기 · 로브 색(염색 — 2026-10-22) · wskin = 장착한 캐시 무기(2026-10-23) · title = 단 칭호(2026-10-26)
 	end
 	return list
@@ -242,7 +262,7 @@ local function selfView(s)
 	view.tutSkip = s.acct ~= nil and s.acct.tutDone == true -- 「건너뛰기」를 보일까(이 계정이 한 번 끝냈다)
 	view.haste = Buffs.haste(s.hero)
 	view.chargeCut = Kit.chargeCut(s.hero) -- 힘이 모이는 시간을 줄이는 몫(액시온 「전투 호흡」 — 2026-10-28)
-	local here = s.scene and rooms[s.scene] -- (방을 새로 짓지 않는다 — 옮기는 중이면 없다)
+	local here = s.scene and rooms[s.field] -- (방을 새로 짓지 않는다 — 옮기는 중이면 없다)
 	view.shield, view.cut = World.guardOf(s) -- 보호막 · 받는 피해 감소(체력 바 — 2026-12-10)
 	s.guardKey = World.guardKey(view.shield, view.cut)
 	view.surge = if here and s.hero.pass then math.max(0, s.hero.pass.surge - here.time) else 0 -- 넘치는 힘의 남은 초(화면이 2단계에서 모으기 시작한다 — 2026-10-28)
@@ -360,7 +380,7 @@ function World.sendHp(s)
 end
 -- 그 사람의 보호막 · 받는 피해 감소(그 방의 Room:guardOf — 방이 없으면(옮기는 중) 0, 0)
 function World.guardOf(s): (number, number)
-	local here = s.scene and rooms[s.scene]
+	local here = s.scene and rooms[s.field]
 	if not here or not s.hero then
 		return 0, 0
 	end
@@ -374,7 +394,7 @@ end
 --  화면(boot.luau의 Kit)은 장치의 모습만 고친다. 넘치는 힘의 남은 초는 selfView와 같은 셈
 function World.sendKit(s)
 	s.dirty = true
-	local here = s.scene and rooms[s.scene]
+	local here = s.scene and rooms[s.field]
 	local surge = if here and s.hero.pass then math.max(0, s.hero.pass.surge - here.time) else 0
 	fire("Kit", s.player, Kit.view(s.hero), surge)
 end
@@ -575,6 +595,42 @@ local function nextInst(): number
 	instSerial += 1
 	return instSerial
 end
+-- 그 맵(key = 맵 · 채널)에 들어설 때 몬스터가 도는 방(2026-12-28 S877 — 사냥터 개인화):
+--  ① 같은 맵 · 채널에 있는 파티원의 방 ② 전에 쓰던 방 · 파티에 들어가기 전의 내 방(비어 있으면 두고 간 그대로) ③ 새 방.
+--  쓴 방을 맵마다 적어 둔다(s.fields): 나갔다 들어와도 새로 채워지지 않는다(2026-11-14 사용자 「나갔다 들어오면 몹이 바로 리젠」 악용). 파티원의 방에 들어가도 그 방을 적는다
+function World.fieldFor(s, key: string): string
+	local base = SCENES.base(key) or key
+	if not require(lune.sim.channel).personal(base) then
+		return key
+	end
+	s.fields = s.fields or {}
+	for _, uid in Party.members(book, s.player.UserId) do
+		local ms = byUser[uid]
+		if ms and ms ~= s and ms.hero and ms.scene == key and ms.field and ms.field ~= key and not ms.shop then
+			s.fields[base] = ms.field
+			return ms.field
+		end
+	end
+	s.fieldOwn = s.fieldOwn or {}
+	for _, mine in { s.fields[base] or false, s.fieldOwn[base] or false } do -- (마지막에 쓰던 방 → 파티에 들어가기 전의 내 방)
+		if mine and rooms[mine] then
+			local alone = true
+			for _, o in sessions do
+				if o ~= s and o.hero and o.field == mine then
+					alone = false -- (같이 쓰던 파티원이 아직 그 방에 있는데 이제 파티가 아니다)
+					break
+				end
+			end
+			if alone then
+				s.fields[base] = mine
+				return mine
+			end
+		end
+	end
+	local new = base .. "#" .. nextInst()
+	s.fields[base], s.fieldOwn[base] = new, new
+	return new
+end
 
 -- 그 사람을 그 장면(방)의 (x, y)에 둔다. 파티마다 따로 들어가는 장면이면 그 파티의 방으로 — 부른 쪽은 옮긴 뒤 s.scene을 쓴다(넘긴 key와 다를 수 있다)
 local function place(s, key: string, x: number, y: number, pushed: boolean?)
@@ -583,10 +639,10 @@ local function place(s, key: string, x: number, y: number, pushed: boolean?)
 	if s.gbRun and s.scene and s.scene ~= key and World.gbossFinish and SCENES.base(s.scene) == "in_gboss" then
 		World.gbossFinish(s) -- (2026-11-24) left the guild boss room by any way (scroll, coach, summon, admin move): write the record first
 	end
-	if s.hero and s.scene and s.scene ~= key and rooms[s.scene] and rooms[s.scene].box then
+	if s.hero and s.scene and s.scene ~= key and rooms[s.field] and rooms[s.field].box then
 		World.boxLeave(s, s.scene) -- 보상의 방을 떠난다(문 · 마을 귀환 주문서 · 관리 이동 — 2026-12-03): 그 사람의 몫을 그 자리에서
 	end
-	if s.hero and s.scene and s.scene ~= key and rooms[s.scene] and rooms[s.scene].weekly then
+	if s.hero and s.scene and s.scene ~= key and rooms[s.field] and rooms[s.field].weekly then
 		World.clearLeave(s, s.scene) -- 격파하고 보상의 방이 열리기 전에(2026-12-12 S735)
 	end
 	if s.hero then
@@ -597,13 +653,14 @@ local function place(s, key: string, x: number, y: number, pushed: boolean?)
 	if not Voyage.onShip(key) then
 		s.voyage = nil -- 배에서 내렸다(닿았거나 · 귀환 주문서 · 쓰러져 돌아감)
 	end
+	local field = World.fieldFor(s, key) -- 몬스터가 도는 방(사냥터면 사람마다 · 파티끼리 — 2026-12-28 S877)
 	-- 방마다 시계가 따로다: 캐릭터에 적힌 방의 시각을 새 방의 시계로(Hero.shiftClock — 2026-10-18 검토)
-	local fromRoom = if s.scene then rooms[s.scene] else nil
+	local fromRoom = if s.field then rooms[s.field] else nil
 	local carrySums = nil
-	if fromRoom and s.scene ~= key then
-		Hero.shiftClock(s.hero, roomOf(key).time - fromRoom.time)
+	if fromRoom and s.field ~= field then
+		Hero.shiftClock(s.hero, roomOf(field).time - fromRoom.time)
 		carrySums = fromRoom:takeRoam(s.hero) -- 리퍼의 소환수는 데리고 간다(2026-12-01 사용자 "맵을 옮겨도 따라와야지" — 아래에서 새 방에 놓는다)
-		forgetIn(fromRoom, s.scene, s.hero) -- 떠난 방에 남은 늦은 타를 버린다(Room:forget)
+		forgetIn(fromRoom, s.field, s.hero) -- 떠난 방에 남은 늦은 타를 버린다(Room:forget)
 	end
 	if s.shop then -- 달빛 상점 안에 있는데 옮겨졌다(관리 이동 등 — 2026-12-12 S735): 상점에서 나온 것으로. 전에는 「상점 안」이 남아 새 맵에서 걷기 · 기술 · 문이 모두 버려졌다
 		s.shop = nil
@@ -611,7 +668,7 @@ local function place(s, key: string, x: number, y: number, pushed: boolean?)
 		s.carrySums = nil
 	end
 	local movedRoom = s.scene ~= key
-	s.scene = key
+	s.scene, s.field = key, field
 	if s.riding and World.noRide(s) then
 		s.riding = false -- 보스전에 들어섰다: 탈것에서 내린다(2026-12-26 S861 — World.noRide)
 	end
@@ -622,7 +679,7 @@ local function place(s, key: string, x: number, y: number, pushed: boolean?)
 	require(script.Parent.runeGuard).onScene(s, key) -- 룬 · 별똥별 조각(2026-11-07): 떠 있던 별똥별은 사라지고 새 맵의 룬을 알린다
 	s.hero.x, s.hero.y = Room.physics.freeSpot(SCENES.scenes[key], x, y) -- 세우는 자리가 땅 속이면 가장 가까운 빈 자리로(화면도 같은 셈으로 꺼낸다 — 2026-10-21 폰에서 끼임)
 	if carrySums then
-		roomOf(key):bringRoam(s.hero, carrySums) -- 데리고 온 소환수를 새 자리 곁에(남은 시간 그대로) — 화면에는 방이 열릴 때 알린다(arrived의 sendSums)
+		roomOf(field):bringRoam(s.hero, carrySums) -- 데리고 온 소환수를 새 자리 곁에(남은 시간 그대로) — 화면에는 방이 열릴 때 알린다(arrived의 sendSums)
 	end
 	s.skill = nil
 	s.hero.last = key -- 다시 들어오면 여기서 시작한다(resumeScene이 들어가면 안 되는 곳을 가린다)
@@ -658,6 +715,10 @@ local function arrived(s)
 			World.sendSums(s) -- 데리고 온 소환수(리퍼 — 2026-12-01)
 			World.sendGim(s) -- 도는 중인 보스 기믹의 지금 모습(2026-12-26 S861)
 			World.sendPlaced(s) -- 다른 사람이 놓아 둔 오래 남는 것(2026-12-27 S871)
+			if s.fieldWord then
+				fire("ItemDone", s.player, { action = "party", ok = true, why = s.fieldWord }) -- 파티를 맺어 · 나와 사냥터가 바뀌었다(2026-12-28 S877)
+				s.fieldWord = nil
+			end
 			for _, other in inRoom(s.scene) do
 				if other ~= s and other.hero then
 					if other.hero.class == "reaper" then
@@ -675,7 +736,7 @@ end
 --  오른쪽 화톳불이 켜져 있어도 왼쪽이 켜진 것으로 보여, 그 곁에 서도 추위가 녹지 않았다(다음에 불이 옮겨 붙을 때까지 — 30초까지)
 function World.sendGim(s)
 	--  (S863 — 같은 까닭의 다른 보스들도: 숨구멍 막힘 · 꺾인 머리 · 종지기의 숨음 · 거상의 갑옷 · 열린 심장. 마르는 샘 · 뿌리 감기 · 폭풍의 눈 · 바람길은 걸음마다 다시 보내서 원래 이어진다)
-	local room = s.scene and rooms[s.scene]
+	local room = s.scene and rooms[s.field]
 	for _, mob in (room and room.bosses) or {} do
 		if not mob.away and mob.state ~= "dead" and mob.state ~= "gone" then
 			for _, e in require(lune.sim.gimNow).list(room, mob) do -- (모든 보스 · 바닥에 놓아둔 것까지 — 2026-12-27 S870)
@@ -689,14 +750,16 @@ end
 --  치유의 샘(20초) · 수정 수호령(60초) · 저승문(10초) = 방의 placed · 달의 요람 · 달의 성역(20초) = 건 사람의 버프와 그 자리. 놓는 순간 한 번만 알리는 것이라,
 --  되살아나거나 늦게 들어온 사람의 화면에는 없었다 — 서버는 샘 · 요람 안에서 계속 채워 주는데 어디 서야 하는지 보이지 않았다
 function World.sendPlaced(s)
-	local room = s.scene and rooms[s.scene]
-	if not room then
+	if not s.scene then
 		return
 	end
-	local who = {}
+	local who, seen = {}, {}
 	for _, other in inRoom(s.scene) do
 		if other ~= s and other.hero then
 			who[other.hero] = true
+			if other.field and rooms[other.field] then
+				seen[rooms[other.field]] = true -- (그 사람의 사냥터에 놓인 것 — 2026-12-28 S877)
+			end
 			for _, id in { "mn_sanct", "mn_sanct_g" } do
 				local b = other.hero.buffs and other.hero.buffs[id]
 				if b and not b.by and b.x and b.y and b.t > 0 and other.hero.class == "mooni" then
@@ -705,10 +768,12 @@ function World.sendPlaced(s)
 			end
 		end
 	end
-	for _, p in room.placed or {} do
-		local kind = p.def.kind
-		if who[p.owner] and (kind == "spring" or kind == "follow" or kind == "field") and p.till > room.time then
-			fire("Placed", s.player, p.owner.id, p.skill, p.x, p.y, p.owner.dir, p.till - room.time)
+	for room in seen do
+		for _, p in room.placed or {} do
+			local kind = p.def.kind
+			if who[p.owner] and (kind == "spring" or kind == "follow" or kind == "field") and p.till > room.time then
+				fire("Placed", s.player, p.owner.id, p.skill, p.x, p.y, p.owner.dir, p.till - room.time)
+			end
 		end
 	end
 end
@@ -1123,7 +1188,7 @@ function World.addPlayer(player)
 	if sessions[player] then
 		return
 	end
-	local s = { player = player, hero = nil, acct = nil, cid = nil, scene = SCENES.start, skill = nil, jumped = true, loaded = false, dirty = false, name = "" }
+	local s = { player = player, hero = nil, acct = nil, cid = nil, scene = SCENES.start, field = SCENES.start, skill = nil, jumped = true, loaded = false, dirty = false, name = "" }
 	s.channel = World.leastChannel() -- 채널(2026-11-12): 들어올 때 — 채널 1이 찰 때까지는 1 · 그 뒤로는 사람이 가장 적은 채널
 	sessions[player] = s
 	-- 로블록스의 정책(나라 · 나이에 따라 다르다 — 유료 아이템 거래 등). 읽지 못하면 nil(막지 않는다)
@@ -1167,7 +1232,7 @@ function World.addPlayer(player)
 		if SCENES.homes[s.scene] then
 			s.hero.home = s.scene
 		end
-		roomOf(s.scene)
+		roomOf(s.field)
 		s.loaded = true
 		markName(s)
 		return
@@ -1338,6 +1403,9 @@ end
 -- 파티에서 뺀다: 남은 파티원들을 돌려주고, 이 사람이 보낸 초대를 받은 사람들의 초대 상자를 닫는다(2026-10-18 검토: 30초 동안 남아 「받기」를 누르면 「받은 초대가 없다」)
 local function partyLeave(uid: number)
 	local left, _, cleared = Party.leave(book, uid)
+	if byUser[uid] and #left > 0 then
+		byUser[uid].unfield = true -- 같은 사냥터를 쓰고 있었으면 따로 갈라진다(World.fieldTick — 2026-12-28 S877)
+	end
 	if World.finderLeft then
 		World.finderLeft(uid, left) -- 파티 찾기(2026-11-05): 그 사람의 신청 · 방(방장이었으면 닫힌다)을 맞추고 남은 사람들에게 알린다
 	end
@@ -1355,10 +1423,10 @@ local function leaveWorld(s)
 	if s.hero and s.gbRun and World.gbossFinish then
 		pcall(World.gbossFinish, s) -- 길드 보스의 방에서 캐릭터 고르기로(2026-12-12 S735): 그때까지의 기록을 적는다(게임을 끌 때 · 문으로 나갈 때와 같게 — 전에는 다음 캐릭터로 넘어가 게임을 끌 때에야 적혔다)
 	end
-	if s.hero and s.scene and rooms[s.scene] and rooms[s.scene].box then
+	if s.hero and s.scene and rooms[s.field] and rooms[s.field].box then
 		World.boxLeave(s, s.scene, true) -- 보상의 방에서 캐릭터 고르기로(2026-12-03): 그 캐릭터의 몫을 저장하기 전에 가방에
 	end
-	if s.hero and s.scene and rooms[s.scene] and rooms[s.scene].weekly then
+	if s.hero and s.scene and rooms[s.field] and rooms[s.field].weekly then
 		World.clearLeave(s, s.scene, true) -- 격파하고 보상의 방이 열리기 전에(2026-12-12 S735)
 	end
 	if s.hero then
@@ -1370,17 +1438,17 @@ local function leaveWorld(s)
 			s.keep[s.cid] = { at = World.now, hp = s.hero.hp, alive = s.hero.alive, cds = table.clone(s.hero.cds or {}), potionWait = s.hero.potionWait }
 		end
 	end
-	local had, scene = s.hero ~= nil, s.scene
+	local had, scene, field = s.hero ~= nil, s.scene, s.field
 	require(script.Parent.chairOps).stand(s) -- 의자에서 일어난다(2026-12-18 S799 — 캐릭터 고르기로)
-	if s.hero and scene and rooms[scene] then
-		forgetIn(rooms[scene], scene, s.hero) -- (캐릭터 고르기로 — 남은 늦은 타를 버린다)
+	if s.hero and field and rooms[field] then
+		forgetIn(rooms[field], field, s.hero) -- (캐릭터 고르기로 — 남은 늦은 타를 버린다)
 	end
 	local left = partyLeave(s.player.UserId)
 	s.hero, s.cid, s.skill, s.name = nil, nil, nil, ""
 	s.riding = false -- (riding belongs to the character that left: the next one is not shown mounted - 2026-11-19)
 	s.shop = nil -- (2026-11-19 검토: 달빛 상점 안에 있다는 표시가 남으면 다음 캐릭터는 방의 사람 목록에서 빠지고 — 이름표 없음 · 몬스터가 못 봄 — 움직임 · 스킬 요청이 모두 버려졌다)
 	s.reroll, s.cineOn = nil, nil -- (2026-11-19 검토: 굴려 둔 추가 옵션 · 본 컷신의 표시는 그 캐릭터의 것 — 다음 캐릭터로 넘어가지 않는다. cineOn이 남으면 둘째 캐릭터는 같은 컷신에서 보호를 받지 못했다)
-	s.scene = SCENES.start
+	s.scene, s.field = SCENES.start, SCENES.start
 	sendParty(left)
 	if had then
 		sendWho(scene)
@@ -1423,14 +1491,14 @@ function World.removePlayer(player)
 	if s and s.hero and s.gbRun and World.gbossFinish then
 		pcall(World.gbossFinish, s) -- (2026-11-24) logged out inside the guild boss room: the record so far counts
 	end
-	if s and s.hero and s.scene and rooms[s.scene] then
-		if rooms[s.scene].box then
+	if s and s.hero and s.scene and rooms[s.field] then
+		if rooms[s.field].box then
 			pcall(World.boxLeave, s, s.scene, true) -- 보상의 방에서 게임을 껐다(2026-12-03): 그 사람의 몫을 저장하기 전에 가방에
 		end
-		if rooms[s.scene].weekly then
+		if rooms[s.field].weekly then
 			pcall(World.clearLeave, s, s.scene, true) -- 격파하고 보상의 방이 열리기 전에 게임을 껐다(2026-12-12 S735)
 		end
-		forgetIn(rooms[s.scene], s.scene, s.hero) -- 나간 사람의 늦게 드는 타를 버린다(Room:forget)
+		forgetIn(rooms[s.field], s.field, s.hero) -- 나간 사람의 늦게 드는 타를 버린다(Room:forget)
 	end
 	if s and s.hero then
 		marketIdle(s)
@@ -1474,6 +1542,19 @@ function World.session(player)
 end
 
 function World.room(key: string)
+	-- 사람마다 따로 도는 사냥터(2026-12-28 S877): 맵(· 채널) 이름으로 물으면 그 맵에 선 사람의 방(여럿이면 번호가 가장 앞선 것)
+	if not rooms[key] and require(lune.sim.channel).personal(SCENES.base(key)) and not string.find(key, "#%d+$") then
+		local best, bestN = nil, math.huge
+		for _, s in sessions do
+			local n = if s.hero and s.scene == key and s.field ~= key then tonumber(string.match(s.field, "#(%d+)$")) else nil
+			if n and n < bestN then
+				best, bestN = s.field, n
+			end
+		end
+		if best then
+			return roomOf(best)
+		end
+	end
 	return roomOf(key)
 end
 -- 그 방이 열려 있는가(만들지 않고 본다 — 빈 토벌의 방을 닫았는지 볼 때)
@@ -1483,7 +1564,7 @@ end
 
 -- ---------- 패킷 ----------
 local function describe(s)
-	local room = roomOf(s.scene):describe(s.hero.id)
+	local room = roomOf(s.field):describe(s.hero.id)
 	room.who = roster(s.scene)
 	return { self = selfView(s), bag = Bag.view(s.hero), quests = Quests.view(s.hero.quests), bond = Bond.view(s.hero, os.time()), scene = s.scene, x = s.hero.x, y = s.hero.y, room = room, id = s.hero.id, name = s.name }
 end
@@ -1730,7 +1811,7 @@ local function onMove(player, x: number, y: number, dir: number, key: any)
 	refillMove(s)
 	if hero.warpMark then -- 서버가 몸을 옮기는 스킬을 돌렸다(sim/caster.luau) — 그 뒤의 첫 보고부터 WARP_TIME초
 		-- 옮긴 지 WARP_TIME초가 지난 표시는 버린다(2026-10-25 — 서버가 몸을 옮기는 돌격 · 망령 돌진 · 불꽃 돌진 뒤 몇 초 지나 온 먼 보고까지 받았다)
-		if typeof(hero.warpMark) ~= "number" or roomOf(s.scene).time - hero.warpMark <= WARP_TIME then
+		if typeof(hero.warpMark) ~= "number" or roomOf(s.field).time - hero.warpMark <= WARP_TIME then
 			hero.warpAt = World.now
 		end
 		hero.warpMark = nil
@@ -1865,7 +1946,7 @@ local function onTut(player, action: string, n: any)
 		place(s, to, dest.spawn.x + (if course then 0 else World.WAKE_STEP), dest.spawn.y)
 		s.dirty = true
 		sendSelf(s)
-		local room = roomOf(to):describe(s.hero.id)
+		local room = roomOf(s.field):describe(s.hero.id)
 		room.who = roster(to)
 		sendWho(from)
 		sendWho(to)
@@ -2006,14 +2087,14 @@ tutChanged = function(s)
 	sendSelf(s)
 end
 
--- 판정의 결과를 방에 푼다: 맞은 것 · 잡은 것(경험치 · 퀘스트 · 떨어진 것) · 달 수정 · 내 상태. cur = 때린 사람의 자리 · key = 그 방
+-- 판정의 결과를 방에 푼다: 맞은 것 · 잡은 것(경험치 · 퀘스트 · 떨어진 것) · 달 수정 · 내 상태. cur = 때린 사람의 자리 · key = 그 방(s.field — 몬스터가 도는 곳)
 local function applyResult(cur, key: string, result)
 	-- 무니의 달 수정이 생기거나 사라졌다
 	if result.crystals or result.crystalGone then
-		toRoom(key, "Crystal", { add = result.crystals or {}, gone = result.crystalGone or {} })
+		World.toField(key, "Crystal", { add = result.crystals or {}, gone = result.crystalGone or {} })
 	end
 	if #result.hits > 0 then
-		toRoom(key, "Hits", cur.player.UserId, result.hits)
+		World.toField(key, "Hits", cur.player.UserId, result.hits)
 	end
 	local grew = false
 	-- 한 번의 판정으로 여럿을 잡으면 사람마다 퀘스트 · 일일 의뢰 · 내 상태(파티원)를 끝에 한 번만 보낸다
@@ -2070,7 +2151,7 @@ local function applyResult(cur, key: string, result)
 				end
 				Bond.onKill(gs.hero.bond, kill.kind) -- 모험의 서: 그곳의 몬스터 종류마다 100마리
 				if kill.elite then
-					Analytics.custom(gs, "FieldElite", 1, key) -- 사냥터 정예를 잡았다(2026-10-18 — 맵마다 얼마나 자주 잡히는지로 30마리 · 10배를 맞춘다)
+					Analytics.custom(gs, "FieldElite", 1, SCENES.base(key) or key) -- 사냥터 정예를 잡았다(2026-10-18 — 맵마다 얼마나 자주 잡히는지로 30마리 · 10배를 맞춘다)
 				end
 				-- 튜토리얼(꿈): 수련 인형을 센다 · 잡은 사람 앞에 물약 하나를 반드시 떨어뜨린다(줍기 미션 — design/tutorial.js의 dropItem)
 				if Tutorial.isDream(key) and not gs.hero.tut.done then
@@ -2118,10 +2199,10 @@ local function applyResult(cur, key: string, result)
 			end
 		end
 		if kill.drop then
-			toRoom(key, "DropAdd", Room.dropView(kill.drop))
+			World.toField(key, "DropAdd", Room.dropView(kill.drop))
 		end
 		for _, d in kill.loot do
-			toRoom(key, "DropAdd", Room.dropView(d))
+			World.toField(key, "DropAdd", Room.dropView(d))
 		end
 	end
 	for gs, w in pend do
@@ -2151,14 +2232,14 @@ local function applyResult(cur, key: string, result)
 		sendBuffs(cur) -- 걸린 버프의 시간이 바뀌었다(꺼지지 않는 불: 폭주 중에 쓰러뜨렸다)
 	end
 	if grew then
-		sendWho(key) -- 레벨이 오른 사람의 이름표
+		sendWho(cur.scene) -- 레벨이 오른 사람의 이름표
 	end
 end
 
 -- 같은 맵의 파티원(레벨 차이 20 안쪽 — 나도 든다): 경험치를 나누고, 회복 · 파티 버프가 닿는다. 혼자면 nil
-local function matesIn(key: string, hero)
+local function matesIn(key: string, hero) -- key = 몬스터가 도는 방(s.field)
 	local here, heroOf = {}, {}
-	for _, o in inRoom(key) do
+	for _, o in World.inField(key) do
 		if o.hero.alive then
 			here[o.hero.id], heroOf[o.hero.id] = o.hero, o.hero
 		end
@@ -2173,7 +2254,7 @@ World.matesIn = matesIn -- (방의 matesOf — roomOf가 이것보다 위에 있
 -- 같은 맵의 파티원 모두(레벨 차이를 보지 않는다 — 나도 든다): 무니의 치유 · 수호령이 닿는 사람(2026-10-24 — sim/party.luau의 Party.near). 혼자면 nil
 World.alliesIn = function(key: string, hero)
 	local here, heroOf = {}, {}
-	for _, o in inRoom(key) do
+	for _, o in World.inField(key) do
 		if o.hero.alive then
 			here[o.hero.id], heroOf[o.hero.id] = o.hero, o.hero
 		end
@@ -2264,9 +2345,9 @@ local SkillOps = require(script.Parent.skillOps).install(World, {
 -- 하나를 줍는다(Z 키 · 펫이 같이 쓴다 — reach = 펫이 줍는 거리) → 주운 것 / nil · 까닭
 local function pickupDrop(s, dropId: number, reach: number?)
 	local player = s.player
-	local drop, why = roomOf(s.scene):pickup(s.hero, dropId, reach)
+	local drop, why = roomOf(s.field):pickup(s.hero, dropId, reach)
 	if drop then
-		toRoom(s.scene, "DropGone", drop.id, player.UserId, drop.amount, drop.paid) -- paid = 함께 받은 사람들(보상의 방의 달가루 · 달돈 덩이 — 2026-10-28)
+		World.toField(s.field, "DropGone", drop.id, player.UserId, drop.amount, drop.paid) -- paid = 함께 받은 사람들(보상의 방의 달가루 · 달돈 덩이 — 2026-10-28)
 		for _, id in drop.paid or {} do
 			local ps = byUser[id]
 			if ps and ps ~= s then
@@ -2423,7 +2504,7 @@ end
 local function onSkillReset(player)
 	local s = sessions[player]
 	-- 「쓰는 중」 = 1차 기술의 동작이 아직 끝나지 않았다 · 2~4차 스킬이 도는 중(2026-10-18 검토: s.skill은 맵을 옮길 때만 지워져, 1차 기술을 한 번 쓰면 초기화가 말없이 막혔다)
-	local busy = s and s.hero and ((s.skill and World.now < s.skill.free) or roomOf(s.scene).caster:busy(s.hero))
+	local busy = s and s.hero and ((s.skill and World.now < s.skill.free) or roomOf(s.field).caster:busy(s.hero))
 	if s and s.hero and s.hero.alive and not busy and Hero.freeReset(s.hero) then
 		s.dirty = true
 		sendSelf(s)
@@ -2533,7 +2614,7 @@ moveTo = function(s, key: string, x: number, y: number)
 	end
 	place(s, key, x, y, true)
 	key = s.scene -- (파티마다 따로 들어가는 장면이면 그 파티의 방)
-	local room = roomOf(key):describe(s.hero.id)
+	local room = roomOf(s.field):describe(s.hero.id)
 	room.who = roster(key)
 	fire("Revive", s.player, { scene = key, x = s.hero.x, y = s.hero.y, room = room }) -- place가 땅 속에서 꺼낸 자리(2026-10-21)
 	sendSelf(s)
@@ -2570,7 +2651,7 @@ function World.moveGroup(list)
 	for _, s in moved do
 		local key = s.scene
 		keys[key] = true
-		local room = roomOf(key):describe(s.hero.id)
+		local room = roomOf(s.field):describe(s.hero.id)
 		room.who = roster(key)
 		fire("Revive", s.player, { scene = key, x = s.hero.x, y = s.hero.y, room = room })
 		sendSelf(s)
@@ -2686,12 +2767,14 @@ local function addBot(scene: string, x: number, y: number, class: string)
 	botN += 1
 	local player = { UserId = -botN, Name = "Bot" .. botN }
 	bots[player] = true
-	local s = { player = player, hero = Hero.new(player.UserId, class), scene = scene, skill = nil, jumped = true, loaded = true, dirty = false, name = "달그림자" .. botN, botHome = x, botDir = 1, botSkill = World.now + 2 }
+	local s = { player = player, hero = Hero.new(player.UserId, class), scene = scene, field = scene, skill = nil, jumped = true, loaded = true, dirty = false, name = "달그림자" .. botN, botHome = x, botDir = 1, botSkill = World.now + 2 }
 	Hero.gainXp(s.hero, 20000) -- Lv.10을 넘겨 파티를 맺을 수 있게
 	Hero.autoStat(s.hero)
 	s.hero.x, s.hero.y = x, y
 	sessions[player] = s
 	byUser[player.UserId] = s
+	s.field = World.fieldFor(s, scene)
+	roomOf(s.field)
 	sendWho(scene)
 	return s
 end
@@ -2737,7 +2820,7 @@ function World.jump(player, key: string): boolean
 		Hero.revive(s.hero) -- (moveTo와 같다 — 관리 이동으로 쓰러진 사람을 옮겼다)
 	end
 	place(s, key, scene.spawn.x, scene.spawn.y, true)
-	local room = roomOf(s.scene):describe(s.hero.id)
+	local room = roomOf(s.field):describe(s.hero.id)
 	room.who = roster(s.scene)
 	fire("Revive", player, { scene = s.scene, x = s.hero.x, y = s.hero.y, room = room })
 	sendSelf(s)
@@ -2960,7 +3043,7 @@ end
 --  길드 보스의 방(scene.gboss) · 산타 레이드의 방(scene.santa). 들어설 때 · 보스가 나타날 때 내리고(place · stepRoom), 타기는 cashOps의 "ride"가 받지 않는다.
 --  보상의 방 · 연무장 · 던전 · 토벌은 그대로 탄다[제가 정한 것]. 탄 채 대쉬 · 나는 탈것은 s.riding을 보므로 따로 막지 않는다
 function World.noRide(s): boolean
-	local room = s.scene and rooms[s.scene]
+	local room = s.scene and rooms[s.field]
 	if not room then
 		return false
 	end
@@ -2991,7 +3074,7 @@ end
 function World.hoverStep(s): boolean
 	local H, hero = World.HOVER, s.hero
 	local scene = if s.scene then SCENES.scenes[s.scene] else nil
-	local room = rooms[s.scene]
+	local room = rooms[s.field]
 	if not hero or not scene or scene.sea or not hero.alive or hero.airFree or hero.inCine or s.voyage or s.shop or (s.loading and World.now - s.loading < 10) then
 		s.air, s.buried = nil, nil
 		return false
@@ -3131,7 +3214,7 @@ function World.stepSession(s, dt: number)
 		World.hoverStep(s) -- 공중에 떠 있지 못한다(2026-11-19)
 		World.huntCapStep(s) -- 하루 사냥 시간(2026-11-12): 다 쓰면 사냥터의 보상이 없다
 		-- 각성기(2026-11-14 — sim/awaken.luau): 보스와의 싸움이 끝났거나 그 방을 떠났으면 잠금을 풀고 다시 쓰기 60초로(화면에 알린다)
-		if s.hero.awakeLock and require(lune.sim.awaken).release(s.hero, roomOf(s.scene), World.now) then
+		if s.hero.awakeLock and require(lune.sim.awaken).release(s.hero, roomOf(s.field), World.now) then
 			sendSelf(s)
 		end
 		require(script.Parent.guild).tick(s) -- 길드(2026-11-24): 캐릭터에 적힌 길드를 문서와 맞춰 본다
@@ -3349,8 +3432,10 @@ function World.stepSession(s, dt: number)
 end
 
 -- 한 방의 걸음: 사람이 있으면 돌리고(몬스터 · 판정 · 알림), 비었으면 닫거나 쉬게 한다
+World.heroRows = {} -- 맵(· 채널)마다 사람들의 자리(Net "Heroes") — 한 걸음에 한 번만 짓는다(2026-12-28 S877)
 function World.stepRoom(key, room, dt: number)
-	local here = inRoom(key)
+	local here = World.inField(key)
+	local at = if here[1] then here[1].scene else key -- 그 방의 사람들이 선 맵(· 채널): 화면이 아는 이름 · 사람이 서로 보이는 넓이(2026-12-28 S877)
 	if room.gb and World.gbossStep then
 		World.gbossStep(key, room, here) -- 길드 보스의 방(2026-11-24 저녁): 시간이 끝났으면 기록을 적고 들어온 자리로 돌려보낸다
 	end
@@ -3371,7 +3456,7 @@ function World.stepRoom(key, room, dt: number)
 			end
 		end
 		if offRide then
-			sendWho(key)
+			sendWho(at)
 		end
 		for _, e in room:step(heroes, dt) do
 			if e.type == "hurt" then
@@ -3393,17 +3478,17 @@ function World.stepRoom(key, room, dt: number)
 					sendSelf(s)
 				end
 			elseif e.type == "shot" then
-				toRoom(key, "Shot", { id = e.id, x = e.x, y = e.y, dir = e.dir, speed = e.speed, range = e.range, kind = e.kind })
+				World.toField(key, "Shot", { id = e.id, x = e.x, y = e.y, dir = e.dir, speed = e.speed, range = e.range, kind = e.kind })
 			elseif e.type == "cast" then
-				toRoom(key, "MobCast", { id = e.id, kind = e.kind, x = e.x, y = e.y, dir = e.dir })
+				World.toField(key, "MobCast", { id = e.id, kind = e.kind, x = e.x, y = e.y, dir = e.dir })
 			elseif e.type == "shotEnd" then
-				toRoom(key, "ShotEnd", e.id)
+				World.toField(key, "ShotEnd", e.id)
 			elseif e.type == "elite" then
-				toRoom(key, "Elite", { room = key, mob = e.mob, kind = e.kind, x = e.x, y = e.y }) -- 사냥터 정예가 나왔다(2026-10-18)
+				World.toField(key, "Elite", { room = at, mob = e.mob, kind = e.kind, x = e.x, y = e.y }) -- 사냥터 정예가 나왔다(2026-10-18)
 			elseif e.type == "dropGone" then
-				toRoom(key, "DropGone", e.id, nil, 0)
+				World.toField(key, "DropGone", e.id, nil, 0)
 			elseif e.type == "crystalGone" then
-				toRoom(key, "Crystal", { add = {}, gone = { e.id } })
+				World.toField(key, "Crystal", { add = {}, gone = { e.id } })
 			elseif e.type == "sums" then
 				-- 리퍼의 소환수가 사라졌다(때가 됐다 · 스킬을 내렸다 — 2026-12-01): 방 사람들의 화면에서도 거둔다
 				local hs = byId[e.hero]
@@ -3462,7 +3547,7 @@ function World.stepRoom(key, room, dt: number)
 				end
 			elseif e.type == "rekindle" then
 				-- 재점화(살라맨더)가 쓰러질 피해를 버텼다(2026-11-03): 방의 모두에게 그 자리 → 분홍 불기둥 · 내 버프 줄에는 다시 버틸 수 있을 때까지(selfView의 rekindle)
-				toRoom(key, "Rekindle", e.hero, e.x, e.y)
+				toRoom(at, "Rekindle", e.hero, e.x, e.y)
 			elseif e.type == "dodge" then
 				local s = byId[e.hero]
 				if s then
@@ -3474,7 +3559,7 @@ function World.stepRoom(key, room, dt: number)
 					fire("Dodge", s.player, "shield") -- 수정 방벽의 보호막이 막았다(2026-12-03 — 화면이 「보호막」을 띄운다)
 				end
 			elseif e.type == "gim" then
-				toRoom(key, "Gim", e) -- 보스의 기믹(불씨 도둑 두목 — 폭탄 · 단지 · 불씨 · 연막 · 갈고리 — sim/thiefgim.luau · 화면 thiefView.luau)
+				World.toField(key, "Gim", e) -- 보스의 기믹(불씨 도둑 두목 — 폭탄 · 단지 · 불씨 · 연막 · 갈고리 — sim/thiefgim.luau · 화면 thiefView.luau)
 			elseif e.type == "pull" then
 				local s = byId[e.hero]
 				if s then
@@ -3496,7 +3581,7 @@ function World.stepRoom(key, room, dt: number)
 			-- 토벌: 바뀐 상태를 알리고, 완료면 보상 · 때가 되면 광장으로
 			if room.rift.changed then
 				room.rift.changed = false
-				toRoom(key, "RiftView", Rift.view(room))
+				World.toField(key, "RiftView", Rift.view(room))
 				if room.rift.state == "clear" and not room.rift.paid then
 					room.rift.paid = true
 					RiftOps.riftPay(key, room)
@@ -3524,7 +3609,7 @@ function World.stepRoom(key, room, dt: number)
 			end
 			if wk.changed then
 				wk.changed = false
-				toRoom(key, "WeekView", Weekly.roomView(room))
+				World.toField(key, "WeekView", Weekly.roomView(room))
 				if (wk.state == "clear" or wk.state == "fail") and not wk.logged then
 					World.bossLog(room, here, wk.state) -- 레이드 보스 기록(2026-11-29 — 밸런스의 근거: 사람마다 DPS · 스킬의 몫 · 격파 / 실패 · 시간 · 쓰러짐)
 				end
@@ -3615,7 +3700,7 @@ function World.stepRoom(key, room, dt: number)
 			Weekly.boxStep(room, dt)
 			if room.box.changed then
 				room.box.changed = false
-				toRoom(key, "BoxView", Weekly.boxView(room))
+				World.toField(key, "BoxView", Weekly.boxView(room))
 			end
 			if Weekly.boxDue(room) and not room.box.out then
 				room.box.out = true -- (한 번만 — 받을 사람이 모두 떠나 먼저 끝난 방(World.boxLeave)이어도 남은 사람은 문 앞으로)
@@ -3632,16 +3717,23 @@ function World.stepRoom(key, room, dt: number)
 		if ticks % SNAP_EVERY == 0 and #room.mobs > 0 then
 			local rows = World.snapDelta(room, room:snapshot(), World.now)
 			if #rows > 0 then
-				toRoom(key, "Snap", key, rows)
+				World.toField(key, "Snap", at, rows)
 			end
 		end
 		-- 사람들의 자리: 둘 이상 있을 때만 보낸다
-		if ticks % SNAP_EVERY == 0 and #here > 1 then
-			local list = {}
-			for i, s in here do
-				list[i] = { s.hero.id, math.floor(s.hero.x + 0.5), math.floor(s.hero.y + 0.5), s.hero.dir, s.hero.alive }
+		--  (2026-12-28 S877: 몬스터는 따로여도 같은 맵 · 채널의 사람은 서로 보인다 — 그 맵의 목록을 이 걸음에 한 번만 짓고 방마다 나눠 쓴다)
+		if ticks % SNAP_EVERY == 0 then
+			local rows = World.heroRows[at]
+			if not rows or rows.tick ~= ticks then
+				rows = { tick = ticks, list = {} }
+				for i, s in (if room.own then inRoom(at) else here) do
+					rows.list[i] = { s.hero.id, math.floor(s.hero.x + 0.5), math.floor(s.hero.y + 0.5), s.hero.dir, s.hero.alive }
+				end
+				World.heroRows[at] = rows
 			end
-			toRoom(key, "Heroes", key, list)
+			if #rows.list > 1 then
+				World.toField(key, "Heroes", at, rows.list)
+			end
 		end
 	elseif Rift.tierOfKey(key) or (SCENES.base(key) ~= key and select(2, require(lune.sim.channel).split(key)) <= 1) then
 		-- (채널 2 이상의 사냥터 방(r5a1#c2)은 닫지 않는다 — 2026-11-14 사용자 "전체기로 사냥터 몹 잡은다음에 포탈 나갔다가 들어오면 몹이 바로 리젠되어버리는데 이거 악용 사냥법":
@@ -3706,8 +3798,63 @@ function World.tick(dt: number)
 		end
 	end
 	-- 방: 사람이 있는 방만 돌린다(World.stepRoom — 한 방의 오류가 다른 방을 멈추지 않게 지켜서)
+	local busy = {}
+	for _, s in sessions do
+		if s.hero and s.field and not s.shop then
+			busy[s.field] = true
+		end
+	end
 	for key, room in rooms do
-		World.guarded("room", World.stepRoom, key, room, dt)
+		if room.own and not busy[key] then
+			-- 비어 있는 개인 사냥터(2026-12-28 S877): 두고 간 그대로 멈춰 두었다가 keep초 뒤에 닫는다(바로 닫으면 나갔다 들어와 몬스터를 되살리는 데 쓴다)
+			room.emptyAt = room.emptyAt or World.now
+			if World.now - room.emptyAt >= require(lune.sim.channel).FIELD.keep then
+				rooms[key] = nil
+			end
+		else
+			room.emptyAt = nil
+			World.guarded("room", World.stepRoom, key, room, dt)
+		end
+	end
+	if ticks % 20 == 0 then
+		World.guarded("field", World.fieldTick)
+	end
+end
+-- 1초마다(2026-12-28 S877): 파티를 맺은 사람들이 같은 맵 · 채널에 있는데 사냥터가 다르면 파티의 앞사람의 사냥터로 합치고, 파티에서 나온 사람은 따로 된 사냥터로 옮긴다.
+--  그 자리 그대로(moveTo — 막을 치고 다시 그린다 · 채널을 바꿀 때와 같다). 쓰러짐 · 연출 · 불러오는 중이면 다음 1초에 다시 본다
+function World.fieldTick()
+	local W = require(lune.sim.channel).FIELD.words
+	for _, s in sessions do
+		local h = s.hero
+		if not h or not s.field or s.field == s.scene or not h.alive or h.inCheck or h.inCine or s.voyage or s.shop or s.loading or s.marketBusy then
+			if h and s.field == s.scene then
+				s.unfield = nil -- (사냥터가 아니다 — 갈라놓을 것이 없다)
+			end
+			continue
+		end
+		local uid, word = s.player.UserId, nil
+		for _, id in Party.members(book, uid) do
+			local ms = byUser[id]
+			if ms == s then
+				break -- 내가 그 맵에 선 파티원 가운데 맨 앞이다: 나머지가 내게로 온다
+			elseif ms and ms.hero and ms.scene == s.scene and ms.field ~= ms.scene and not ms.shop then
+				word = if ms.field ~= s.field then W.joined else nil
+				break
+			end
+		end
+		if not word and s.unfield then
+			for _, o in World.inField(s.field) do
+				if o ~= s and not Party.same(book, uid, o.player.UserId) then
+					word = W.left
+					break
+				end
+			end
+		end
+		s.unfield = nil
+		if word then
+			moveTo(s, s.scene, h.x, h.y)
+			s.fieldWord = word -- 화면이 열린 뒤에 머리 위 한 줄로(arrived — 막이 닫힌 동안 띄우면 보지 못한다)
+		end
 	end
 end
 
@@ -3798,7 +3945,9 @@ function World.start()
 	Auction.listenSold() -- 다른 서버에서 내 서버의 사람의 물건이 팔렸다는 알림(2026-10-18)
 	require(script.Parent.moonMarket).listen() -- 다른 서버에서 내 서버의 사람의 달돈 마켓 주문이 이루어졌다는 알림(2026-12-23 S847)
 	-- 룬 · 별똥별 조각(2026-11-07 — modules/runeGuard.luau): 방 · 그 방의 사람들을 넘겨 준다 · 화면이 보낸 것(↑로 해방 · 화살표 · 별똥별 줍기)
-	require(script.Parent.runeGuard).bind({ roomOf = roomOf, sessionsIn = function(key: string)
+	require(script.Parent.runeGuard).bind({ roomFor = function(s)
+		return if s.field then roomOf(s.field) else nil
+	end, sessionsIn = function(key: string)
 		return inRoom(key)
 	end })
 	Net.OnServer("Rune", function(player, action, a, b)
@@ -3875,7 +4024,7 @@ function World.start()
 		end
 		local h = s.hero
 		if table.find(Kit.SUMS, id) then
-			local room = s.scene and rooms[s.scene]
+			local room = s.scene and rooms[s.field]
 			if room then
 				room:dismiss(h, id)
 			end
@@ -3883,7 +4032,7 @@ function World.start()
 		end
 		-- 무니의 수정 수호령(2026-12-23 S849 — 디스코드 「무니 수정수호령」 "수호령 꺼내면 못넣어요" · 사용자 「확인했습니다」): 거두고, 같은 맵 사람들의 화면에서도 걷는다(Act의 구간 0 = 거둔다)
 		if id == "mn_guard" then
-			local room = s.scene and rooms[s.scene]
+			local room = s.scene and rooms[s.field]
 			if room and room:dismiss(h, id) then
 				for _, other in inRoom(s.scene) do
 					if other ~= s then
@@ -3903,7 +4052,7 @@ function World.start()
 	--  그 방에서만(길드 보스의 방 gboss는 아니다 — 기록을 재는 곳) 그 캐릭터의 스킬의 다시 쓰기를 모두 푼다. 버프 · 게이지 · 물약 대기는 그대로
 	Net.OnServer("DojoCd", function(player)
 		local s = sessions[player]
-		local room = s and s.hero and s.scene and rooms[s.scene]
+		local room = s and s.hero and s.scene and rooms[s.field]
 		if not room or not room.scene.dojo or room.scene.gboss then
 			return
 		end
@@ -4207,7 +4356,7 @@ function World.start()
 		local want = if typeof(n) == "number" and n == n then math.clamp(math.floor(n), 1, 200) else 1
 		local done = 0
 		-- (2026-11-19 검토: 초기화와 같은 조건 — 쓰러져 있거나 기술을 쓰는 중에는 안 된다. 그 전에는 아무 조건이 없었다)
-		if not (s and s.hero and s.hero.alive) or (s.skill and World.now < s.skill.free) or roomOf(s.scene).caster:busy(s.hero) then
+		if not (s and s.hero and s.hero.alive) or (s.skill and World.now < s.skill.free) or roomOf(s.field).caster:busy(s.hero) then
 			return
 		end
 		while s and s.hero and typeof(id) == "string" and done < want and Hero.skillDown(s.hero, id) do
@@ -4451,7 +4600,7 @@ function World.stop()
 		end
 	end
 	for _, s in sessions do -- 격파하고 보상의 방이 열리기 전이던 사람들(2026-12-12 S735)
-		if s.hero and s.scene and rooms[s.scene] and rooms[s.scene].weekly then
+		if s.hero and s.scene and rooms[s.field] and rooms[s.field].weekly then
 			pcall(World.clearLeave, s, s.scene, true)
 		end
 	end

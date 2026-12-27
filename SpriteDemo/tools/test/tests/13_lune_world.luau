@@ -508,7 +508,7 @@ for _ = 1, 400 do
 	if not s1.hero.alive then
 		run(RULES.reviveWait + 0.5) -- 쓰러졌으면 마을로 돌아가 일어나 다시 사냥터로
 		handlers.Return(p1)
-		s1.scene = "hunt"
+		s1.scene, s1.field = "hunt", s1.fields.hunt -- (그 사람의 사냥터 — 2026-12-28 S877 사냥터 개인화)
 	end
 	kills = #got("Gain", p1)
 	if kills >= 12 then
@@ -627,7 +627,7 @@ eq(#got("Snap"), 0, "마을에는 졸개가 없어 보낼 것이 없다")
 local s2 = World.session(p2)
 expect(goTo(p2, "hunt") ~= nil, "둘째 사람이 사냥터에 간다")
 table.clear(sent)
-run(0.5)
+run(1.5) -- (제 사냥터는 막 지은 방이라 몬스터가 걷기 시작해야 바뀐 것이 온다 — 2026-12-28 S877)
 expect(#got("Snap", p2) >= 4, "사냥터에 있는 사람은 받는다")
 eq(#got("Snap", p1), 0, "마을에 있는 사람은 사냥터의 것을 받지 않는다")
 -- 능력치 · 스킬 요청
@@ -1072,7 +1072,7 @@ do
 	for _, pp in { pa, pb } do
 		expect(goTo(pp, "hunt") ~= nil, "사냥터로")
 	end
-	local room = World.room("hunt")
+	local room = World.room(World.session(pa).field) -- (그 사람의 사냥터 — 2026-12-28 S877 사냥터 개인화)
 	local target
 	for _, m in room.mobs do
 		if m.state ~= "dead" and m.state ~= "gone" and m.state ~= "spawn" then
@@ -1208,7 +1208,7 @@ do
 	local defQ = Quests.def("r1m2")
 	expect(goTo(pq, defQ.scene) ~= nil, "퀘스트의 맵(마을 어귀)으로")
 	hq.invuln = 9999
-	local room = World.room(defQ.scene)
+	local room = World.room(World.session(pq).field) -- (그 사람의 사냥터 — 2026-12-28 S877 사냥터 개인화)
 	local killed = 0
 	for _ = 1, 400 do
 		if Quests.state(hq.quests, hq.level, "r1m2") == "ready" then
@@ -1258,7 +1258,7 @@ do
 		at("elder")
 		handlers.Quest(pq, "accept", "r1m3")
 		eq(Quests.state(hq.quests, hq.level, "r1m3"), "active", "촌장에게서 빈 갑옷을 받는다")
-		local room3 = World.room(sq.scene)
+		local room3 = World.room(sq.field) -- (그 사람의 사냥터 — 2026-12-28 S877 사냥터 개인화)
 		local function dropOne()
 			return room3:addDrop({ kind = "quest", amount = 1, quest = "r1m3", step = 1, name = step3.name, icon = step3.icon, goods = item }, hq.x, hq.y, hq.id)
 		end
@@ -1370,7 +1370,7 @@ do
 	goTo(pk, "hunt")
 	local sk = World.session(pk)
 	local hk = sk.hero
-	local roomK = World.room("hunt")
+	local roomK = World.room(sk.field) -- (그 사람의 사냥터 — 2026-12-28 S877 사냥터 개인화)
 	-- 배우기 전: 사출기의 패킷은 아무 일도 하지 않는다
 	table.clear(sent)
 	handlers.Skill(pk, "ax_echo", 1, hk.x, hk.y, 1)
@@ -1591,7 +1591,7 @@ do
 	local scene = goTo(pc, "hunt")
 	goTo(pw, "hunt")
 	expect(scene ~= nil and sc.scene == "hunt", "사냥터")
-	local room = World.room("hunt")
+	local room = World.room(sc.field) -- (그 사람의 사냥터 — 2026-12-28 S877 사냥터 개인화)
 	local foe = room.mobs[1]
 	local function place()
 		for i, m in room.mobs do
@@ -1732,7 +1732,7 @@ do
 	local sp = World.session(pp)
 	local hp = sp.hero
 	goTo(pp, "hunt")
-	local room = World.room("hunt")
+	local room = World.room(sp.field) -- (그 사람의 사냥터 — 2026-12-28 S877 사냥터 개인화)
 	local foe = room.mobs[1]
 	local function place()
 		for i, m in room.mobs do
@@ -1779,7 +1779,7 @@ do
 	end
 	local n0, d0 = many(12)
 	eq(n0, 1, "끝까지 모은 대지 강타: 붙어 있는 적에게 한 방(2026-10-28 액시온 리마스터 — 예전 가운데 0.7 + 가시 0.3 두 숫자)")
-	expect(foe.stun <= 0, "충격파가 없으면 넘어뜨리지 않는다")
+	expect((foe.stun or 0) <= 0, "충격파가 없으면 넘어뜨리지 않는다")
 	-- 충격파(2026-10-28 리마스터): 한 번 더 치지 않고 그 한 방이 세진다 · 보통 적을 넘어뜨린다 · 가시가 양옆 wide도트까지
 	local SHOCK = COMBAT.passive.ax_shock.fx
 	hp.skills.ax_shock = 10
@@ -2439,7 +2439,7 @@ do
 	end
 	-- 떨어진 재료를 줍는다: 가방의 기타 탭에 들어온다
 	goTo(pc, "r1a1")
-	local room = World.room("r1a1")
+	local room = World.room(World.session(pc).field) -- (그 사람의 사냥터 — 2026-12-28 S877 사냥터 개인화)
 	local ore = Items.matsAt(1)[1]
 	local d = room:addDrop({ kind = "goods", goods = ore, amount = 1, name = Items.goods(ore).name, icon = Items.goods(ore).icon }, hc.x, hc.y, hc.id)
 	table.clear(sent)
@@ -2582,7 +2582,7 @@ do
 	expect(goTo(pd, task.scene) ~= nil, "의뢰의 맵으로 — " .. task.place)
 	hd.invuln = 9999
 	hd.daily.r1.tasks[1].have = DD.kills - 3
-	local room = World.room(task.scene)
+	local room = World.room(World.session(pd).field) -- (그 사람의 사냥터 — 2026-12-28 S877 사냥터 개인화)
 	table.clear(sent)
 	local killed = 0
 	for _ = 1, 300 do
@@ -2888,7 +2888,7 @@ do
 	hg.y = y0
 	-- ㄷ) 방마다 다른 시계: 맵을 옮기면 캐릭터에 적힌 방 시각을 새 방의 시계로 옮긴다
 	run(1)
-	local fromRoom = World.room("hunt")
+	local fromRoom = World.room(World.session(pg).field) -- (그 사람의 사냥터 — 2026-12-28 S877 사냥터 개인화)
 	hg.kit.at = fromRoom.time - 0.5 -- 반 초 전에 쐈다
 	expect(goTo(pg, "town") ~= nil, "마을로")
 	eq(math.floor((World.room("town").time - hg.kit.at) * 100 + 0.5), 50, "새 방에서도 「반 초 전」 그대로(도깨비불 · 수정 조각이 멈추지 않는다)")

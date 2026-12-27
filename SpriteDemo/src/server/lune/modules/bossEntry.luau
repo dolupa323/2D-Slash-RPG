@@ -37,7 +37,7 @@ function Ops.bind(Net, outside)
 			return reply(true)
 		elseif action == "open" then
 			-- 보상의 방의 상자를 연다(2026-10-28 — 받을 사람이 상자 곁에서 ↑): 보상이 흩어진다(sim/weekly.luau의 openBox)
-			local room = rooms[s.scene]
+			local room = rooms[s.field]
 			local why = if room then Weekly.canOpen(room, s.hero) else "보상 상자가 없다"
 			if why then
 				return reply(nil, why)

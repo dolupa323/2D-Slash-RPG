@@ -375,7 +375,7 @@ function Ops.world.flyIfMacro(s): boolean
 	if not wanted or World.now < (s.flyNext or 0) then
 		return false
 	end
-	local room = roomOf(s.scene)
+	local room = roomOf(s.field)
 	if room:flyOf(h.id) or not room:sendFly(h) then
 		return false
 	end

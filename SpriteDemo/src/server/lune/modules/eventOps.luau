@@ -79,7 +79,7 @@ function Ops.bind(Net)
 			return
 		end
 		local now = os.clock()
-		local room = roomOf(s.scene)
+		local room = roomOf(s.field)
 		if (s.fireAt and now - s.fireAt < L.gap) or (room.fireAt and now - room.fireAt < L.roomGap) then
 			return
 		end

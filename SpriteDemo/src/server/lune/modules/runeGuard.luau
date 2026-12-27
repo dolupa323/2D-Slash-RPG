@@ -21,7 +21,7 @@ local RuneGuard = {}
 RuneGuard.SYNC = 60 -- 룬 칸의 남은 시간을 다시 보내는 사이(초)
 local R, B = Rune.DATA.rune, Rune.DATA.bait
 local rng = Random.new()
-local ctx: any = nil -- world.luau가 단다: { roomOf(key) }
+local ctx: any = nil -- world.luau가 단다: { roomFor(s) = 그 사람의 몬스터가 도는 방(2026-12-28 S877) · sessionsIn(맵) }
 
 function RuneGuard.bind(c)
 	ctx = c
@@ -222,7 +222,7 @@ function RuneGuard.tick(s, key: string?)
 		Net.FireClient("Bait", s.player, { gone = curId })
 		require(script.Parent.macroGuard).bait(s, false) -- 계정의 매크로 기록: 놓쳤다(2026-11-09)
 	elseif what == "drop" and ctx and key then
-		local room = ctx.roomOf(key)
+		local room = ctx.roomFor(s)
 		-- 떨어지는 높이는 발밑의 땅이다(2026-12-12 S736 — 디스코드 🐛버그・제보 「별똥별」: "공중에 스폰 되네요 자꾸" · "캐릭터가 있던 높이에 스폰 되던디"): 전에는 그 순간의 몸의 높이(h.y)라
 		--  뛰어오른 때에 떨어지면 공중에 떠 줍지 못했고(몸에서 위아래 28점 안이어야 줍는다 · 놓친 수에도 적혔다), 공중이라 발판의 끝도 재지 못해 벽 속 · 발판 밖에도 놓였다
 		if not room then

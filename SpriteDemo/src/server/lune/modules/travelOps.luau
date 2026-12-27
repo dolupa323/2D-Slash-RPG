@@ -47,7 +47,7 @@ local function onTravel(player, to: string)
 					x, y = back.x - 30, back.y -- 보스 방에서 걸어 나왔다: 그 보스의 문 앞(2026-10-27 — 그림자 능선 꼭대기의 무너진 아치. 전에는 그 맵의 처음 자리로 떨어졌다)
 				end
 			end
-			local broom = rooms[s.scene]
+			local broom = rooms[s.field]
 			if broom and broom.box then
 				to, x, y = World.boxDoor(broom.box.boss) -- 보상의 방에서 나왔다: 그 보스의 문 앞(2026-10-28 — 방의 문은 하나라도 보스마다 다른 곳으로)
 			end
@@ -80,7 +80,7 @@ local function onTravel(player, to: string)
 				s.dirty = true
 				sendSelf(s)
 			end
-			local room = roomOf(to):describe(s.hero.id)
+			local room = roomOf(s.field):describe(s.hero.id)
 			room.who = roster(to)
 			sendWho(from)
 			sendWho(to)
@@ -100,7 +100,7 @@ local function onReturn(player)
 	end
 	-- 주간 보스의 방에서 싸우는 동안(2026-10-27 데스 카운트 — sim/weekly.luau): 마을로 가지 않는다. 하나 쓰고 그 방의 처음 자리에서 일어난다(「일어나기」) ·
 	--  다 썼으면(「나가기」) 보스의 문 앞으로. 파티원의 소생으로 일어난 사람은 여기에 오지 않는다(줄지 않는다)
-	local wroom = rooms[s.scene]
+	local wroom = rooms[s.field]
 	if wroom and wroom.weekly and wroom.weekly.state == "clear" then
 		-- (2026-11-19 검토: 보스가 쓰러질 때 쓰러져 있던 사람이 보상의 방으로 옮겨지기 전에 단추를 누르면 마을로 가 버려 보상의 방에 들지 못했다 — 그 방의 처음 자리에서 일어난다 · 데스 카운트는 쓰지 않는다)
 		local sc = SCENES.scenes[s.scene]
@@ -140,7 +140,7 @@ local function onReturn(player)
 	local scene = SCENES.scenes[homeKey]
 	local from = s.scene
 	place(s, homeKey, scene.spawn.x, scene.spawn.y, true)
-	local room = roomOf(s.scene):describe(s.hero.id)
+	local room = roomOf(s.field):describe(s.hero.id)
 	room.who = roster(s.scene)
 	fire("Revive", s.player, { scene = s.scene, x = s.hero.x, y = s.hero.y, room = room })
 	if Tutorial.isDream(homeKey) then

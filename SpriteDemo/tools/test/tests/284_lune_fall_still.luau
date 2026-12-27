@@ -12,7 +12,7 @@ for _, class in { "riven", "axion", "reaper", "salamander" } do
 	World.jump(ME, FIELD)
 	rig.run(4)
 	local s = g.session()
-	local h, room = s.hero, World.room(s.scene)
+	local h, room = s.hero, World.room(s.field)
 	for _, m in room.mobs do
 		m.away, m.state, m.respawn = true, "gone", math.huge
 	end
@@ -123,7 +123,7 @@ do
 	rig.from(other.p, "Ready")
 	rig.run(1)
 	local s = g.session()
-	local room = World.room(s.scene)
+	local room = World.room(s.field)
 	for _, m in room.mobs do
 		m.away, m.state, m.respawn = true, "gone", math.huge
 	end
@@ -140,8 +140,9 @@ do
 		end
 	end
 	expect(hx ~= nil, "높이 뜬 자리를 찾았다")
-	local function fell(h)
+	local function fell(h, at)
 		h.invuln, h.god = 0, nil
+		local room = at or room -- (다른 사람은 제 사냥터에서 쓰러진다 — 2026-12-28 S877)
 		local step = room.step
 		room.step = function(self, ...)
 			self.step = nil
@@ -180,7 +181,7 @@ do
 	ohero.x, ohero.y, ohero.hp = hx + 30, BossPat.floorBelow(sc, hx + 30, hf - 20) - 60, ohero.maxHp
 	local floor = BossPat.floorBelow(sc, ohero.x, ohero.y)
 	rig.run(0.5)
-	fell(ohero)
+	fell(ohero, World.room(os.field))
 	rig.run(3)
 	expect(not ohero.alive, "다른 사람이 쓰러졌다")
 	local o = state.others.list[900284]

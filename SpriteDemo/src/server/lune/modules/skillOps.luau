@@ -61,8 +61,8 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			if COMBAT.placed[id] then
 				hero.dir = dir
 				local result = { hits = {}, kills = {} }
-				roomOf(s.scene):place(hero, id, pow, result)
-				applyResult(s, s.scene, result)
+				roomOf(s.field):place(hero, id, pow, result)
+				applyResult(s, s.field, result)
 			end
 			skillPlace(s, x, y)
 			local fxd = Buffs.data[id].fx
@@ -79,7 +79,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 				World.haloCheer(s, bubbles) -- 만월의 고취(무니의 달무리 — 2026-11-21): 가까운 파티원 모두 잠시 데미지 +
 			end
 			-- 달 수정(무니 — 2026-11-23): 수정에서도 나가는 버프(만월의 기도)는 수정의 둘레(같은 거리)에 있는 파티원에게도 걸린다(sim/room.luau Room:echoSpot)
-			local spot = if reach and reach < 9999 then roomOf(s.scene):echoSpot(hero, id) else nil
+			local spot = if reach and reach < 9999 then roomOf(s.field):echoSpot(hero, id) else nil
 			if reach then
 				-- Party.mates는 [번호] = 캐릭터(level을 본다)를 받는다 — 세션을 넘기면 level이 없어 오류가 났다(2026-10-18 검토: 파티원에게 버프가 가지 않았다)
 				local here, sessionOf = {}, {}
@@ -125,13 +125,13 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		skillPlace(s, x, y)
 		hero.dir = dir
 		local result = { hits = {}, kills = {} }
-		roomOf(s.scene):place(hero, id, Hero.skillScale(hero.skills[id], placed.max), result)
+		roomOf(s.field):place(hero, id, Hero.skillScale(hero.skills[id], placed.max), result)
 		for _, other in inRoom(s.scene) do
 			if other ~= s then
 				fire("Act", other.player, hero.id, id, 1, hero.x, hero.y, dir, 0)
 			end
 		end
-		applyResult(s, s.scene, result)
+		applyResult(s, s.field, result)
 		sendSelf(s)
 		if placed.atk then
 			World.sendSums(s) -- 리퍼의 소환수(2026-12-01)
@@ -157,7 +157,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 				return
 			end
 			-- 각성기(2026-11-14 — sim/awaken.luau): 보스와의 싸움에서는 그 싸움에 한 번 · Lv.150부터
-			if castDef.type == "awaken" and (not require(lune.sim.awaken).can(roomOf(s.scene), hero) or hero.level < require(lune.sim.awaken).LV) then
+			if castDef.type == "awaken" and (not require(lune.sim.awaken).can(roomOf(s.field), hero) or hero.level < require(lune.sim.awaken).LV) then
 				return
 			end
 			-- 아직 열지 않은 각성기(2026-11-16 — 공방 jobs.js AWAKEN.open = false): 관리자만 쓴다(배운 기록이 있어도 받지 않는다)
@@ -175,7 +175,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		end
 		local was = hero.dir
 		hero.dir = dir
-		local key = s.scene
+		local key = s.field -- 몬스터가 도는 방(2026-12-28 S877 — 사람들에게 알리는 것은 s.scene)
 		-- 쓴 자리: 서버가 아는 자리와 크게 다르지 않으면 화면이 말한 자리를 받아 적는다(이동 몫 안에서) — 받아 주지 않는 기술이면 되돌린다(2026-10-18 검토)
 		local ox, oy, ob = hero.x, hero.y, s.moveBudget
 		skillPlace(s, x, y)
@@ -212,7 +212,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		-- the bow's basic attack (S845): its tier (1-4, from the learned upgrade passives) rides in the lv slot so other screens draw that tier (kits/bow.luau actLv)
 		local actKit = require(lune.kitset).of(hero.class)
 		local actLv = (if actKit and actKit.actLv then actKit.actLv(hero.skills, id) else nil) or lv or 0
-		for _, other in inRoom(key) do
+		for _, other in inRoom(s.scene) do
 			if other ~= s then
 				fire("Act", other.player, hero.id, id, seg, if castDef.type == "move" then fromX else hero.x, if castDef.type == "move" then fromY else hero.y, dir, actLv, enh == true, Kit.mode(hero)) -- (끝 = 사출기의 모습 — 무니의 모드, 2026-11-19) -- (enh = 강화판 — 그 사람들의 화면도 강화판을 그린다)
 			end
@@ -227,8 +227,8 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		return
 	end
 	local cutKit = false -- 잇기(살라맨더의 연환 — 2026-11-30): 2~4차 기술의 타가 모두 나간 뒤면 그 거두기를 건너뛰고 이 1차 기술을 받는다(아래에서 그 기술을 닫는다)
-	if roomOf(s.scene).caster:busy(s.hero) then
-		cutKit = seg == 1 and roomOf(s.scene).caster:canCut(s.hero, id)
+	if roomOf(s.field).caster:busy(s.hero) then
+		cutKit = seg == 1 and roomOf(s.field).caster:canCut(s.hero, id)
 		if not cutKit then
 			return -- 2~4차의 스킬을 쓰는 중이다(뒤 구간도 — 2026-10-18 검토: 전에는 첫 구간만 보아 겹쳐 쓸 수 있었다)
 		end
@@ -270,7 +270,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			return -- (0.1초 앞까지는 받는다 — 위 2~4차와 같이 · 2026-12-03)
 		end
 		if cutKit then
-			roomOf(s.scene).caster:cut(s.hero) -- 쓰던 2~4차 기술을 닫는다(아직 안 터진 장은 마저 터진다)
+			roomOf(s.field).caster:cut(s.hero) -- 쓰던 2~4차 기술을 닫는다(아직 안 터진 장은 마저 터진다)
 		end
 	elseif segDef.next or prev.charge then
 		-- 한 번 더 눌러 잇는 구간(next) · 힘을 모으는 구간(charge)의 다음 구간: 바로 앞 구간이어야 한다.
@@ -294,7 +294,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			-- 넘치는 힘(액시온 4차): 끝까지 모은 강타를 맞힌 직후(3초)의 강타는 2단계에서 모으기 시작한다 — 톡 치면 2단계, 두 단계만 더 모으면 끝까지(한 번 쓰면 사라진다).
 			--  2026-10-28 사용자 "넘치는힘 패시브가 적용되는게 맞아?": 전에는 「적어도 2단계」였다 — 누르고 있으면 0단계부터 다시 세어 아무 이득이 없었다(끝까지 모으면 저절로 나가는 액시온은 늘 누르고 있다)
 			local surge = Passives.get(s.hero, "surge")
-			local surged = surge ~= nil and hold > 0 and not Buffs.full(s.hero) and s.hero.pass.surge > roomOf(s.scene).time
+			local surged = surge ~= nil and hold > 0 and not Buffs.full(s.hero) and s.hero.pass.surge > roomOf(s.field).time
 			local level, mul, reach = Kit.charge(s.hero, id, held, if surged then surge.surgeFrom else nil)
 			-- 화면이 센 단계(여섯째 값이 숫자 — 모으기 다음 구간)와 맞춘다: 흔들림 안이면 화면의 단계로(보이는 범위 = 맞는 범위 — sim/kit.luau Kit.chargeClaim · 2026-11-11 밤)
 			if not Buffs.full(s.hero) and typeof(hot) == "number" then
@@ -350,17 +350,17 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 		free += def.segs[i].time / haste
 	end
 	s.skill = { id = id, seg = segs[#segs], at = start, free = free, out = start, parts = {}, lead = start - now, haste = haste } -- lead · haste = World.lag(2026-12-03) -- out = 이 구간들의 마지막 타가 나가는 때(아래에서 적는다 — 살라맨더의 잇기가 본다) · parts[구간] = { from 시작 · out 그 구간의 마지막 타 }(World.cutReady)
-	hero.actUntil = roomOf(s.scene).time + (free - now) -- 기술의 동작을 하는 동안(굳센 자세: 그동안은 받는 피해가 더 준다)
+	hero.actUntil = roomOf(s.field).time + (free - now) -- 기술의 동작을 하는 동안(굳센 자세: 그동안은 받는 피해가 더 준다)
 	if segDef.charge and hero.pass then
-		hero.pass.breathTill = roomOf(s.scene).time + (free - now) + Kit.chargeTime(hero, id) + 1.0 -- 깊은 호흡: 모으는 동안(서버가 다음 구간을 받는 끝까지 — 위 charge의 다음 구간)
+		hero.pass.breathTill = roomOf(s.field).time + (free - now) + Kit.chargeTime(hero, id) + 1.0 -- 깊은 호흡: 모으는 동안(서버가 다음 구간을 받는 끝까지 — 위 charge의 다음 구간)
 	end
 	if def.cd > 0 then
 		s.cds = s.cds or {}
 		s.cds[id] = math.max(now, s.cds[id] or 0) + def.cd -- (일찍 받았으면 원래 끝난 때부터 — 위 0.1초 · 2026-12-03)
 	end
-	local key = s.scene
+	local key = s.field -- 몬스터가 도는 방(2026-12-28 S877)
 	-- 방의 다른 사람들에게: 이 사람이 이 기술의 이 구간을 쓴다(그 사람들의 화면에서 동작이 나온다)
-	for _, other in inRoom(key) do
+	for _, other in inRoom(s.scene) do
 		if other ~= s then
 			fire("Act", other.player, hero.id, id, seg, hero.x, hero.y, dir, if charged then charged.level else 0, enh ~= nil, Kit.mode(hero))
 		end
@@ -371,7 +371,7 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 			at = start + placed.at / haste,
 			fn = function()
 				local cur = sessions[player]
-				if not cur or cur.scene ~= key or cur.hero ~= hero or not hero.alive then
+				if not cur or cur.field ~= key or cur.hero ~= hero or not hero.alive then
 					return -- 나갔다 · 맵을 옮겼다 · 다른 캐릭터로 다시 들어왔다(2026-10-18 검토 — 옛 캐릭터의 스킬이 새 캐릭터로 맞지 않게)
 				end
 				local pow = Hero.skillScale(cur.hero.skills[id] or 0, placed.max)
@@ -417,13 +417,13 @@ local function onSkill(player, id: string, seg: number, x: number, y: number, di
 					at = now + (startAt + hit.at) / haste,
 					fn = function()
 						local cur = sessions[player]
-						if not cur or cur.scene ~= key or cur.hero ~= hero or not hero.alive then
+						if not cur or cur.field ~= key or cur.hero ~= hero or not hero.alive then
 							return -- 나갔다 · 맵을 옮겼다 · 다른 캐릭터로 다시 들어왔다(2026-10-18 검토)
 						end
 						-- 맞는 순간의 자리에서 판정한다(걸으면서 쓰는 기술이 있다). 세기는 스킬 레벨을 따른다
 						-- 같은 맵의 파티원(레벨 차이 20 안쪽)과 경험치를 나눈다
 						local here, heroOf = {}, {}
-						for _, o in inRoom(key) do
+						for _, o in World.inField(key) do
 							if o.hero.alive then
 								here[o.hero.id], heroOf[o.hero.id] = o.hero, o.hero
 							end

@@ -18,8 +18,8 @@ local Rune = req("ReplicatedStorage/shared/lune/sim/rune")
 local Guard = req("ServerScriptService/server/lune/modules/macroGuard")
 local RG = req("ServerScriptService/server/lune/modules/runeGuard")
 local rooms = {}
-RG.bind({ roomOf = function(key)
-	return rooms[key]
+RG.bind({ roomFor = function(s)
+	return rooms[s.scene]
 end })
 local maps, drops, inAir = 0, 0, 0
 for key, scene in SCENES.scenes do

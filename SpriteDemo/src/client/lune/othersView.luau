@@ -59,6 +59,7 @@ function Others.new(heroLayer: Frame, tagLayer: Frame, myId: any, ladders: any, 
 	self.fx = nil :: any -- 효과(effects.luau) — boot가 넣어 준다. 대쉬의 잔상 · 속도선을 여기에 그린다
 	self.graveLayer = nil :: any -- 비석을 놓는 층 — boot가 넣어 준다(장면의 Graves 층)
 	self.last = 0 -- 지난번 update의 때(잔상의 간격을 잰다)
+	self.apart = {} -- 몬스터를 따로 잡는 사람들 { [번호] = true }(setWho — 2026-12-28 S877)
 	return self
 end
 
@@ -74,6 +75,19 @@ end
 -- 방 사람들의 이름표: 새로 온 사람은 만들고, 나간 사람은 지운다
 function Others:setWho(roster)
 	local seen = {}
+	-- 다른 사냥터의 사람(2026-12-28 S877 — 사냥터 개인화: 같은 맵에 보이지만 몬스터는 따로 · 파티원은 같은 사냥터) → cast.luau가 그 사람의 기술을 내 몬스터에 겨누지 않는다
+	local mine = nil
+	for _, w in roster do
+		if w.id == self.myId then
+			mine = w.field
+		end
+	end
+	table.clear(self.apart)
+	for _, w in roster do
+		if w.id ~= self.myId and w.field ~= mine then
+			self.apart[w.id] = true
+		end
+	end
 	for _, w in roster do
 		if w.id ~= self.myId then
 			seen[w.id] = true

@@ -55,10 +55,10 @@ local function onCash(player, a: any, b: any)
 			end
 			require(script.Parent.chairOps).stand(s) -- 달빛 상점에 들어가면 의자에서 일어난다(2026-12-18 S799)
 			s.shop = World.now
-			local room = rooms[s.scene]
+			local room = rooms[s.field]
 			if room then
 				s.carrySums = room:takeRoam(s.hero) -- (리퍼의 소환수는 맡아 두었다가 나올 때 다시 놓는다 — 2026-12-01: 상점 안의 사람은 방의 사람 목록에서 빠져, 그대로 두면 방이 소환수를 거둔다)
-				forgetIn(room, s.scene, s.hero) -- 남은 늦은 타를 버린다
+				forgetIn(room, s.field, s.hero) -- 남은 늦은 타를 버린다
 			end
 			sendWho(s.scene)
 		end
@@ -73,7 +73,7 @@ local function onCash(player, a: any, b: any)
 			s.shop = nil
 			moveTo(s, s.scene, s.hero.x, s.hero.y)
 			if s.carrySums and s.scene then
-				roomOf(s.scene):bringRoam(s.hero, s.carrySums) -- 맡아 둔 소환수를 다시(남은 시간 그대로 — 방이 열릴 때 arrived가 화면에 알린다)
+				roomOf(s.field):bringRoam(s.hero, s.carrySums) -- 맡아 둔 소환수를 다시(남은 시간 그대로 — 방이 열릴 때 arrived가 화면에 알린다)
 			end
 			s.carrySums = nil
 		end

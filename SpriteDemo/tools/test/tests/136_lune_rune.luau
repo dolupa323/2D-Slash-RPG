@@ -163,7 +163,7 @@ do
 		OnServer = function() end,
 	})
 	local RG = req("ServerScriptService/server/lune/modules/runeGuard")
-	RG.bind({ roomOf = function()
+	RG.bind({ roomFor = function()
 		return nil
 	end })
 	local A, Bm, TOWN = "r1a1", "r1a3", "town" -- (사냥터 둘 · 마을)

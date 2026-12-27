@@ -169,19 +169,19 @@ do -- 룬의 저주는 계정의 시계로 센다(2026-11-16 — server runeGuar
 end
 r = act("조치받는이", "fly")
 expect(r and r.ok and sT.adminFlyUntil ~= nil, "날파리 — " .. tostring(r and r.msg))
-expect(World.room(sT.scene):flyOf(sT.hero.id) ~= nil, "사냥터의 그 사람에게 날파리가 붙었다")
+expect(World.room(sT.field):flyOf(sT.hero.id) ~= nil, "사냥터의 그 사람에게 날파리가 붙었다")
 -- 날파리 거두기(2026-11-12 사용자: "관리자로 한명 지정해서 날파리 보내면 날파리 보내는거 못멈추는데?")
 r = act("조치받는이", "unfly")
 expect(r and r.ok and sT.adminFlyUntil == nil, "날파리를 거뒀다 — " .. tostring(r and r.msg))
 for _ = 1, 40 do
 	World.tick(0.1)
 end
-local fly = World.room(sT.scene):flyOf(sT.hero.id)
+local fly = World.room(sT.field):flyOf(sT.hero.id)
 expect(fly == nil or fly.state == "dead", "붙어 있던 날파리가 떠났다(" .. tostring(fly and fly.state) .. ")")
 for _ = 1, 20 do
 	World.tick(1)
 end
-fly = World.room(sT.scene):flyOf(sT.hero.id)
+fly = World.room(sT.field):flyOf(sT.hero.id)
 expect(fly == nil or fly.state == "dead", "다시 오지 않는다")
 act("조치받는이", "fly")
 r = act("조치받는이", "unjail")

@@ -868,6 +868,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	end
 	-- 기술의 이펙트: 나와 방의 사람들이 쓰는 기술을 시험 탭과 같은 그림으로 돌린다
 	state.cast = Cast.new(state.view, scene, state.fx, state.mobs)
+	state.cast.apart = state.others.apart -- 몬스터를 따로 잡는 사람들(2026-12-28 S877 — othersView.setWho가 채운다)
 	state.fx.dots = state.cast.fx -- 떨어진 룬의 표시(effects.luau Effects.RUNE — 2026-12-21 S831)가 그리는 점 그림판
 	state.cast.onBanner = function(name: string, tone) -- 각성기의 이름(2026-11-14 — client/lune/originBanner.luau)
 		local c = tone and tone.l or 0xffffff

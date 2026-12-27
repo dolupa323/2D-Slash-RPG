@@ -175,7 +175,7 @@ function Ops.bind(Net)
 		if not s.gbRun then
 			return
 		end
-		local room = s.scene and rooms[s.scene]
+		local room = s.scene and rooms[s.field]
 		local sum = if room and room.gb then room.gb.sum else (s.gbSum or 0)
 		local h, cid, uid, guest = s.hero, s.cid, s.player and s.player.UserId, s.guest == true
 		task.spawn(function()

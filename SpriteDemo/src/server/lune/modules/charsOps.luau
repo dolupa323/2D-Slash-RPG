@@ -321,7 +321,7 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 				hero.potionWait = math.max(hero.potionWait or 0, (kept.potionWait or 0) - (World.now - kept.at))
 			end
 		end
-		roomOf(s.scene)
+		roomOf(s.field)
 		s.dirty = true
 		s.rankSent = nil
 		markName(s)

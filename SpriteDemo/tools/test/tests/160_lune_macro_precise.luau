@@ -263,7 +263,7 @@ do
 	eq(p.h, 0, "해방하면 그 사람의 시계 0")
 	-- 서버: 계정에 남고(다시 들어와도 · 채널을 옮겨도) 15분이면 새 맵에 바로
 	local RG = req("ServerScriptService/server/lune/modules/runeGuard")
-	RG.bind({ roomOf = function() return nil end })
+	RG.bind({ roomFor = function() return nil end })
 	local function now0()
 		return 1700000000 + math.floor(clock.now)
 	end

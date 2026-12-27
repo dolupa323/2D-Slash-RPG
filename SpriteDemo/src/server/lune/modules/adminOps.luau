@@ -1000,7 +1000,7 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 			return no("사냥터에서만 부를 수 있다")
 		elseif not h.alive then
 			return no("쓰러져 있다")
-		elseif not roomOf(s.scene):sendFly(h) then
+		elseif not roomOf(s.field):sendFly(h) then
 			return no("이미 날파리가 쫓고 있다")
 		end
 		fire("Fly", player)
