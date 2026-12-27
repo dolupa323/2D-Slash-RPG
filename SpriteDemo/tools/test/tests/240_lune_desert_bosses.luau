@@ -353,8 +353,10 @@ do
 		expect(m.maxHp > nm.maxHp * 10 and room.weeklyHit > nroom.weeklyHit, q[2] .. (": 하드 체력 %.0f · 노말 %.0f"):format(m.maxHp, nm.maxHp))
 		m.hp, nm.hp = m.maxHp * 0.4, nm.maxHp * 0.4
 		local used, nused = {}, {}
+		local leaps, short = 0, 0
 		local function watch(r, bs, into, foe)
-			for _ = 1, 260 * 20 do
+			local fine = 1 / 60 -- (서버 걸음 1/20초보다 잘게 — 1/20초로는 0.765초와 0.8초가 같은 걸음에 들어 모자란 것이 보이지 않는다)
+			for _ = 1, 260 * 60 do
 				foe.hp, foe.alive = foe.maxHp, true
 				bs.hp = bs.maxHp * 0.4
 				if bs.whale then
@@ -362,7 +364,15 @@ do
 				else
 					bs.cart.t = 99
 				end
-				r:step({ [foe.id] = foe }, DT)
+				local was = bs.state == "act" and bs.def.story.patterns[bs.pat] or nil
+				r:step({ [foe.id] = foe }, fine)
+				-- 뛰어 덮치는 공격은 내려앉아야 맞는다(2026-12-27 S867: 하드의 「물줄기 뒤의 덮치기」는 굳는 시간 0.765초 < 뛰는 시간 0.8초 — 서버 걸음 0.05초에서는 같은 걸음이라 맞았지만 여유가 없었다)
+				if was and was.leap and bs.state ~= "act" then
+					leaps += 1
+					if not bs.landed then
+						short += 1
+					end
+				end
 				local cp = bs.chainPat or 0
 				if bs.pat and bs.pat > 0 then
 					into[bs.def.story.patterns[bs.pat].id] = true
@@ -389,6 +399,8 @@ do
 		end
 		expect(nh >= 2, q[2] .. ": 하드의 방에서 연속기를 쓴다 — " .. nh .. "가지")
 		eq(nn, 0, q[2] .. ": 노말의 방에서는 쓰지 않는다")
+		expect(q[2] ~= "sandwhale" or leaps > 0, q[2] .. ": 뛰어 덮친 수 " .. leaps)
+		eq(short, 0, q[2] .. ": 뛰어 덮치다 내려앉기 전에 끝난 수(뛴 수 " .. leaps .. ")")
 	end
 end
 

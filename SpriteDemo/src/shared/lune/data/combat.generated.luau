@@ -2511,7 +2511,7 @@ return {
 						name = "솟구쳐 덮치기",
 						clip = "breach",
 						tell = 1.4,
-						act = 0.9,
+						act = 1,
 						rest = 1.2,
 						far = 140,
 						every = 9,
