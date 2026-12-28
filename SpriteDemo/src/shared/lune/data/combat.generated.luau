@@ -6927,7 +6927,7 @@ return {
 			cast = "none",
 			gim = true,
 			name = "해태의 힘",
-			icon = "skill_c_hero",
+			icon = "buff_haetae",
 			text = "데미지 +{p}%",
 		},
 		g_crit = {
@@ -6941,7 +6941,7 @@ return {
 			cast = "none",
 			gim = true,
 			name = "해태의 눈",
-			icon = "skill_c_will",
+			icon = "buff_haetaeeye",
 			text = "크리티컬 확률 +{p}%",
 		},
 		thief_ember = {

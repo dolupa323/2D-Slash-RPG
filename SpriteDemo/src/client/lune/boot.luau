@@ -373,60 +373,17 @@ state.sendPotion = function(what: string?)
 	if os.clock() - potionSent < 0.34 then
 		return
 	end
+	-- 경험치 · 드롭률 쿠폰은 누르면 바로 쓴다(2026-12-28 S882 사용자 "경험치쿠폰,드랍률쿠폰 그 사용할때 의사묻는거 없애고" — 12-26 S861의 물음 상자를 뺐다).
+	--  같은 쿠폰을 1초 안에 거듭 누른 것은 한 번으로 친다(키를 두 번 친 것에 두 장이 나가지 않게 — 제가 정한 것)
+	local goods = if what then Items.goods(what) else nil
+	if goods and (goods.kind == "bmExp" or goods.kind == "bmDrop") then
+		if state.couponKind == goods.kind and os.clock() - (state.couponAt or -9) < 1 then
+			return
+		end
+		state.couponKind, state.couponAt = goods.kind, os.clock()
+	end
 	potionSent = os.clock()
 	Net.FireServer("Potion", what)
-end
--- 경험치 쿠폰 · 드롭률 쿠폰(2026-12-26 S861 사용자 "경쿠,드쿠 사용할때 확인문구한번띄워"): 쓰기 전에 화면 가운데의 상자로 한 번 묻는다 — 가방의 「사용」 · 퀵슬롯 · 폰의 칸 단추 · 시퀀스가 모두 이 길.
---  상자에는 쿠폰의 설명 · 걸려 있으면 남은 시간 · 가진 수. 떠 있는 동안 다른 쿠폰을 누르면(시퀀스에 둘을 넣었을 때) 그다음에 묻는다. 같은 것을 거듭 눌러도 하나만.
---  Lv.200의 경험치 쿠폰은 묻지 않고 보낸다(서버가 까닭을 알리고 쓰지 않는다)
-state.isCoupon = function(id: any): boolean
-	local g = typeof(id) == "string" and Items.goods(id) or nil
-	return g ~= nil and (g.kind == "bmExp" or g.kind == "bmDrop")
-end
-state.couponQ = {}
-state.askCoupon = function(id: string)
-	local g = Items.goods(id)
-	local have = if g then Bag.countUse(state.bag, id) else 0
-	if not g or state.dead then
-		return
-	elseif have <= 0 or (g.kind == "bmExp" and state.me and state.me.level >= require(lune.config.numbers).LEVEL_CAP) then
-		state.sendPotion(id) -- (서버가 까닭을 알린다)
-		return
-	end
-	local Box = require(script.Parent.ui.countBox)
-	if Box.owner() == "coupon" then
-		if state.couponNow ~= g.kind and not table.find(state.couponQ, id) then
-			table.insert(state.couponQ, id)
-		end
-		return
-	end
-	table.clear(state.couponQ)
-	state.couponNow = g.kind
-	local tip = UI_DATA.buffTip
-	local left = if g.kind == "bmExp" then (state.expLeft or 0) - (state.now - (state.expAt or state.now)) else (state.dropLeft or 0) - (state.now - (state.dropAt or state.now))
-	local function nextOne()
-		local q = table.remove(state.couponQ, 1)
-		if q then
-			local rest = table.clone(state.couponQ)
-			state.askCoupon(q)
-			state.couponQ = rest
-		end
-	end
-	Box.ask({
-		owner = "coupon", kind = "coupon", icon = g.icon, name = g.name, text = g.text,
-		left = if left > 0 then Format.fill(tip.left, { t = Format.fill(tip.min, { m = math.ceil(left / 60) }) }) else "",
-		right = Format.fill(Layout.COUNT.words.have, { n = have }),
-		onYes = function()
-			local wait = 0.34 - (os.clock() - potionSent)
-			if wait > 0 then
-				task.delay(wait + 0.02, state.sendPotion, id) -- (바로 앞에 다른 것을 썼다: 빈도 제한만큼 기다려 보낸다)
-			else
-				state.sendPotion(id)
-			end
-			nextOne()
-		end,
-		onNo = nextOne,
-	})
 end
 local function cashInvoke(action: string, a: any)
 	local ok, res = pcall(Net.Invoke, "Cash", action, a)
@@ -2395,8 +2352,6 @@ local function step()
 					Windows.open("cash", if goods.kind == "bmDyePoint" then "dye:point" else "dye:robe", true) -- 염색약: 색을 고르는 창(바꿀 때 서버가 염색약을 쓴다 — 2026-10-22)
 				elseif goods and goods.kind == "bmPick" then
 					Windows.open("cash", "pick:" .. tostring(goods.box), true) -- 선택 상자: 고르는 창(고르면 서버가 선택 상자를 쓴다 — 2026-11-10)
-				elseif what and state.isCoupon(what) then
-					state.askCoupon(what) -- 경험치 · 드롭률 쿠폰: 한 번 묻고 쓴다(2026-12-26 S861)
 				elseif what and Quick.item(what) then
 					state.sendPotion(what) -- 소비 아이템: 그 칸에 놓인 바로 그 아이템을 쓴다
 				elseif what and Quick.ride(what) == "pet" then
@@ -2428,7 +2383,7 @@ local function step()
 				elseif goods and goods.kind == "bmDrop" then (state.dropLeft or 0) - (state.now - (state.dropAt or state.now))
 				else 0
 			if goods and left <= 0 and Bag.countUse(state.bag, id) > 0 then -- (이벤트의 교환 불가 쿠폰도 — 2026-12-20 S809)
-				state.askCoupon(id) -- (쿠폰은 시퀀스에서도 한 번 묻는다 — 2026-12-26 S861 · 시퀀스는 그대로 이어진다)
+				state.sendPotion(id)
 				wait = SD.itemGap
 			end
 		elseif id then
@@ -3558,9 +3513,12 @@ paintBuffs = function()
 		table.insert(list, { pic = "buff_death", text = buffTime(weak), tip = { kind = "none", title = BUFFTIP.weak.title, tag = "", lines = { BUFFTIP.weak.text, leftText(weak), BUFFTIP.weak.hint } } })
 	end
 	-- 경험치 쿠폰(유료 — 2026-10-20): 쿠폰 그림 · 남은 시간(게임 안에 있는 동안만 준다 — 서버의 Hero.tick)
+	--  그림(2026-12-28 S882 사용자 "버프아이콘 지금 룬 해제 버프아이콘이랑 경험치아이콘이랑 다똑같아 / 경쿠랑,드쿠 그림다시그리고 그림기반으로 버프에 들어가야하는거야 / 기본은 지키자"):
+	--   경험치 쿠폰 · 룬의 힘이 같은 노란 별(buff_exp), 약해짐 · 룬의 저주가 같은 해골이었다 → 쿠폰 둘은 가방의 쿠폰 그림 그대로(새로 그림 — 초록 표의 별 · 붉은 표의 보물 상자),
+	--   룬의 힘 = 금빛 날개의 수정(buff_runepower) · 룬의 저주 = 갈라진 검은 수정(buff_runecurse). 한 줄에 같은 그림이 둘 뜨지 않는다(시험 343)
 	local expLeft = (state.expLeft or 0) - (state.now - (state.expAt or state.now))
 	if expLeft > 0 and BUFFTIP.exp then
-		table.insert(list, { pic = "buff_exp", text = buffTime(expLeft), tip = { kind = "none", title = BUFFTIP.exp.title, tag = "", lines = { BUFFTIP.exp.text, leftText(expLeft), BUFFTIP.exp.hint } } })
+		table.insert(list, { pic = "bm_exp", text = buffTime(expLeft), tip = { kind = "none", title = BUFFTIP.exp.title, tag = "", lines = { BUFFTIP.exp.text, leftText(expLeft), BUFFTIP.exp.hint } } })
 	end
 	-- 룬의 힘(2026-11-07 — runeView.luau): 해방한 뒤 경험치 +100% 3분 (가호는 없어졌다 — 2026-11-16: 룬이 사람마다 자기 룬이라 남의 룬의 저주가 없다)
 	do
@@ -3568,7 +3526,7 @@ paintBuffs = function()
 		local RW = require(lune.data["rune.generated"]).rune
 		local power = RV.buffLeft()
 		if power > 0 then
-			table.insert(list, { pic = "buff_exp", text = buffTime(power), tip = { kind = "main", title = RW.words.buffTitle, tag = "", lines = { Format.fill(RW.words.buffTip, { p = math.floor(RW.buff.xp * 100 + 0.5) }), leftText(power) } } })
+			table.insert(list, { pic = "buff_runepower", text = buffTime(power), tip = { kind = "main", title = RW.words.buffTitle, tag = "", lines = { Format.fill(RW.words.buffTip, { p = math.floor(RW.buff.xp * 100 + 0.5) }), leftText(power) } } })
 		end
 		-- 다음 룬(2026-12-26 S865 — 사용자 "사냥터 룬 언제뜨는지좀 알수있개해줘"): 사냥 맵에 있는 동안 늘 — 칸 아래 = 남은 사냥 시간 · 나와 있으면 「나옴」(금빛). 시계는 사냥하는 동안만 간다
 		local clock = RV.clock()
@@ -3582,7 +3540,7 @@ paintBuffs = function()
 		local cs = RV.curse()
 		if cs > 0 and RW.words.curseTitle then
 			local pct = math.floor((RW.curse.cut[cs] or 0) * 100 + 0.5)
-			table.insert(list, { pic = "buff_death", text = tostring(cs), hot = true, tip = { kind = "none", title = Format.fill(RW.words.curseTitle, { n = cs }), tag = "", lines = { Format.fill(RW.words.curseTip, { p = pct }), RW.words.curseCarry } } })
+			table.insert(list, { pic = "buff_runecurse", text = tostring(cs), hot = true, tip = { kind = "none", title = Format.fill(RW.words.curseTitle, { n = cs }), tag = "", lines = { Format.fill(RW.words.curseTip, { p = pct }), RW.words.curseCarry } } })
 		end
 	end
 	-- 드롭률 쿠폰(유료 — 2026-10-27): 쿠폰 그림 · 남은 시간(경험치 쿠폰과 같다)
@@ -4425,10 +4383,10 @@ function Boot.start()
 		local wctx = Windows.context()
 		wctx.togglePet = state.togglePet
 		wctx.petOne = state.petOne
+		wctx.sendPotion = state.sendPotion -- (쿠폰 — 2026-12-28 S882)
 		wctx.cosOut = state.cosOut -- 상자 결과물 꺼내 팔기(2026-11-11)
 		wctx.dupfixUse = state.dupfixUse
 		wctx.toggleRide = state.toggleRide
-		wctx.askCoupon = state.askCoupon -- 경험치 · 드롭률 쿠폰(2026-12-26 S861)
 		wctx.toggleWskin = state.toggleWskin -- 캐시 무기(2026-10-23)
 		wctx.toggleDskin = state.toggleDskin -- 데미지 스킨(2026-10-29)
 		wctx.toggleBubble = state.toggleBubble -- 말풍선 꾸밈(2026-11-07)
@@ -5255,11 +5213,6 @@ function Boot.start()
 				local GearPick = require(script.Parent.ui.gearPick)
 				if GearPick.active() then
 					GearPick.stop() -- 윤슬 조각을 들고 있었다(2026-12-16 S786): Esc는 그것만 그만둔다(창은 닫지 않는다)
-					return
-				end
-				local Box = require(script.Parent.ui.countBox)
-				if Box.owner() == "coupon" then
-					Box.no() -- 쿠폰을 쓸지 묻는 상자: 취소(2026-12-26 S861)
 					return
 				end
 				local Arrange = require(script.Parent.ui.arrange)

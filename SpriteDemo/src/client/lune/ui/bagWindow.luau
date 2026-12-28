@@ -352,15 +352,16 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		elseif g and g.kind == "bmPick" and ctx.openPick then
 			ctx.openPick(g.box) -- 선택 상자: 그 상자의 것을 고르는 창(고르면 서버가 선택 상자를 쓴다 — 2026-11-10)
 			return
-		elseif g and (g.kind == "bmExp" or g.kind == "bmDrop") and ctx.askCoupon then
-			ctx.askCoupon(entry.item) -- 경험치 · 드롭률 쿠폰: 한 번 묻고 쓴다(2026-12-26 S861 — boot.luau state.askCoupon)
-			return
 		elseif g and g.kind == "potion" then
 			local me = ctx.me()
 			if me and me.hp and me.maxHp and me.hp >= me.maxHp then
 				Guide.toast(WORDS.hpFull) -- (물약은 줄지 않는다 — 전에는 아무 말도 없었다: 2026-12-27 S868)
 				return
 			end
+		end
+		if g and (g.kind == "bmExp" or g.kind == "bmDrop") and ctx.sendPotion then
+			ctx.sendPotion(entry.item) -- 경험치 · 드롭률 쿠폰: 퀵슬롯과 같은 길(거듭 누른 것은 한 번 — 2026-12-28 S882)
+			return
 		end
 		ctx.send("Potion", entry.item)
 	end

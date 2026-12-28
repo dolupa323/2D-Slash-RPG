@@ -18,8 +18,8 @@ return {
 	},
 	rank = { show = 20, first = 40, step = 2, refresh = 60 },
 	skills = {
-		{ id = "dmg", name = "해태의 힘", max = 20, per = 0.75, buff = "g_dmg", icon = "skill_c_hero", text = "데미지 +{p}%" },
-		{ id = "crit", name = "해태의 눈", max = 20, per = 0.5, buff = "g_crit", icon = "skill_c_will", text = "크리티컬 확률 +{p}%" },
+		{ id = "dmg", name = "해태의 힘", max = 20, per = 0.75, buff = "g_dmg", icon = "buff_haetae", text = "데미지 +{p}%" },
+		{ id = "crit", name = "해태의 눈", max = 20, per = 0.5, buff = "g_crit", icon = "buff_haetaeeye", text = "크리티컬 확률 +{p}%" },
 	},
 	buff = { dur = 1800 },
 	grades = {
