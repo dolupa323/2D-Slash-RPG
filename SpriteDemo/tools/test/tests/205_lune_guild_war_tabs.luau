@@ -39,6 +39,7 @@ MOCK("Client/lune/ui/ui", strict({
 		table.insert(buttons, b)
 		return strict(b, "button")
 	end,
+	holdScroll = function(_, _, build) build() end, -- (보던 자리 지키기 — 진짜 화면의 시험 344가 본다)
 	scroll = function(parent, x, y, w, h, contentH)
 		local f = frame("Scroll", parent)
 		f.x, f.y, f.w, f.h, f.contentH, f.isScroll = x, y, w, h, contentH, true

@@ -32,7 +32,7 @@ BossView.__index = BossView
 function BossView.init(root: Frame)
 	local B = Layout.BOSS
 	local touch = Stage.touchLike()
-	local bw, by = if touch then B.wTouch or B.w else B.w, if touch then B.yTouch or B.y else B.y
+	local bw, by = if touch then B.wTouch or B.w else B.w, if touch then (B.yTouch or B.y) + Stage.buffDrop else B.y -- (폰에서 버프가 두 줄이면 그만큼 아래로 — 2026-12-29 S884)
 	BossView.root, BossView.layoutTouch, BossView.top = root, touch, by
 	local box = Stage.place(root, "Boss", "tc", math.floor((Stage.REF_W - bw) / 2), by, bw, math.max(B.patY, Layout.WEEKLY.timeY) + 16 + IMM_GAP) -- (데스 카운트 · 남은 시간 줄은 패턴 이름 아래 — 2026-11-07 · 그 아래 바인드 면역 줄 — 2026-12-10)
 	box.Visible = false
@@ -55,6 +55,15 @@ function BossView.init(root: Frame)
 	BossView.imm = Ui.text(box, "", 0, Layout.WEEKLY.timeY + IMM_GAP, bw, { align = "center", color = IMM_COLOR, outline = true })
 	BossView.shownImm = nil
 	BossView.shownName, BossView.shownHp, BossView.shownPat = nil, nil, nil
+end
+
+-- 폰: 버프 줄이 두 줄이 되거나 한 줄로 돌아왔다(Stage.buffDrop) — 체력 줄을 그 아래로 옮긴다
+function BossView.replace()
+	if BossView.box and BossView.layoutTouch then
+		local B = Layout.BOSS
+		BossView.top = (B.yTouch or B.y) + Stage.buffDrop
+		Stage.move(BossView.box, "tc", math.floor((Stage.REF_W - (B.wTouch or B.w)) / 2), BossView.top)
+	end
 end
 
 -- 그 보스의 틀을 체력 줄 뒤에 놓는다(kind = 보스의 그림 이름 — towerlieutenant …). 틀이 없거나 그림을 아직 올리지 않았으면 감춘다(맨 체력 줄)

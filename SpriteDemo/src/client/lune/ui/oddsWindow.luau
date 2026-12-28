@@ -41,7 +41,7 @@ end
 function OddsWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	local view = {}
 	local holder: Frame? = nil
-	function view.refresh()
+	local function rebuild()
 		if holder then
 			holder:Destroy()
 		end
@@ -70,6 +70,10 @@ function OddsWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		if footH > 0 then
 			Ui.text(holder :: Frame, c.foot, 0, h - footH + 4, w, { lines = 2, color = C.dim })
 		end
+	end
+	-- (내 상태가 올 때마다 다시 짓는다 — 보던 자리는 지킨다: 2026-12-29 S884)
+	function view.refresh()
+		Ui.holdScroll(body, "odds", rebuild)
 	end
 	view.refresh()
 	return view

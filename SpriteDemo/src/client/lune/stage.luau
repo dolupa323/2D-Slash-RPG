@@ -23,6 +23,7 @@ Stage.uiScale = 1 -- 화면 틀의 배율(화면 픽셀 / 화면 틀의 한 점)
 Stage.ratio = 1 -- 게임 도트 하나가 화면 틀의 몇 점인가(1080p에서 2.5)
 Stage.uiW, Stage.uiH = UI.grid.w, UI.grid.h -- 지금 화면 틀의 격자
 Stage.REF_W, Stage.REF_H = UI.grid.w, UI.grid.h -- 자리를 적을 때의 기준 격자(960x540)
+Stage.buffDrop = 0 -- 버프 줄이 두 줄이 되어 아래로 내려온 만큼(화면 틀의 점 — hud.luau Hud.setBuffs가 정한다 · 그 아래에 놓이는 판들이 본다: 2026-12-29 S884)
 Stage.insetLeft = 0 -- 화면 왼쪽 위의 Roblox 기본 단추 무리(로고 · 메뉴 · 채팅 · 마이크)가 끝나는 오른쪽 끝(화면 틀의 점 — GuiService.TopbarInset · 2026-12-01 밤 유저 제보 「모바일 채팅 ui」: 폰의 「채팅」 단추가 그 밑에 가려졌다)
 Stage.insetTop = 0 -- 화면 왼쪽 위의 Roblox 기본 단추(메뉴 · 채팅)가 가리는 높이(화면 틀의 점) — 왼쪽 위에 붙는 것은 이만큼 내려 놓는다
 -- 게임 세계를 정수 배율로 키워 화면보다 커졌을 때 잘려 안 보이는 만큼(아래 scalesFor의 「(다)」 — 2026-12-18 S798h). 잘리지 않으면 0
@@ -402,6 +403,12 @@ function Stage.move(frame: GuiObject, at: string, x: number, y: number)
 	if rec and rec.frame == frame then
 		rec.at, rec.x, rec.y, rec.w, rec.h = at, x, y, w, h
 	end
+end
+
+-- 화면 틀에 놓인 판의 지금 자리(화면 틀의 점 — x, y, w, h)
+function Stage.rect(f: GuiObject): (number, number, number, number)
+	local p, s = f.Position, f.Size
+	return p.X.Scale * Stage.uiW + p.X.Offset, p.Y.Scale * Stage.uiH + p.Y.Offset, s.X.Scale * Stage.uiW + s.X.Offset, s.Y.Scale * Stage.uiH + s.Y.Offset
 end
 
 function Stage.place(parent: Instance, name: string, at: string, x: number, y: number, w: number, h: number): Frame

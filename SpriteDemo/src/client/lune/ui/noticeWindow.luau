@@ -77,8 +77,17 @@ function NoticeWindow.build(body: Frame, ctx, w: number, h: number)
 	local bodyW = w - bodyX
 	local holder: Frame? = nil
 
-	function view.refresh()
+	-- 창 틀이 부르는 것(me가 온다 — 서버가 내 상태를 보낼 때마다: 체력이 차는 동안은 1초에 스무 번까지)에는 다시 짓지 않는다: 공지의 글은 바뀌지 않는다
+	--  (2026-12-29 S884 사용자: "공지에 버그있다는데 스크롤 내리면 좀있다 위로올라감" — 그때마다 속을 새로 지어 읽던 자리가 맨 위로 돌아갔다).
+	--  다른 공지를 고르면(me 없이 부른다) 본문은 처음부터 · 왼쪽 목록은 보던 자리 그대로
+	function view.refresh(me: any)
+		if me ~= nil and holder then
+			return
+		end
+		local listAt = nil
 		if holder then
+			local old = holder:FindFirstChild("List")
+			listAt = if old then (old :: ScrollingFrame).CanvasPosition else nil
 			holder:Destroy()
 		end
 		holder = Ui.group(body, 0, 0, w, h, "Notice")
@@ -93,6 +102,9 @@ function NoticeWindow.build(body: Frame, ctx, w: number, h: number)
 		local lh = h - 16
 		local scroll = Ui.scroll(holder :: Frame, 0, 0, listW, lh, #list * S.rowH, 3)
 		scroll.Name = "List"
+		if listAt then
+			scroll.CanvasPosition = listAt
+		end
 		local cur = list[1]
 		for i, n in list do
 			local y = (i - 1) * S.rowH

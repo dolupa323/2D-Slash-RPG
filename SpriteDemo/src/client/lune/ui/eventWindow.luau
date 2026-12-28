@@ -241,6 +241,7 @@ function EventWindow.build(body: Frame, ctx, w: number, h: number)
 		pcall(RunService.UnbindFromRenderStep, RunService, BIND)
 	end
 
+	local rebuild
 	-- me가 오면(창 틀 — 서버가 내 상태를 보낼 때마다) 보이는 것이 바뀌었을 때만 다시 짓는다 · me 없이 부르면 늘 다시 짓는다
 	function view.refresh(me: any)
 		local m = mark()
@@ -248,6 +249,9 @@ function EventWindow.build(body: Frame, ctx, w: number, h: number)
 			return
 		end
 		drawn = m
+		Ui.holdScroll(body, "events", rebuild) -- (배너 목록의 보던 자리 — 2026-12-29 S884)
+	end
+	rebuild = function()
 		table.clear(scenes)
 		if holder then
 			holder:Destroy() -- (펫의 그림도 함께 — 배너 안에 있다)

@@ -871,6 +871,14 @@ function Touch.markChat(on: boolean)
 		chatPart.dot.Visible = on
 	end
 end
+-- 「채팅」 단추의 자리(화면 틀의 점 — x, y, w, h · 손가락 단추가 꺼졌으면 nil): 버프 줄이 그 앞에서 아랫줄로 넘어간다(2026-12-29 S884)
+function Touch.chatRect(): (number?, number?, number?, number?)
+	local f = chatPart.button
+	if not Touch.on or not f or not f.Parent then
+		return nil
+	end
+	return f.Position.X.Offset, f.Position.Y.Offset, f.Size.X.Offset, f.Size.Y.Offset
+end
 function Touch.showChat(on: boolean)
 	chatPart.hidden = not on
 	if chatPart.button then

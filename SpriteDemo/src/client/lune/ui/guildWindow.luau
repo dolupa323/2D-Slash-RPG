@@ -504,7 +504,7 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			busy = ctx.guildBusy and ctx.guildBusy() or nil,
 		}
 	end
-	local function redraw()
+	local function rebuild()
 		drawn = basis()
 		if listScroll then
 			pcall(function()
@@ -549,6 +549,10 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			Ui.text(cover, busy, 24, mid - 6, w - 48, { align = "center", font = "body", color = C.gold })
 			why:set("")
 		end
+	end
+	-- (보던 자리를 지킨다 — 20초마다 다시 묻고 · 줄을 고를 때마다 다시 지어 목록이 맨 위로 돌아갔다: 2026-12-29 S884)
+	local function redraw()
+		Ui.holdScroll(body, GuildWindow.tab .. tostring(WarTabs.rankOn) .. tostring(WarTabs.rankLast), rebuild)
 	end
 	-- 창 틀이 부른다(Windows.refresh(me) — 서버가 내 상태를 보낼 때마다: 체력이 차는 동안은 1초에 스무 번까지). 2026-11-24 밤 사용자: "길드하우스 만드는것도 한번더 뜨면서 안되고, 숲의수호목입장도 한번더 뜨면서 안되고"
 	--  전에는 그때마다 창의 속을 통째로 다시 지었다 → 누르고 있던 단추가 떼기 전에 사라져 눌림이 버려졌고, 그러는 사이 「한 번 더」의 시간이 지났다.

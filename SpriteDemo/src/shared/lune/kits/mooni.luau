@@ -153,7 +153,7 @@ local function addCrystal(g, x: number, y: number, life: number?)
 	end
 	local tone = g.tone
 	-- top = 맨 위 그림판(2026-12-07 S665 사용자 "무니 수정이 제일 먼저보여야해 지금 다른요소에 가려져서 안보이는경우가있어" — 전에는 back = 캐릭터 · 졸개 · 주민 · 이펙트 뒤)
-	local c = g.shot({ x = x, y = y, life = life or 60, top = true, flash = -9, draw = function(ctx, p)
+	local c = g.shot({ x = x, y = y, life = life or 60, summon = "mn_crystal", top = true, flash = -9, draw = function(ctx, p)
 		local left = p.life - p.t
 		if left < 3 and floor(p.t * 8) % 2 == 1 then
 			return
@@ -1121,7 +1121,7 @@ table.insert(skills, { id = "mn_origin", key = "L", shot = 2.6, segs = { { clip 
 -- 오래 서 있는 것(치유의 샘 · 달의 요람): 처음 놓을 때(life = 20초)와, 방을 새로 그린 사람에게 남은 만큼 다시 그릴 때(아래 mooni.resume) 같은 그림
 local function springAt(g, x: number, y: number, life: number)
 	local tone = g.tone
-	g.shot({ x = x, y = y, life = life, back = true, acc = 0, update = function(p, dt)
+	g.shot({ x = x, y = y, life = life, summon = "mn_plant_g", back = true, acc = 0, update = function(p, dt)
 		p.acc += dt or 0
 		if p.acc >= 2 then
 			p.acc -= 2

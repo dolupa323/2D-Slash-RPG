@@ -417,6 +417,7 @@ local function alive(f)
 end
 local COLOR = setmetatable({}, { __index = function(_, k) return k end })
 MOCK("Client/lune/ui/ui", {
+	holdScroll = function(_, _, build) build() end, -- (보던 자리 지키기 — 진짜 화면의 시험 344가 본다)
 	COLOR = COLOR,
 	M = { small = 10, smallLine = 14, body = 12, button = 26 },
 	measure = function(text, font) return (pixelText.Measure(text, font or "small")) end,

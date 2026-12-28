@@ -60,6 +60,7 @@ UiMock = {
 		table.insert(texts, it)
 		return strict(it, "글 칸(Ui.text)")
 	end,
+	holdScroll = function(_, _, build) build() end, -- (보던 자리 지키기 — 진짜 화면의 시험 344가 본다)
 	scroll = function(parent, x, y, w, h, contentH)
 		local f = frame("Scroll", parent)
 		f.h, f.contentH = h, contentH

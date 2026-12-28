@@ -36,15 +36,17 @@ function VoyageView.bottom(): number?
 		return nil
 	end
 	local H = Layout.RIFT_HUD
-	return (if Stage.touchLike() then H.yTouch or H.y else H.y) + VoyageView.box.Size.Y.Offset
+	return (if Stage.touchLike() then (H.yTouch or H.y) + Stage.buffDrop else H.y) + VoyageView.box.Size.Y.Offset
+end
+-- 자리: 폰에서는 버프 줄 아래(두 줄이면 그만큼 더 — 2026-12-29 S884)
+function VoyageView.place()
+	local H = Layout.RIFT_HUD
+	Stage.move(VoyageView.box, "tc", math.floor((Stage.REF_W - H.w) / 2), if Stage.touchLike() then (H.yTouch or H.y) + Stage.buffDrop else H.y) -- (Stage.move: 옮긴 만큼 · 화면 안 — 검토 ⑥)
 end
 
 function VoyageView.start(left: number, dest: string)
 	VoyageView.left, VoyageView.dest = left, dest
-	pcall(function() -- 폰에서는 버프 줄 아래(2026-11-19 폰 검토 — riftView.luau의 RiftView.top과 같은 까닭)
-		local H = Layout.RIFT_HUD
-		Stage.move(VoyageView.box, "tc", math.floor((Stage.REF_W - H.w) / 2), if Stage.touchLike() then H.yTouch or H.y else H.y) -- (Stage.move: 옮긴 만큼 · 화면 안 — 검토 ⑥)
-	end)
+	pcall(VoyageView.place) -- 폰에서는 버프 줄 아래(2026-11-19 폰 검토 — riftView.luau의 RiftView.top과 같은 까닭)
 	VoyageView.box.Visible = true
 	VoyageView.draw()
 end

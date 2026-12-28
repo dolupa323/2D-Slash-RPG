@@ -57,7 +57,7 @@ local function place()
 	if QuestHud.touch and t then
 		Stage.move(QuestHud.box, t.at, t.x, t.y) -- (옮긴 자리 · 화면 안 — 2026-11-12)
 	else
-		Stage.move(QuestHud.box, r.at, r.x, if QuestHud.buffs then r.y else UI.hud.buffs.y)
+		Stage.move(QuestHud.box, r.at, r.x, if QuestHud.buffs then r.y + Stage.buffDrop else UI.hud.buffs.y)
 	end
 end
 
@@ -116,6 +116,7 @@ function QuestHud.setCovered(on: boolean)
 end
 
 -- 버프가 뜨고 사라졌다(켜 둔 사출기 · 영혼 · 열기)
+QuestHud.place = place -- (버프 줄이 두 줄이 되면 그만큼 내려간다 — Stage.buffDrop · 2026-12-29 S884)
 function QuestHud.setBuffs(on: boolean)
 	if QuestHud.buffs ~= on then
 		QuestHud.buffs = on

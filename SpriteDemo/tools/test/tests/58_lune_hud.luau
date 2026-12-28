@@ -47,9 +47,11 @@ end
 MOCK("Client/lune/stage", {
 	ui = frame("StageUi"),
 	uiW = 960,
+	uiH = 540,
+	buffDrop = 0, -- (버프가 두 줄이면 내려온 만큼 — 2026-12-29 S884 · 진짜 화면은 시험 345)
 	uiScale = 1,
 	group = function(parent, name) return frame(name, parent) end,
-	placeRect = function(parent, name) return frame(name, parent) end,
+	placeRect = function(parent, name, r) local f = frame(name, parent) if r then f.Position, f.Size = UDim2.fromOffset(r.x, r.y), UDim2.fromOffset(r.w, r.h) end return f end,
 	atPosition = function(_, x, y) return UDim2.fromOffset(x, y) end,
 	move = function(frame, _, x, y) frame.Position = UDim2.fromOffset(x, y) end, -- (진짜 Stage.move — 2026-11-12)
 	onResize = function() end,

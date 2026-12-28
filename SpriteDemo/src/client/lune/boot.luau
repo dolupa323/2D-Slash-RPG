@@ -3427,6 +3427,7 @@ local function buffTime(left: number, minute: boolean?): string
 	end
 	return Format.fill(BUFFTIP.sec, { s = math.ceil(left) })
 end
+state.standing = { mooni = { "mn_crystal", "mn_plant_g" }, reaper = { "rp_gate" } } -- 땅에 세우는 것(버프 줄에 남은 초 — 2026-12-29 S884)
 paintBuffs = function()
 	local me = state.me
 	if not me or not me.kit or not state.who then
@@ -3489,6 +3490,16 @@ paintBuffs = function()
 				state.cast:endSummon(state.actor, "mn_guard")
 				Net.FireServer("BuffOff", "mn_guard")
 			end })
+		end
+	end
+	-- 달 수정(60초) · 치유의 샘(20초) · 저승문(10초): 서 있는 동안 그 스킬 그림 · 남은 초(2026-12-29 S884 사용자 "무니 버프 지금 아이콘 안뜨는건 뭐야"
+	--  — 리퍼의 소환수 · 무니의 수호령은 뜨는데 땅에 세우는 이 셋만 칸이 없었다). 거두는 길은 없다(off 없음)
+	if state.cast and state.actor and state.standing[state.who] then
+		for _, id in state.standing[state.who] do
+			local left = state.cast:summonLeft(state.actor, id)
+			if left > 0 then
+				table.insert(list, { pic = Quick.skillPic(id), text = buffTime(left, false), hot = left < 5, tip = { kind = "sub", title = nameOf(id), tag = "", lines = { effectOf(id), leftText(left) } } })
+			end
 		end
 	end
 	-- 열기(살라맨더): 발밑의 막대(직업 묶음이 그린다)는 이름표에 가려 잘 보이지 않는다 — 버프 자리에 값을 같이 적는다(달아오르면 노랑)
@@ -4821,6 +4832,31 @@ function Boot.start()
 		end,
 	})
 	VoyageView.init(Hud.root)
+	-- 버프 줄의 왼쪽을 막는 것(그 앞에서 아랫줄로 넘어간다)과, 두 줄이 되면 내려가는 판들(2026-12-29 S884)
+	Hud.blocks = {
+		function()
+			return Touch.chatRect() -- 폰의 「채팅」 단추
+		end,
+		function()
+			if BossView.box then
+				local x, y, w, h = Stage.rect(BossView.box) -- 보스 체력 줄(보스가 없을 때도 비워 둔다 — 싸움이 시작될 때 칸이 자리를 바꾸지 않게) · 틀의 장식이 양옆으로 50점쯤 나온다
+				return x - 50, y, w + 100, h
+			end
+			return nil
+		end,
+		function()
+			if Hud.sideRoot then
+				return Stage.rect(Hud.sideRoot) -- 왼손 배치: 아이콘 줄이 버프 줄의 왼쪽에 가로로 놓인다
+			end
+			return nil
+		end,
+	}
+	Hud.onDrop = function()
+		QuestHud.place()
+		BossView.replace()
+		RiftView.place()
+		pcall(VoyageView.place)
+	end
 	VistaView.init(Hud.root)
 	Guide.init(Hud.root)
 	MapName.init(Hud.root)

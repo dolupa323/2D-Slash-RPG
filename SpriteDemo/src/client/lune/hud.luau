@@ -711,6 +711,48 @@ end
 
 -- 버프 자리를 그린다. list = { { pic = 그림(화면의 24도트 그림 이름), text = 그림 아래의 글(수 · 없으면 ""), hot = 밝게(달아오름) } … } — 오른쪽 끝부터 왼쪽으로 놓는다
 local BUFF_PITCH = PIC + 6
+-- 한 줄에 다 들어가지 않으면 아랫줄로(2026-12-29 S884 사용자 "무니 버프 지금 아이콘 안뜨는건 뭐야"): 전에는 왼쪽으로 끝없이 뻗어, 폰에서는 일곱째 칸부터 「채팅」 단추 밑에 깔리고
+--  PC에서는 아홉째 칸부터 보스 체력 줄의 틀에 걸렸다(버프가 가장 많은 무니에게 두드러졌다)
+local BUFF_ROW = PIC + 16 -- 줄과 줄 사이(그림 + 남은 시간의 글)
+local BUFF_HOLD = 3 -- 한 줄로 돌아와도 이만큼은 아래의 판을 올리지 않는다(초 — 버프가 끊겼다 이어질 때 보스 체력 줄이 오르내리지 않게)
+Hud.blocks = {} :: { () -> (number?, number?, number?, number?) } -- 버프 줄의 왼쪽을 막는 것들의 자리(화면 틀의 점 — x, y, w, h · 없으면 nil): boot가 단다
+-- 한 줄에 들어가는 칸 수: 버프 자리의 오른쪽 끝에서 왼쪽으로, 처음 막히는 것까지
+function Hud.buffCols(): number
+	local p = Hud.buffRoot.Position
+	local right = p.X.Scale * Stage.uiW + p.X.Offset + UI.hud.buffs.w
+	local top = p.Y.Scale * Stage.uiH + p.Y.Offset
+	local left = 4
+	for _, get in Hud.blocks do
+		local x, y, w, h = get()
+		if x and y and w and h and y < top + BUFF_ROW - 2 and y + h > top and x + w < right - BUFF_PITCH * 3 then
+			left = math.max(left, x + w + 6)
+		end
+	end
+	return math.max(3, math.floor((right - left + 6) / BUFF_PITCH))
+end
+-- i번째 칸의 자리(버프 자리 안의 점)
+local function buffAt(i: number, cols: number): (number, number)
+	local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
+	return UI.hud.buffs.w - (col + 1) * BUFF_PITCH + 6, row * BUFF_ROW
+end
+Hud.onDrop = nil :: (() -> ())? -- 버프 줄의 아래 끝이 바뀌었다(그 아래의 판들을 옮긴다 — boot)
+local dropLow = nil :: number? -- 줄이 준 때
+local function setDrop(rows: number)
+	local want = math.max(0, rows - 1) * BUFF_ROW
+	if want < Stage.buffDrop then
+		dropLow = dropLow or os.clock()
+		if os.clock() - (dropLow :: number) < BUFF_HOLD then
+			return
+		end
+	end
+	dropLow = nil
+	if want ~= Stage.buffDrop then
+		Stage.buffDrop = want
+		if Hud.onDrop then
+			Hud.onDrop()
+		end
+	end
+end
 -- ---------- 버프 그림의 설명(2026-10-18 — 공방 ui.js BUFFTIP · 시험 탭의 buffTipOf) ----------
 --  그림에 마우스를 올리면(폰은 톡 — 한 번 더 톡 하면 닫힌다) 버프 줄 아래에 능력치의 설명과 같은 판이 뜬다. 글은 boot의 paintBuffs가 칸마다 지어 준다(b.tip = { kind, title, tag, lines }).
 --  1초마다 칸을 다시 지어도 보던 칸의 설명은 이어서 뜬다(남은 시간이 바뀐다) — 마우스가 그 칸을 벗어났으면 닫는다
@@ -809,7 +851,9 @@ function Hud.showBuffTip(i: number)
 	Hud.tipAt = i
 	local frame, tipH = Hud.tipPanel(Hud.buffRoot, b.tip, "BuffTip")
 	-- 그 그림의 오른쪽 끝에 맞춘다 — 화면 왼쪽 밖으로 나가면 민다
-	local left = UI.hud.buffs.w - i * BUFF_PITCH + 6 + PIC - TIP.w
+	local bx, by = buffAt(i, Hud.buffCols())
+	local TIP_DOWN = TIP_DOWN + by -- (아랫줄의 칸이면 그 줄 아래에)
+	local left = bx + PIC - TIP.w
 	local rootX = (Hud.buffRoot.AbsolutePosition.X - Stage.ui.AbsolutePosition.X) / Stage.uiScale -- (기준 격자 안의 자리 — 넓은 화면의 검은 띠를 빼고)
 	if rootX + left < 4 then
 		left = 4 - rootX
@@ -865,9 +909,11 @@ function Hud.buffOff(i: number): boolean
 end
 
 function Hud.setBuffs(list)
-	local key = {}
+	local cols = Hud.buffCols()
+	setDrop(math.ceil(#list / cols))
+	local key = { tostring(cols) }
 	for i, b in list do
-		key[i] = b.pic .. ":" .. b.text .. ":" .. tostring(b.hot == true)
+		key[i + 1] = b.pic .. ":" .. b.text .. ":" .. tostring(b.hot == true)
 	end
 	local sig = table.concat(key, "|")
 	Hud.buffList = list
@@ -888,9 +934,9 @@ function Hud.setBuffs(list)
 		end
 	end
 	-- 그림 · 차례 · 강조가 그대로면(1초마다 남은 초만 바뀐다) 칸을 다시 짓지 않고 글만 바꾼다(2026-10-18 검토 — 1초마다 칸마다 7개를 만들고 지웠다)
-	local shapeKey = {}
+	local shapeKey = { tostring(cols) }
 	for i, b in list do
-		shapeKey[i] = b.pic .. ":" .. tostring(b.hot == true) .. ":" .. tostring(b.text ~= "")
+		shapeKey[i + 1] = b.pic .. ":" .. tostring(b.hot == true) .. ":" .. tostring(b.text ~= "")
 	end
 	local shape = table.concat(shapeKey, "|")
 	if Hud.buffShape == shape and #Hud.buffs == #list then
@@ -909,9 +955,9 @@ function Hud.setBuffs(list)
 		item.frame:Destroy()
 	end
 	table.clear(Hud.buffs)
-	local w = UI.hud.buffs.w
 	for i, b in list do
-		local frame = Ui.group(Hud.buffRoot, w - i * BUFF_PITCH + 6, 0, PIC, PIC + 14, "Buff" .. i)
+		local bx, by = buffAt(i, cols)
+		local frame = Ui.group(Hud.buffRoot, bx, by, PIC, PIC + 14, "Buff" .. i)
 		Ui.pic(frame, b.pic, 0, 0)
 		if b.hot then
 			local edge = Instance.new("UIStroke")

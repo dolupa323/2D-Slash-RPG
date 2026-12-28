@@ -237,6 +237,7 @@ do
 			return p
 		end,
 		hit = function(parent) return { Activated = { Connect = function(_, fn) parent.press = fn end } } end,
+		holdScroll = function(_, _, build) build() end, -- (보던 자리 지키기 — 진짜 화면의 시험 344가 본다)
 		scroll = function(parent, x, y, w, h, contentH)
 			local f = frame("Scroll")
 			f.parent, f.x, f.y, f.w, f.h, f.contentH = parent, x, y, w, h, contentH

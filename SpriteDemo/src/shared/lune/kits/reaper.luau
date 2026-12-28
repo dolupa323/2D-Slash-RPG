@@ -806,6 +806,7 @@ end
 local function openGate(g, x: number, y: number, life: number)
 	local tone = g.tone
 	g.s.gate = g.shot({
+		summon = "rp_gate", -- (버프 줄이 남은 초를 적는다 — 2026-12-29 S884)
 		x = x,
 		y = y,
 		life = life,

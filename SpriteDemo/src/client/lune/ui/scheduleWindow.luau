@@ -78,13 +78,8 @@ function ScheduleWindow.build(body: Frame, ctx, w: number, _h: number)
 	end)
 
 	local drawnGot, drawnTab = false, nil -- 지난번에 그린 대답 · 탭(같으면 다시 짓지 않는다 — 내 상태가 올 때마다 다시 지으면 「→」를 누르는 손 · 스크롤 자리를 잃는다: 2026-11-27)
-	function view.refresh()
-		local now = ctx.schedule and ctx.schedule() or nil
-		if holder and now == drawnGot and ScheduleWindow.tab == drawnTab then
-			resetLine()
-			return
-		end
-		drawnGot, drawnTab = now, ScheduleWindow.tab
+	local function rebuild()
+		drawnGot, drawnTab = ctx.schedule and ctx.schedule() or nil, ScheduleWindow.tab
 		if holder then
 			holder:Destroy()
 		end
@@ -137,6 +132,14 @@ function ScheduleWindow.build(body: Frame, ctx, w: number, _h: number)
 			go:setEnabled(r.go == true)
 		end
 		resetLine()
+	end
+	function view.refresh()
+		local now = ctx.schedule and ctx.schedule() or nil
+		if holder and now == drawnGot and ScheduleWindow.tab == drawnTab then
+			resetLine()
+			return
+		end
+		Ui.holdScroll(body, ScheduleWindow.tab, rebuild) -- (새 대답이 와도 보던 자리 그대로 — 2026-12-29 S884)
 	end
 	function view.destroy()
 		pcall(RunService.UnbindFromRenderStep, RunService, BIND)

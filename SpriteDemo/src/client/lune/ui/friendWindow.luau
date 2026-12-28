@@ -293,7 +293,7 @@ function FriendWindow.build(body: Frame, ctx, w: number, _h: number)
 	end
 
 	local drawn = nil
-	local function redraw()
+	local function rebuild()
 		drawn = { got = ctx.friend and ctx.friend() or nil, busy = ctx.friendBusy and ctx.friendBusy() or nil }
 		if holder then
 			holder:Destroy()
@@ -347,6 +347,10 @@ function FriendWindow.build(body: Frame, ctx, w: number, _h: number)
 			listTab(p, got)
 		end
 		why:set(got.why or "")
+	end
+	-- (보던 자리를 지킨다 — 20초마다 다시 물어 다시 지으면 목록이 맨 위로 돌아갔다: 2026-12-29 S884)
+	local function redraw()
+		Ui.holdScroll(body, FriendWindow.tab .. tostring(modal.open), rebuild)
 	end
 	-- 창 틀이 부른다(Windows.refresh(me) — 1초에 여러 번): 서버의 대답이 바뀌었을 때만 다시 짓는다(누르던 단추가 사라지지 않게 — 길드 창과 같다).
 	--  친구 신청 상자가 떠 있는 동안은 틀이 부르는 것으로는 다시 짓지 않는다(적던 칸의 초점을 잃지 않게)

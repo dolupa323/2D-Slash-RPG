@@ -104,6 +104,48 @@ function Ui.setCanvas(f: ScrollingFrame, contentH: number, barW: number?)
 	f.ScrollBarThickness = if long then barW or 3 else 0
 end
 
+-- 속을 다시 짓는 창에서 굴려 둔 자리를 지킨다(2026-12-29 S884 — 사용자: "공지에 버그있다는데 스크롤 내리면 좀있다 위로올라감").
+--  까닭: 서버의 대답이 올 때마다 속을 통째로 다시 짓는 창(길드 · 친구 …)은 굴린 자리를 잊어 목록이 맨 위로 돌아갔다.
+--  build()가 다시 짓는 동안 root 안의 굴리는 틀마다 자리를 적어 두었다가 같은 길(이름)의 새 틀에 되돌린다. sig = 보고 있는 것(탭 …) — 달라졌으면 맨 위에서 시작한다
+local heldSig = setmetatable({}, { __mode = "k" }) -- [root] = 지난번의 sig
+function Ui.holdScroll(root: Instance, sig: any, build: () -> ())
+	local function each(found: (string, ScrollingFrame) -> ())
+		local function walk(t: Instance, path: string)
+			local count = {}
+			for _, c in t:GetChildren() do
+				if c:IsA("GuiObject") then
+					count[c.Name] = (count[c.Name] or 0) + 1
+					local p = path .. "/" .. c.Name .. "#" .. count[c.Name]
+					if c:IsA("ScrollingFrame") then
+						found(p, c :: ScrollingFrame)
+					else
+						walk(c, p)
+					end
+				end
+			end
+		end
+		walk(root, "")
+	end
+	local was, any = {}, false
+	each(function(p, f)
+		local at = f.CanvasPosition
+		if at.X > 0 or at.Y > 0 then
+			was[p], any = { f, at }, true
+		end
+	end)
+	local same = heldSig[root] == sig
+	heldSig[root] = sig
+	build()
+	if any and same then
+		each(function(p, f)
+			local old = was[p]
+			if old and old[1] ~= f then
+				f.CanvasPosition = old[2]
+			end
+		end)
+	end
+end
+
 function Ui.group(parent: Instance, x: number, y: number, w: number, h: number, name: string?): Frame
 	local f = Ui.box(parent, x, y, w, h, C.panel, 1)
 	if name then
