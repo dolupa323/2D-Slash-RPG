@@ -465,7 +465,7 @@ do
 			n += 1
 			local d = MUSIC.sfx["sk_" .. s.id]
 			expect(d ~= nil and string.match(d.id, "^rbxassetid://%d+$") ~= nil and d.volume > 0 and d.volume <= 1 and d.gap > 0, "스킬의 소리 sk_" .. s.id .. "(" .. s.name .. "): 올린 번호 · 크기 · 틈")
-			expect(d ~= nil and d.upto ~= nil and d.upto > 0.1 and d.upto <= 3, "스킬의 소리 sk_" .. s.id .. ": 조용한 꼬리는 틀지 않는다(upto)")
+			expect(d ~= nil and (d.upto == nil or (d.upto > 0.1 and d.upto <= 3)), "스킬의 소리 sk_" .. s.id .. ": 조용한 꼬리는 틀지 않는다(upto — 2026-12-28 S879부터 새 파일은 꼬리를 잘라 올려 upto가 없다)")
 		end
 	end
 	for _, c in CLASSES.classes do -- (숨김 직업 — 궁수 — 의 스킬도 다른 직업과 똑같이 제 소리가 있다: 2026-12-23 S845)

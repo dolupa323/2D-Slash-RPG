@@ -9,6 +9,7 @@ local Chat = require(script.Parent.chat)
 local Format = require(lune.ui.format)
 local GainLog = require(script.Parent.gainLog) -- 얻은 것을 줄로 쌓는 획득 알림(2026-10-18)
 local Guide = require(script.Parent.guide)
+local UiSound = require(script.Parent.uiSound) -- 알림의 종소리(2026-12-28 S879)
 local HallStones = require(script.Parent.hallStones) -- 명예의 전당: 비석에 새긴 순위(2026-10-15)
 local Hud = require(script.Parent.hud)
 local Market = require(lune.sim.market) -- 경매장의 글(「팔림」 알림 — 2026-10-18)
@@ -32,6 +33,7 @@ function Ops.bind(Net, d)
 		if typeof(text) ~= "string" then
 			return
 		end
+		UiSound.play("ui_notice")
 		if typeof(head) == "string" and head ~= "" then
 			local T = require(lune.lang).t
 			pcall(Guide.banner, head, text, 12, true)
@@ -48,6 +50,7 @@ function Ops.bind(Net, d)
 		if typeof(text) ~= "string" then
 			return
 		end
+		UiSound.play("ui_notice")
 		local head = require(lune.data["macro.generated"]).record.words.warnHead
 		pcall(Guide.banner, head, text, 10)
 		Chat.note(("[%s] %s"):format(require(lune.lang).t(head), require(lune.lang).t(text)))
@@ -74,6 +77,7 @@ function Ops.bind(Net, d)
 		if typeof(e) ~= "table" or typeof(e.name) ~= "string" then
 			return
 		end
+		UiSound.play("ui_notice")
 		local Rank = require(lune.sim.rank)
 		local rank = tonumber(e.rank) or 1 -- Lv.200에 오른 차례(2026-11-11 — 둘째 · 셋째는 「n번째로」)
 		local text = Format.fill(if rank > 1 then Rank.CAP_TEXT else Rank.FIRST_TEXT, { name = e.name, level = tonumber(e.level) or 150, rank = rank })
@@ -118,6 +122,7 @@ function Ops.bind(Net, d)
 		else
 			head = Format.fill(WW.revealHead, { name = e.name, t = Reveal.clockText(tonumber(e.left) or 0) })
 			sub = tostring(e.line or "")
+			UiSound.play("ui_notice")
 		end
 		pcall(Guide.banner, head, sub, if e.kind == "open" then 12 else 9)
 		Chat.note(("[%s] %s"):format(head, sub))

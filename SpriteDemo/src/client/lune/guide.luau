@@ -7,6 +7,7 @@ local lune = ReplicatedStorage.shared.lune
 local GuideText = require(lune.ui.guideText)
 local Stage = require(script.Parent.stage)
 local Ui = require(script.Parent.ui.ui)
+local UiSound = require(script.Parent.uiSound)
 
 local C = Ui.COLOR
 
@@ -110,6 +111,9 @@ Guide.asks = nil :: Frame?
 function Guide.toast(text: string?, tone: string?)
 	if typeof(text) ~= "string" or text == "" then
 		return
+	end
+	if tone == "bad" then
+		UiSound.play("ui_error") -- 안 된 까닭(2026-12-28 S879)
 	end
 	local T = Guide.TOAST
 	if not toastBox then

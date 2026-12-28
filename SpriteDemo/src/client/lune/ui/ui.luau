@@ -12,6 +12,7 @@ local ASSETS = require(lune.data["assets.generated"])
 local Layout = require(lune.ui.layout) -- 창과 칸의 치수(자동 검사가 같은 값을 본다)
 local pixelText = require(script.Parent.Parent.Parent.modules.ui.pixelText)
 local Stage = require(script.Parent.Parent.stage)
+local UiSound = require(script.Parent.Parent.uiSound) -- 단추의 소리(2026-12-28 S879)
 
 local Ui = {}
 Ui.IMAGE = ASSETS[KIT.image] or ""
@@ -529,7 +530,10 @@ end
 Ui.taps = setmetatable({}, { __mode = "k" }) :: { [Instance]: () -> () }
 function Ui.onTap(hit: GuiButton, fn: () -> ())
 	Ui.taps[hit] = fn
-	hit.Activated:Connect(fn)
+	hit.Activated:Connect(function(...)
+		UiSound.tap() -- 가벼운 딸깍(그 단추가 창을 열거나 물건을 사는 것이면 그 소리만 난다 — uiSound.luau)
+		fn(...)
+	end)
 end
 function Ui.hit(parent: Instance): TextButton
 	local hit = Instance.new("TextButton")
@@ -630,6 +634,8 @@ function Ui.button(parent: Instance, text: string, x: number, y: number, w: numb
 	Ui.onTap(hit, function()
 		if item.enabled then
 			onClick()
+		else
+			UiSound.play("ui_error") -- 지금은 안 되는 단추(흐린 것)
 		end
 	end)
 	hit.MouseEnter:Connect(function()

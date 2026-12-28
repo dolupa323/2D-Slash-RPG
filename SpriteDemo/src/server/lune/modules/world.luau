@@ -2343,11 +2343,11 @@ local SkillOps = require(script.Parent.skillOps).install(World, {
 })
 
 -- 하나를 줍는다(Z 키 · 펫이 같이 쓴다 — reach = 펫이 줍는 거리) → 주운 것 / nil · 까닭
-local function pickupDrop(s, dropId: number, reach: number?)
+local function pickupDrop(s, dropId: number, reach: number?, byPet: boolean?)
 	local player = s.player
 	local drop, why = roomOf(s.field):pickup(s.hero, dropId, reach)
 	if drop then
-		World.toField(s.field, "DropGone", drop.id, player.UserId, drop.amount, drop.paid) -- paid = 함께 받은 사람들(보상의 방의 달가루 · 달돈 덩이 — 2026-10-28)
+		World.toField(s.field, "DropGone", drop.id, player.UserId, drop.amount, drop.paid, byPet or nil) -- paid = 함께 받은 사람들(보상의 방의 달가루 · 달돈 덩이 — 2026-10-28)
 		for _, id in drop.paid or {} do
 			local ps = byUser[id]
 			if ps and ps ~= s then
@@ -2405,7 +2405,7 @@ local function onPetPick(player, dropId: number, slot: any)
 	local suck = q and (not q.free or q.vac == true) and (q.suck or PETRULE.suck) -- (vac = 팔지 않는 펫이지만 빨아들인다: 겨울 패스 프리미엄의 펫 — 2026-11-30) -- 로벅스 펫 · 상자 펫은 빨아들인다(2026-10-22) · 드문 상자 펫은 제 것(맵 전체 — 2026-11-07 ride.js의 suck)
 	local every = if suck then suck.every else PETRULE.every
 	s.petT[k] = World.now + every * 0.8 -- 화면이 every초마다 보낸다(조금 일찍 와도 받는다 — 프레임의 어긋남)
-	pickupDrop(s, dropId, if suck and suck.reach then suck.reach else PETRULE.reach + PETRULE.slack) -- 로벅스 펫은 더 먼 것까지(10-22 「범위 더크게」)
+	pickupDrop(s, dropId, if suck and suck.reach then suck.reach else PETRULE.reach + PETRULE.slack, true) -- 로벅스 펫은 더 먼 것까지(10-22 「범위 더크게」)
 end
 
 -- 주민 앞이라고 치는 거리(점) — 아래 nearNpcId · itemOps.luau의 nearNpc(상점 · 강화 · 창고는 주민 앞에서만)가 같은 값을 쓴다

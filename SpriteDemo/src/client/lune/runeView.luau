@@ -13,6 +13,7 @@ local Format = require(lune.ui.format)
 local Stage = require(script.Parent.stage)
 local Ui = require(script.Parent.ui.ui)
 local Input = require(script.Parent.input)
+local UiSound = require(script.Parent.uiSound) -- 룬의 소리(2026-12-28 S879)
 
 local R, B = D.rune, D.bait
 local W = R.words
@@ -43,6 +44,7 @@ function RuneView.setMap(v)
 	local had, stageWas = view.rune, tonumber(view.curse) or 0
 	view, mapAt = v, os.clock()
 	if v.rune and not had and hooks and hooks.banner then
+		UiSound.play("ui_rune_appear")
 		hooks.banner(W.appeared, require(script.Parent.input).upFix(W.hint)) -- (WASD · 폰의 글쇠 — 2026-12-27 S868)
 	end
 	-- 내 저주의 단계가 올랐을 때만(2026-11-12 — 저주는 그 사람이 룬을 두고 사냥한 시간으로 쌓인다: 맵의 단계로 알리면 막 들어온 사람에게도 떴다)
@@ -302,10 +304,12 @@ local function answer(now: boolean?)
 		local body = hooks and hooks.body and hooks.body()
 		if res.result == "done" then
 			view.buffLeft, view.cdLeft, mapAt = res.buffLeft, res.cdLeft, os.clock()
+			UiSound.play("ui_rune_ok")
 			if hooks and hooks.banner then
 				hooks.banner(Format.fill(W.done, { p = floor(R.buff.xp * 100 + 0.5), m = floor(R.buff.time / 60 + 0.5) }), nil)
 			end
 		elseif (res.result == "wrong" or res.result == "late") and body and hooks.float then
+			UiSound.play("ui_rune_fail")
 			hooks.float(Format.fill(if res.result == "wrong" then W.wrong else W.late, { s = res.retry or R.retry }), body.x, body.y - 46, C.text) -- (빨강 계열이던 글 — 2026-12-27 S870)
 		end
 	end)

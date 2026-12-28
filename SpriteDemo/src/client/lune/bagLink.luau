@@ -9,6 +9,7 @@ local Bag = require(lune.sim.bag)
 local BagWindow = require(script.Parent.ui.bagWindow)
 local Chat = require(script.Parent.chat)
 local Effects = require(script.Parent.effects)
+local UiSound = require(script.Parent.uiSound) -- 물건 일의 소리(2026-12-28 S879)
 local Format = require(lune.ui.format)
 local GainLog = require(script.Parent.gainLog) -- 얻은 것을 줄로 쌓는 획득 알림(2026-10-18)
 local Guide = require(script.Parent.guide)
@@ -96,8 +97,13 @@ function Ops.bind(Net, d)
 		if e.action == "potion" then
 			-- 물약을 마셨다: 다시 마시기까지(2026-10-27 사용자 "포션 너프하고 3초 쿨타임") — 물약 칸에 스킬처럼 남은 시간을 그린다(아래 그리는 줄)
 			state.potionUntil, state.potionCd = state.clock + (tonumber(e.wait) or 0), tonumber(e.wait) or 0
+			UiSound.play("act_potion_hp")
 			return
-		elseif e.action == "enhance" then
+		end
+		if e.ok and UiSound.DONE[e.action] then
+			UiSound.play(UiSound.DONE[e.action])
+		end
+		if e.action == "enhance" then
 			-- 대장장이 창의 연출이 이 결과를 기다린다(번호가 오르면 보인다) — 안 됐으면 까닭을 창의 결과 줄에
 			state.ui.forgeResult = if e.ok then e.result else nil
 			state.ui.forgeWhy = if e.ok then nil else e.why

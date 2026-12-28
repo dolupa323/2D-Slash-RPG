@@ -21,6 +21,9 @@ Music.on = true -- 모두 켰는가(소리 설정의 「모두 끄기 / 켜기�
 Music.MAX = SOUND.steps
 Music.level = { music = SOUND.start, sfx = SOUND.start } -- 크기(0~MAX칸): music = 배경 음악 · sfx = 효과음과 징글
 Music.now = nil :: string? -- 지금 트는 곡의 이름표
+Music.amb = nil :: string? -- 지금 깔린 환경음의 이름표(2026-12-28 S879 — 밤벌레 · 항구 · 굴 …)
+-- 지금 장면의 곡과 환경음: 환경음은 그 장면의 곡이 흐를 때만 깔린다(보스와 싸우는 곡 · 처음 화면 · 달빛 상점 · 경주에서는 잦아든다)
+local sceneTrack, sceneAmb = nil :: string?, nil :: string?
 
 local folder: Folder? = nil
 local playing = {} -- [이름표] = { sound, want(가려는 크기 0~1), at(지금 크기 0~1), base(그 곡의 크기) }
@@ -63,16 +66,7 @@ local function ensure()
 end
 
 -- 그 이름표의 곡을 배경 음악으로 튼다(nil이면 끈다). 번호가 없는 곡이면 지금 곡만 잦아든다
-function Music.play(key: string?)
-	ensure()
-	if key == Music.now then
-		return
-	end
-	Music.now = key
-	for k, p in playing do
-		p.want = if k == key then 1 else 0
-	end
-	local def = if key then MUSIC.tracks[key] else nil
+local function start(key: string?, def: any)
 	if not key or not def or def.id == "" or playing[key] then
 		return
 	end
@@ -86,6 +80,19 @@ function Music.play(key: string?)
 	SndRetry.watch(sound, def.id, key, true)
 	playing[key] = { sound = sound, want = 1, at = 0, base = def.volume }
 end
+function Music.play(key: string?)
+	ensure()
+	local amb = if key ~= nil and key == sceneTrack then sceneAmb else nil
+	if key == Music.now and amb == Music.amb then
+		return
+	end
+	Music.now, Music.amb = key, amb
+	for k, p in playing do
+		p.want = if k == key or k == amb then 1 else 0
+	end
+	start(key, if key then MUSIC.tracks[key] else nil)
+	start(amb, if amb and MUSIC.amb then MUSIC.amb[amb] else nil) -- 환경음(크기는 배경 음악 칸을 따른다 — 음악을 끄면 같이 꺼진다)
+end
 
 -- 지금 곡의 빠르기(1 = 보통 — 루돌프 레이싱의 마지막 바퀴: 2026-12-08 S680 크레이지아케이드처럼 마지막 바퀴에 음악이 빨라진다). 곡이 바뀌면 새 곡은 보통 빠르기
 function Music.speed(mul: number)
@@ -96,7 +103,10 @@ end
 
 -- 그 장면의 곡을 튼다
 function Music.scene(sceneKey: string)
-	Music.play(MUSIC.scene[sceneKey] or MUSIC.scene[string.match(sceneKey, "^(.-)#c?w?p?[nh]?%d+$") or ""]) -- 토벌의 방(rf1#3)은 그 장면(rf1)의 곡
+	local base = if MUSIC.scene[sceneKey] then sceneKey else (string.match(sceneKey, "^(.-)#c?w?p?[nh]?%d+$") or "")
+	sceneTrack = MUSIC.scene[base]
+	sceneAmb = if MUSIC.ambScene then MUSIC.ambScene[base] else nil
+	Music.play(sceneTrack) -- 토벌의 방(rf1#3)은 그 장면(rf1)의 곡
 end
 
 -- 짧은 징글을 한 번 튼다(배경 음악은 그동안 줄인다)

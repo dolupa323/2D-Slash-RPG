@@ -43,6 +43,7 @@ function Ops.bind(Net, d)
 				end
 				if state.ride then
 					state.ride:setPets(state.myPets)
+					state.mountSound(state.myRide)
 					state.ride:setRide(state.myRide)
 				end
 				if changed and state.me then

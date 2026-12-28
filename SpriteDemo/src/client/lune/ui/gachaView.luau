@@ -12,6 +12,7 @@ local BM = require(lune.data["bm.generated"])
 local GachaFx = require(lune.ui.gachaFx)
 local Format = require(lune.ui.format) -- (여러 개의 칸 · 글 — 2026-12-14 S753: open이 쓰므로 위로)
 local Ui = require(script.Parent.ui)
+local UiSound = require(script.Parent.Parent.uiSound) -- 상자 · 나온 것의 소리(2026-12-28 S879)
 local Stage = require(script.Parent.Parent.stage)
 local Sprite = require(script.Parent.Parent.sprite)
 local Bubbles = require(script.Parent.Parent.chatBubbles)
@@ -98,6 +99,15 @@ local function step(c, t: number)
 	if t >= T.tEnd then
 		GachaView.close()
 		return
+	end
+	-- 소리: 열 때 상자 소리 · 나온 것이 뜨는 순간 한 번(유니크 = 큰 소리). 누르고 건너뛰어도 그 순간에 난다
+	if not c.heard then
+		c.heard = "box"
+		UiSound.play("ui_box_open")
+	end
+	if c.heard == "box" and t >= T.tPop then
+		c.heard = "got"
+		UiSound.play(if c.rare then "ui_box_top" else "ui_box_common")
 	end
 	local o = GachaFx.at(t, G, c.rare)
 	local cx, cy = c.cx, c.cy

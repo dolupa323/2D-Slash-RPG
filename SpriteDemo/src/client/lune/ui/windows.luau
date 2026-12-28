@@ -10,6 +10,8 @@ local UI = require(ReplicatedStorage.shared.lune.data["ui.generated"])
 local Layout = require(ReplicatedStorage.shared.lune.ui.layout)
 local Stage = require(script.Parent.Parent.stage)
 local Ui = require(script.Parent.ui)
+local UiSound = require(script.Parent.Parent.uiSound) -- 창을 여닫는 소리(2026-12-28 S879)
+local opening = false -- 다른 창을 여느라 닫는 중(닫는 소리는 내지 않는다)
 
 local TOP, EDGE = Layout.WIN.top, Layout.WIN.edge -- 화면 위 · 옆 끝에서 띄우는 폭
 -- 창 끌기(2026-11-12): DRAG_H = 제목 줄(끄는 곳 · 늘 화면 안) · KEEP_W = 창이 왼쪽 · 아래로 화면 밖에 나가도 화면 안에 남는 폭(다시 잡을 수 있게) [제가 정한 것]
@@ -361,6 +363,9 @@ function Windows.close(id: string)
 				o.closer:Destroy()
 			end
 			table.remove(open, i)
+			if not opening then
+				UiSound.play("ui_close")
+			end
 			layout()
 			if ctx.changed then
 				ctx.changed()
@@ -381,7 +386,7 @@ end
 
 -- arg = 창에 딸려 주는 값(같은 창이 다른 값으로 열려 있으면 닫고 다시 연다)
 --  force = 아직 열리지 않은 창이어도 띄운다(창고를 열 때의 가방 — 새 캐릭터도 계정의 창고에서 바로 꺼낼 수 있어야 한다)
-function Windows.open(id: string, arg: any, force: boolean?)
+local function openNow(id: string, arg: any, force: boolean?)
 	local def = defs[id]
 	if not def or (def.from > level and not force and not Windows.extra[id]) then
 		return
@@ -496,6 +501,25 @@ function Windows.open(id: string, arg: any, force: boolean?)
 		ctx.changed() -- 열린 창이 바뀌었다(가방의 단추가 옆 창에 따라 달라진다) — 여기서 모두 다시 그린다
 	elseif view and view.refresh and ctx.me() then
 		view.refresh(ctx.me())
+	end
+end
+
+-- 창을 연다(위 openNow) + 여는 소리: 새로 뜬 것만 — 이미 같은 값으로 열려 있던 창 · 열리지 않은 창에는 나지 않는다. 월드맵은 지도를 펼치는 소리
+function Windows.open(id: string, arg: any, force: boolean?)
+	local was = nil
+	for _, o in open do
+		was = if o.id == id then o else was
+	end
+	opening = true
+	local ok, err = pcall(openNow, id, arg, force)
+	opening = false
+	if not ok then
+		error(err, 0)
+	end
+	for _, o in open do
+		if o.id == id and o ~= was then
+			UiSound.play(if id == "map" then "ui_map" else "ui_open")
+		end
 	end
 end
 

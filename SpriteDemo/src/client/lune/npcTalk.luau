@@ -156,6 +156,9 @@ function Ops.bind(d)
 			Talk.start(npc, { Format.fill(W.ask, { name = st.name, n = Format.comma(st.fare) }) }, npc.role, function()
 				task.spawn(function()
 					local ok, res = pcall(Net.Invoke, "Coach", st.scene)
+					if ok and res and res.ok then
+						require(script.Parent.uiSound).play("w_coach") -- 역마차가 떠난다(2026-12-28 S879)
+					end
 					if ok and res and not res.ok and res.msg and state.fx and state.body then
 						state.fx:float(res.msg, state.body.x, state.body.y - 46, Effects.MINT, 1.6)
 					end

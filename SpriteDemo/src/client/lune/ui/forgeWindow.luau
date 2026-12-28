@@ -19,6 +19,7 @@ local ItemInfo = require(lune.ui.itemInfo)
 local Format = require(lune.ui.format)
 local Layout = require(lune.ui.layout)
 local Ui = require(script.Parent.ui)
+local UiSound = require(script.Parent.Parent.uiSound) -- 망치 · 결과의 소리(2026-12-28 S879)
 local ItemCell = require(script.Parent.itemCell)
 local ItemDetail = require(script.Parent.itemDetail)
 
@@ -456,6 +457,12 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 			end
 		end
 		local beforeReveal = not anim.revealed
+		if beforeReveal and strike > (anim.struck or 0) then
+			anim.struck = strike
+			if t < ForgeWindow.REVEAL then
+				UiSound.play("ui_enh_start") -- 망치가 칠 때마다(건너뛰면 남은 망치 소리는 나지 않는다)
+			end
+		end
 		hammer.Visible = beforeReveal and t < ForgeWindow.REVEAL
 		if hammer.Visible then
 			local nextAt = ForgeWindow.STRIKES[strike + 1]
@@ -482,6 +489,13 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 			anim.revealed = true
 			anim.result = ui.forgeResult
 			anim.t0 = t
+			do
+				local now = findIn(ctx.bag(), anim.id)
+				local snd = UiSound.forge(anim.result, (now and now.star) or (anim.snap and (anim.snap.star or 0) + 1))
+				if snd then
+					UiSound.play(snd)
+				end
+			end
 			view.refresh()
 		elseif beforeReveal and t >= 4 then
 			anim = nil

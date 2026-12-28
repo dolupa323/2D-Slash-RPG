@@ -51,6 +51,7 @@ local Cast = require(script.Parent.cast) -- 기술의 이펙트(시험 탭의 �
 local Hud = require(script.Parent.hud)
 local Title = require(script.Parent.title) -- 처음 화면: 로딩 → START → 캐릭터 고르기(만들기 · 삭제 · 들어가기)
 local Music = require(script.Parent.music) -- 장면마다의 배경 음악 · 징글
+require(script.Parent.uiSound).sfx = function(key) return Music.sfx(key) end -- 창 · 단추 · 물건 · 알림의 소리(2026-12-28 S879 — client/lune/uiSound.luau)
 local MUSIC = require(lune.data["music.generated"])
 local Windows = require(script.Parent.ui.windows)
 local StatWindow = require(script.Parent.ui.statWindow)
@@ -800,6 +801,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.sprite:setLook(state.lookOf(state.me and state.me.look)) -- 무기 · 로브 색(염색 — 2026-10-22) · 캐시 무기(2026-10-23)
 	state.ride = RideView.new(state.view.heroLayer, RideView.Z.me, scene) -- 내 펫 · 탈것(영웅의 ZIndex = RideView.Z.me — 탈것 · 펫은 그 뒤, 탈것의 등은 그 앞 · 펫은 이 맵의 땅 위를 걷는다)
 	state.ride:setPets(state.myPets or {})
+	state.rideHeard = state.myRide
 	state.ride:setRide(state.myRide)
 	-- 펫이 주우러 갈 것 = 내가 주울 수 있고(남이 떨군 것 · 남의 퀘스트 물건이 아니고) 가방에 들어가는 것(2026-12-13 S743 — 전에는 가리지 않아, 주울 수 없는 것 앞에서 3초마다 다시 뛰었다)
 	state.ride.can = function(d): boolean
@@ -1093,11 +1095,22 @@ state.doorHint = function(p): string?
 	end
 	return nil
 end
+-- 탈것에 타고 내리는 소리(2026-12-28 S879): 탄 것이 바뀐 때만 한 번
+state.mountSound = function(ride)
+	if (ride ~= nil) ~= (state.rideHeard ~= nil) then
+		Music.sfx(if ride ~= nil then "act_mount_on" else "act_mount_off")
+	end
+	state.rideHeard = ride
+end
 -- 문으로 나간다(↑ · 직업의 첫 싸움을 마치는 장면 뒤 — 2026-12-26 S864: ↑의 안에 있던 것을 그대로 옮겼다)
 state.enterPortal = function(portal)
 	-- 서버에 묻는 것과 막을 치는 것을 같이 시작한다(막이 다 덮일 즈음 대답이 와 있다). 서버가 받아 주지 않으면 그 자리에서 막만 다시 걷힌다
 	state.reportMove(state.body, true) -- (지금 자리를 먼저 — 걷다가 누르면 서버가 옛 자리로 셈해 막만 쳤다 걷혔다: 2026-12-03 점검)
 	local from = state.sceneKey
+	do -- 건물의 문은 나무 문 소리 · 그 밖의 문(포탈)은 빨려 드는 소리(2026-12-28 S879)
+		local a, b = SCENES.scenes[from], SCENES.scenes[portal.to]
+		Music.sfx(if (a and a.indoor) or (b and b.indoor) then "w_door" else "act_portal")
+	end
 	local reply, answered = nil, false
 	task.spawn(function()
 		local ok, result = pcall(Net.Invoke, "Travel", portal.to)
@@ -1148,6 +1161,7 @@ end
 local function sendSkill(...)
 	if state.myRide then
 		state.myRide = nil
+		state.rideHeard = nil -- (기술 소리에 묻히게 — 내리는 소리는 내지 않는다)
 		if state.ride then
 			state.ride:setRide(nil)
 		end
@@ -3641,6 +3655,7 @@ local function listen()
 			--  짧게 막을 치고(0.1초) 그 뒤에서 옮긴 다음, 화면의 그림이 다 불러와질 때까지(길어야 1.5초) 기다렸다 걷는다(0.15초). 맵을 옮기는 중이면 막 없이 옮기기만
 			if hop == true and not sceneRunning then
 				state.portalCalm = os.clock() + 1.6
+				Music.sfx("act_warp")
 				task.spawn(function()
 					state.busy = true
 					Curtain.cover(0.1)
@@ -3786,14 +3801,14 @@ local function listen()
 			state.fx:addDrop(d)
 		end
 	end)
-	state.onRoom("DropGone", function(id, taker, amount, paid)
+	state.onRoom("DropGone", function(id, taker, amount, paid, byPet)
 		local d = state.fx and state.fx:removeDrop(id)
 		-- paid = 함께 받은 사람들(보상의 방의 달가루 · 달돈 덩이는 누가 주워도 받을 사람 모두에게 — 2026-10-28): 나도 받았으면 내가 주운 것처럼 알린다
 		if d and taker ~= myId and typeof(paid) == "table" and table.find(paid, myId) then
 			taker = myId
 		end
 		if d and taker == state.myId then
-			Music.sfx(if d.kind == "gear" or d.kind == "quest" or d.kind == "goods" then "pick" else "coin") -- 내가 주웠다
+			Music.sfx(if byPet then "act_pet_pick" elseif d.kind == "gear" or d.kind == "quest" or d.kind == "goods" then "pick" else "coin") -- 내가 주웠다(펫이 물어 온 것은 펫의 소리 — 2026-12-28 S879)
 		end
 		if d and taker == myId then
 			if d.kind == "gear" then
@@ -5305,6 +5320,14 @@ function Boot.start()
 			Guide.banner(Format.fill(Voyage.DATA.words.arrive, { dest = v.dest or "" }), "", 2.2)
 		elseif v.left then
 			VoyageView.start(v.left, v.dest or "")
+			task.delay(0.6, function() -- 떠나는 소리(2026-12-28 S879): 갑판의 장면이 선 뒤 — 배 = 뱃고동 · 비행선 = 프로펠러
+				local key = tostring(state.sceneKey)
+				if string.sub(key, 1, 5) == "ship_" then
+					Music.sfx("w_ship_horn")
+				elseif string.sub(key, 1, 4) == "air_" then
+					Music.sfx("w_airship")
+				end
+			end)
 		end
 	end)
 	-- 수정 틈 토벌(2026-10-16): 방의 상태가 바뀌었다 · 완료의 보상
