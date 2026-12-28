@@ -25,6 +25,7 @@ Preload.UI = { "font_", "ui_kit", "bossbar", "worldmap_", "shop_bg", "cine_", "p
 Preload.COMMON_FX = { "pfx_levelmoon" } -- 모든 직업이 보는 이펙트(캐릭터 이름의 머리 — 레벨 업 2026-12-10 S703): 시작할 때 「fx」 무리로 늘 쥔다(처음 레벨이 오를 때 비어 보이지 않게)
 Preload.NEXT_PNG = 48 -- 이웃 장면의 그림 파일은 이만큼까지
 Preload.NEXT_CHARS = 8 -- 이웃 장면의 몬스터 · 장식 판은 이만큼까지(한 판 1024 x 1024)
+Preload.NEXT_LIGHT = 6 -- 이웃 장면의 빛 판은 이만큼까지(2026-12-29 S890)
 
 local function add(list: { string }, seen: { [string]: boolean }, id: string?)
 	if id and not seen[id] then
@@ -127,6 +128,19 @@ function Preload.scene(key: string?, current: { string })
 			end
 		end
 	end
+	-- 이웃 맵의 빛 그림(2026-12-29 S890 — 빛 효과를 켠 때만 · 맨 뒤에: 맵 · 몬스터의 그림이 먼저다)
+	pcall(function()
+		local LightView = require(script.Parent.lightView)
+		local n = 0
+		for _, k in near do
+			for _, id in LightView.pagesOf(k) do
+				if not cur[id] and not seen[id] and n < Preload.NEXT_LIGHT then
+					add(nxt, seen, id)
+					n += 1
+				end
+			end
+		end
+	end)
 	Warm.group("next", nxt)
 end
 

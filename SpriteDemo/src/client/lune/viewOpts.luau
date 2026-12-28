@@ -1,7 +1,7 @@
 -- 화면 설정(2026-10-18 — 메뉴 → 「설정」의 「화면」 두 줄 · 공방 ui.js의 UILAYOUT.sound.view): 다른 사람의 스킬 효과(fx) · 다른 사람의 피해 숫자(nums)를 보일지.
 --  메이플 · 로스트아크의 「다른 캐릭터의 스킬 이펙트」처럼 — 사람이 많은 맵에서 폰이 버거울 때 끈다. 내 것은 늘 보인다. 몸의 움직임 · 몬스터의 맞는 모습 · 설치 · 소환은 그대로.
 --  소리 설정과 함께 계정에 저장된다(shared/lune/sim/account.luau의 sound.fx · sound.nums — 없으면 켜짐 · sound.lang — 언어, 2026-10-27)
-local ViewOpts = { fx = true, nums = true, myNums = true, lang = "auto", touch = "new", tagTitle = true, tagGuild = true, others = 0, pets = 0, summons = 0 } -- tagTitle · tagGuild = 이름표의 칭호 · 길드를 보일지(2026-11-25 사용자 "설정에 칭호, 길드 이런거 보이게,안보이게 할수있는거 옵션에 넣고") -- myNums = 내가 때린 피해 숫자(2026-10-30 사용자 "자기 자신의 데미지 표기도 설정에서 끄기 켜기 할수있게") -- lang = 언어(2026-10-27 — "auto" · "ko" · "en": shared/lune/lang.luau) · touch = 폰 단추 배치(2026-10-28 — "new" · "old")
+local ViewOpts = { fx = true, nums = true, myNums = true, lang = "auto", touch = "new", tagTitle = true, tagGuild = true, others = 0, pets = 0, summons = 0, light = nil :: boolean? } -- light = 빛 효과(2026-12-29 S890 — nil = 아직 고르지 않았다: 기기마다의 처음 값) ·  tagTitle · tagGuild = 이름표의 칭호 · 길드를 보일지(2026-11-25 사용자 "설정에 칭호, 길드 이런거 보이게,안보이게 할수있는거 옵션에 넣고") -- myNums = 내가 때린 피해 숫자(2026-10-30 사용자 "자기 자신의 데미지 표기도 설정에서 끄기 켜기 할수있게") -- lang = 언어(2026-10-27 — "auto" · "ko" · "en": shared/lune/lang.luau) · touch = 폰 단추 배치(2026-10-28 — "new" · "old")
 
 -- 다른 사람의 캐릭터를 얼마나 진하게 그리는가(1 = 그대로 — 2026-12-29 S885 사용자 "옵션에서 캐릭터를 타 캐릭터 희미하게 할수있는기능 넣어줄래? 내 캐릭터만 원래대로 보고
 --  파티플레이할때 구분이 잘안가니까"): 몸 · 탈것 · 펫 · 앉은 의자 · 따라다니는 소환수 · 대쉬의 잔상. 이름표 · 스킬 효과 · 세워 둔 것(치유의 샘 …)은 그대로다(스킬 효과는 따로 끈다)
@@ -17,6 +17,15 @@ function ViewOpts.summonVeil(): number
 	return VEIL[ViewOpts.summons + 1] or 1
 end
 
+-- 빛 효과를 켰는가(lightView.luau): 고르지 않았으면 PC는 켬 · 폰은 끔(light.generated의 rule.first)
+local FIRST = require(game:GetService("ReplicatedStorage").shared.lune.data["light.generated"]).rule.first
+function ViewOpts.lightOn(): boolean
+	if ViewOpts.light ~= nil then
+		return ViewOpts.light
+	end
+	return if ViewOpts.kind() == "touch" then FIRST.touch else FIRST.pc
+end
+
 -- 저장된 설정을 얹는다(서버가 준 계정의 sound)
 function ViewOpts.import(sound: any)
 	if typeof(sound) == "table" then
@@ -25,6 +34,10 @@ function ViewOpts.import(sound: any)
 		ViewOpts.myNums = sound.myNums ~= false
 		ViewOpts.tagTitle = sound.tagTitle ~= false -- (이름표의 칭호 · 길드 — 2026-11-25)
 		ViewOpts.tagGuild = sound.tagGuild ~= false
+		ViewOpts.light = if typeof(sound.light) == "boolean" then sound.light else nil
+		pcall(function()
+			require(script.Parent.lightView).refresh()
+		end)
 		for _, key in { "others", "pets", "summons" } do
 			ViewOpts[key] = if sound[key] == 1 or sound[key] == 2 then sound[key] else 0
 		end
@@ -158,6 +171,7 @@ function ViewOpts.into(t)
 	t.fx, t.nums, t.myNums, t.lang, t.touch = ViewOpts.fx, ViewOpts.nums, ViewOpts.myNums, ViewOpts.lang, ViewOpts.touch
 	t.tagTitle = if ViewOpts.tagTitle then nil else false -- (이름표의 칭호 · 길드 — 끈 것만 적는다 · 2026-11-25)
 	t.tagGuild = if ViewOpts.tagGuild then nil else false
+	t.light = ViewOpts.light -- (빛 효과 — 고른 적이 있을 때만 · 2026-12-29 S890)
 	t.pets = if ViewOpts.pets > 0 then ViewOpts.pets else nil
 	t.summons = if ViewOpts.summons > 0 then ViewOpts.summons else nil
 	t.others = if ViewOpts.others > 0 then ViewOpts.others else nil -- (다른 사람의 캐릭터를 흐리게 — 2026-12-29 S885)
@@ -173,6 +187,13 @@ function ViewOpts.into(t)
 end
 
 function ViewOpts.toggle(key: string): boolean
+	if key == "light" then
+		ViewOpts.light = not ViewOpts.lightOn()
+		pcall(function()
+			require(script.Parent.lightView).refresh()
+		end)
+		return true
+	end
 	if key ~= "fx" and key ~= "nums" and key ~= "myNums" and key ~= "tagTitle" and key ~= "tagGuild" then
 		return false
 	end

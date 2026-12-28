@@ -814,6 +814,7 @@ local function enterScene(key: string, x: number, y: number, room)
 		return state.chairs:melt(id, now) -- 모래시계 의자(2026-12-26 S861)
 	end
 	state.whoNext = nil
+	require(script.Parent.lightView).enter(state.view, key) -- 빛 효과(2026-12-29 S890 — 설정의 「빛 효과」를 켠 때만 놓는다)
 	state.grave = Grave.new(state.view.graveLayer) -- 내 비석(쓰러졌을 때만 보인다)
 	state.tag = Ui.tag(state.over, Others.tagText(if state.me then state.me.level else 1, state.myName), Ui.COLOR.text, 220, true, Others.levelText(if state.me then state.me.level else 1)) -- 판 바깥 왼쪽에 레벨(2026-10-21)
 	Ui.tagSkin(state.tag, state.myNtag) -- 내 이름표 테두리(2026-11-10)
@@ -3037,6 +3038,7 @@ local function draw(dt: number)
 			state.chairs:preview(nil)
 		end
 	end
+	require(script.Parent.lightView).update(dt, state.sprite, state.who, state.dir, state.skill ~= nil, state.mobs, state.others, state.busy) -- 빛 효과(S890): 모두 그린 뒤 · 꺼 두었으면 바로 돌아온다
 	-- 다른 사람들: 그 사람의 자리에서 그 사람의 기술의 이펙트가 돈다
 	-- 몸에 붙여 그리는 게이지(살라맨더의 열기 …)는 칭호를 단 사람이면 이름표 아래의 칭호 줄 밑으로(2026-10-28 사용자 "칭호에 게이지 겹치는문제"):
 	--  칭호 줄의 아래 끝 = 발밑에서 이름표를 띄운 만큼 + 이름표의 글 · 판 · 칭호와의 틈 + 칭호의 글(화면 틀의 점) → 지금의 배율(Stage.ratio)로 게임의 도트에

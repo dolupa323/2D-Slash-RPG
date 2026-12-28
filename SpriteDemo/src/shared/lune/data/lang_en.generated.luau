@@ -12721,5 +12721,9 @@ return {
 		["더 흐리게"] = "Fainter",
 		["소환수"] = "Summons",
 		["높이 떠올랐다가 흔들흔들 내려온다"] = "Soars high, then sways back down",
+		["다른 사람"] = "Others",
+		["내 것"] = "Mine",
+		["피해 숫자"] = "Damage",
+		["빛 효과"] = "Light Effects",
 	},
 }

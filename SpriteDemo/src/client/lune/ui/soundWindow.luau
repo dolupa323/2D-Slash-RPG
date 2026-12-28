@@ -125,12 +125,13 @@ function SoundWindow.build(body: Frame, ctx, w: number, h: number)
 			Ui.text(body, def[3], 0, ty, x0 - 6, { font = "body" })
 		elseif key == "pair" then -- 한 줄에 둘(2026-11-25 사용자 "설정에 칭호, 길드 이런거 보이게,안보이게 할수있는거 옵션에 넣고"): 「이름표」 · 칭호 [켜짐] · 길드 [켜짐] — 오른쪽 끝부터 놓는다
 			local x = w
+			local bw, tw = def[5] or V.btnW, def[4] or V.pairW -- (이 줄만의 단추 폭 · 글 폭 — 「피해 숫자」: 2026-12-29 S890)
 			for k = #name, 1, -1 do
 				local it = name[k]
-				x -= V.btnW
-				toggles[it[1]] = Ui.button(body, V.on, x, y, V.btnW, flip(it[1]), { h = bh })
-				x -= 4 + V.pairW
-				Ui.text(body, it[2], x, ty, V.pairW, { font = "body", align = "right" })
+				x -= bw
+				toggles[it[1]] = Ui.button(body, V.on, x, y, bw, flip(it[1]), { h = bh })
+				x -= 4 + tw
+				Ui.text(body, it[2], x, ty, tw, { font = "body", align = "right" })
 				x -= 8
 			end
 			Ui.text(body, def[3], 0, ty, x, { font = "body" })
@@ -195,8 +196,9 @@ function SoundWindow.build(body: Frame, ctx, w: number, h: number)
 		mute:setText(S.mute[if Music.on then 1 else 2])
 		mute:setMain(not Music.on)
 		for key, b in toggles do
-			b:setText(if ViewOpts[key] then V.on else V.off)
-			b:setMain(ViewOpts[key] == true)
+			local on = if key == "light" then ViewOpts.lightOn() else ViewOpts[key] == true
+			b:setText(if on then V.on else V.off)
+			b:setMain(on)
 		end
 		for _, p in picks do
 			p.b:setMain(ViewOpts[p.key] == p.v)

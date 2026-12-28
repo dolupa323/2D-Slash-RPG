@@ -411,7 +411,7 @@ do
 	local ViewOpts = req("Client/lune/viewOpts")
 	local V = S.view
 	local toggles = of("button", V.on)
-	eq(#toggles, 5, "화면의 단추 다섯(처음은 켜짐 — 셋째 = 내 피해 숫자 · 2026-10-30 · 넷째 · 다섯째 = 이름표의 칭호 · 길드 2026-11-25)")
+	eq(#toggles, 6, "화면의 단추 여섯(처음은 켜짐 — 둘째 = 다른 사람의 피해 숫자 · 셋째 = 내 피해 숫자 · 넷째 = 빛 효과(PC는 처음에 켬 — 2026-12-29 S890) · 다섯째 · 여섯째 = 이름표의 칭호 · 길드)")
 	toggles[3].click()
 	expect(ViewOpts.myNums == false and toggles[3].value == V.off, "「내 피해 숫자」를 누르면 꺼짐")
 	expect(ViewOpts.into(Music.export()).myNums == false, "저장하는 표에 실린다")

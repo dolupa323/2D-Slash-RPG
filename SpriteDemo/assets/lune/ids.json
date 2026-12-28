@@ -3942,5 +3942,837 @@
  "chars_146.png": {
   "hash": "123748eeb9e1ea4c588c6077f4437f9c",
   "id": "rbxassetid://137655894804787"
+ },
+ "light_body_3.png": {
+  "hash": "61bb9d287820c8beccd924c4a608bc6c",
+  "id": "rbxassetid://91757897746419"
+ },
+ "light_body_4.png": {
+  "hash": "cfcc735346c20140ea199e72d0e15c4f",
+  "id": "rbxassetid://84325080623173"
+ },
+ "light_body_2.png": {
+  "hash": "2c70af7fdcdfaedfe37c0ca72d7b1719",
+  "id": "rbxassetid://109625503817149"
+ },
+ "light_body_8.png": {
+  "hash": "f74cb0afa73ebb4d449ef2820034a47f",
+  "id": "rbxassetid://76737809296551"
+ },
+ "light_body_5.png": {
+  "hash": "c057e4d1a12e60adfc6b41a7d28fec84",
+  "id": "rbxassetid://129422231387900"
+ },
+ "light_body_11.png": {
+  "hash": "3f356835be2bb3df1a5ed24bee8387a6",
+  "id": "rbxassetid://134361651024437"
+ },
+ "light_body_6.png": {
+  "hash": "44d3c4cc6ab1c06eac609a9b9de83714",
+  "id": "rbxassetid://131892495610186"
+ },
+ "light_body_10.png": {
+  "hash": "9fc9b1d15667945f3886a0875c31ed14",
+  "id": "rbxassetid://108079929344359"
+ },
+ "light_body_7.png": {
+  "hash": "467027b7025c9dcb7246e6b194b38334",
+  "id": "rbxassetid://137293266824404"
+ },
+ "light_body_1.png": {
+  "hash": "7d6fe43e0609ed3e388bc8a93cf1a1cf",
+  "id": "rbxassetid://100967503224089"
+ },
+ "light_body_12.png": {
+  "hash": "c54ba705e227112008e6333c1da36233",
+  "id": "rbxassetid://93372615697182"
+ },
+ "light_body_9.png": {
+  "hash": "783af580a1e09c62d2374927135afe56",
+  "id": "rbxassetid://104307624795808"
+ },
+ "light_map_33.png": {
+  "hash": "6bdfc6c2e13b1eae409baf3200bb1a19",
+  "id": "rbxassetid://96564162223479"
+ },
+ "light_map_27.png": {
+  "hash": "1218430bd69379450867d755ac31f2a0",
+  "id": "rbxassetid://72653278585562"
+ },
+ "light_map_25.png": {
+  "hash": "c97f5b55843284ade27dd587b45d83fe",
+  "id": "rbxassetid://83484852722399"
+ },
+ "light_map_18.png": {
+  "hash": "2258867cfda2a89a7169b9ba173f8a28",
+  "id": "rbxassetid://79957179635567"
+ },
+ "light_map_31.png": {
+  "hash": "989e12601ed8704776928b6d24503a6a",
+  "id": "rbxassetid://105017566824189"
+ },
+ "light_map_32.png": {
+  "hash": "28fc378e751f5fd2e06f65d408bed4b1",
+  "id": "rbxassetid://132952981028842"
+ },
+ "light_map_12.png": {
+  "hash": "f2ef5760366929875be64c14945979ff",
+  "id": "rbxassetid://83918514082355"
+ },
+ "light_map_2.png": {
+  "hash": "4505a70f5a0595d863fc25056880f1e4",
+  "id": "rbxassetid://88611775690543"
+ },
+ "light_map_1.png": {
+  "hash": "0e62db61aabfb038c23ae256a1ab668e",
+  "id": "rbxassetid://74914559731107"
+ },
+ "light_map_20.png": {
+  "hash": "11f53c1c7c3c6cabacdb2ae257793c6b",
+  "id": "rbxassetid://79343284564938"
+ },
+ "light_map_21.png": {
+  "hash": "b4e3ab265386bdeefb78a0ddca50d6bf",
+  "id": "rbxassetid://106074031207070"
+ },
+ "light_map_7.png": {
+  "hash": "f95870650f9057a98b812f4c6aaea2d2",
+  "id": "rbxassetid://99369893280392"
+ },
+ "light_map_37.png": {
+  "hash": "da5c0072d52c455606c5e3f9f2903a79",
+  "id": "rbxassetid://79819665132144"
+ },
+ "light_map_23.png": {
+  "hash": "6daccee49a2e72f218afeba342744b80",
+  "id": "rbxassetid://108608168506082"
+ },
+ "light_map_9.png": {
+  "hash": "cc79a3fefbd1b62a08ec4e32e7bcdbd2",
+  "id": "rbxassetid://77357333270346"
+ },
+ "light_map_14.png": {
+  "hash": "eee37577c255ccd445baad9236fb2514",
+  "id": "rbxassetid://136798172769778"
+ },
+ "light_map_26.png": {
+  "hash": "8bfe330272e0880b8ff39395d4abd915",
+  "id": "rbxassetid://99021435473691"
+ },
+ "light_map_36.png": {
+  "hash": "1c6eb7801832e40150bab5b684d8c72b",
+  "id": "rbxassetid://118965001652205"
+ },
+ "light_map_38.png": {
+  "hash": "36d58f11d5a47194c0b0598692fa9297",
+  "id": "rbxassetid://79408095366903"
+ },
+ "light_map_4.png": {
+  "hash": "947cd7942d16e011111740192931b2d3",
+  "id": "rbxassetid://126231455285827"
+ },
+ "light_map_39.png": {
+  "hash": "6303ce358d38341d4699dc5dbbf9d43d",
+  "id": "rbxassetid://102088651839735"
+ },
+ "light_map_35.png": {
+  "hash": "61138a9c8d1d0823e3c776ffde7e24a2",
+  "id": "rbxassetid://112431816570411"
+ },
+ "light_map_34.png": {
+  "hash": "91214cd10e1d978d755d640738ab150c",
+  "id": "rbxassetid://126030420552048"
+ },
+ "light_map_11.png": {
+  "hash": "b6511b97365394c750770d8cb9eb59b6",
+  "id": "rbxassetid://73601552541280"
+ },
+ "light_map_29.png": {
+  "hash": "3ac391610e8932cb548113de465f2748",
+  "id": "rbxassetid://119945169144697"
+ },
+ "light_map_28.png": {
+  "hash": "a470d216e75d20d5f938bb76fc6c7a1b",
+  "id": "rbxassetid://132227523790056"
+ },
+ "light_map_10.png": {
+  "hash": "317ad9230daca7ca2906e25307f05af4",
+  "id": "rbxassetid://75935076611150"
+ },
+ "light_map_6.png": {
+  "hash": "f86c2b8d0948611faa39b7f6a6518b63",
+  "id": "rbxassetid://102569645160424"
+ },
+ "light_map_3.png": {
+  "hash": "cdf0c0d58008a6c3f14a8110fb1c17d6",
+  "id": "rbxassetid://92311769016942"
+ },
+ "light_map_8.png": {
+  "hash": "848bbe1a73ba071eaa1caa5768b7bf3d",
+  "id": "rbxassetid://96293118300269"
+ },
+ "light_map_24.png": {
+  "hash": "8a98d441a66a217794d990095d1fefb6",
+  "id": "rbxassetid://118540745566952"
+ },
+ "light_map_19.png": {
+  "hash": "3670e22f69a2b26d6ab29b46c94b059e",
+  "id": "rbxassetid://129293499541999"
+ },
+ "light_map_30.png": {
+  "hash": "dd5106cee9d54730ad3cad178d2c41d4",
+  "id": "rbxassetid://122003289279514"
+ },
+ "light_map_40.png": {
+  "hash": "d0cca636cec4ea9e5441aef36ff421bf",
+  "id": "rbxassetid://75895451803776"
+ },
+ "light_map_13.png": {
+  "hash": "e47d4fe243d25a5b98958e9bfabe9003",
+  "id": "rbxassetid://77482822183522"
+ },
+ "light_map_15.png": {
+  "hash": "548847bfcfa5b76ecad6f800266d9295",
+  "id": "rbxassetid://128489605482672"
+ },
+ "light_map_16.png": {
+  "hash": "cffdf638016afcb6401ea1b89fe186e0",
+  "id": "rbxassetid://134745353032647"
+ },
+ "light_map_5.png": {
+  "hash": "db3db662eea2dc21dddda710eaf9166b",
+  "id": "rbxassetid://97117021249474"
+ },
+ "light_map_17.png": {
+  "hash": "4c7bed5310e1ee1e0b8ee6b14b70eef3",
+  "id": "rbxassetid://93165496072468"
+ },
+ "light_map_22.png": {
+  "hash": "b6974dfc5124bb1b4b48b3871d1391a9",
+  "id": "rbxassetid://101966656144916"
+ },
+ "light_map_49.png": {
+  "hash": "d21ae64d9dc0aead64fec003d8482e32",
+  "id": "rbxassetid://106471059848055"
+ },
+ "light_map_66.png": {
+  "hash": "e199c74fac92bf4efac4b23b66fa01ba",
+  "id": "rbxassetid://140714430799734"
+ },
+ "light_map_69.png": {
+  "hash": "5b4ee50714ce1408ab6dbad75ec14dbb",
+  "id": "rbxassetid://76469452969845"
+ },
+ "light_map_53.png": {
+  "hash": "2dd1b7906ec5d1cdb176b0e4c7c51d53",
+  "id": "rbxassetid://108210099295955"
+ },
+ "light_map_80.png": {
+  "hash": "1317f5cb068c675856da3249e1632dab",
+  "id": "rbxassetid://130770587684667"
+ },
+ "light_map_55.png": {
+  "hash": "fdbb101148edd2a1bc8c6ac83f61c164",
+  "id": "rbxassetid://126395549734379"
+ },
+ "light_map_77.png": {
+  "hash": "75fe89b7708dddc74d5e194aea77aab3",
+  "id": "rbxassetid://119062280150547"
+ },
+ "light_map_62.png": {
+  "hash": "c4dff19bbbeef706b0fab843705c6fb9",
+  "id": "rbxassetid://100577680227116"
+ },
+ "light_map_56.png": {
+  "hash": "2c772c531809e6152cb9b9903a56cac9",
+  "id": "rbxassetid://82176043133761"
+ },
+ "light_map_45.png": {
+  "hash": "767f7f4a5704db692851b938c87e0d19",
+  "id": "rbxassetid://105035292852545"
+ },
+ "light_map_59.png": {
+  "hash": "e7c49ce5486cb01a4883e27608684821",
+  "id": "rbxassetid://131659147747085"
+ },
+ "light_map_48.png": {
+  "hash": "f75e066727a5cd1631427a3b176f0f6d",
+  "id": "rbxassetid://105813931391539"
+ },
+ "light_map_61.png": {
+  "hash": "0c6bdab638bb8bbc570072a7fd7430c4",
+  "id": "rbxassetid://131838945800809"
+ },
+ "light_map_41.png": {
+  "hash": "6e7b7930bf8b06d72ee49e69e1eaeaf8",
+  "id": "rbxassetid://126145357859179"
+ },
+ "light_map_43.png": {
+  "hash": "3c402a1ce5dee1226b0b48283044e677",
+  "id": "rbxassetid://79466548910312"
+ },
+ "light_map_63.png": {
+  "hash": "a1cd0349effd98839246e7dfd871d43d",
+  "id": "rbxassetid://128801781422523"
+ },
+ "light_map_72.png": {
+  "hash": "5842f08594b79a656b5f23176ede3b7c",
+  "id": "rbxassetid://128092022731430"
+ },
+ "light_map_52.png": {
+  "hash": "9c1d049e09ccad0ae4876cbacfa307b2",
+  "id": "rbxassetid://127083597516253"
+ },
+ "light_map_64.png": {
+  "hash": "28870cede5dd1961c9b4f37df41daa36",
+  "id": "rbxassetid://81843649065921"
+ },
+ "light_map_75.png": {
+  "hash": "674a4415ddf7debd2f9a72a0b26c0313",
+  "id": "rbxassetid://137277756075422"
+ },
+ "light_map_79.png": {
+  "hash": "f7d1e00e25afea1823c5649a6a245359",
+  "id": "rbxassetid://105643694693402"
+ },
+ "light_map_46.png": {
+  "hash": "095321e459301b9fab590d263cef35a7",
+  "id": "rbxassetid://134395975454804"
+ },
+ "light_map_51.png": {
+  "hash": "bf43fa0d8a1f8c5d489668bd57756804",
+  "id": "rbxassetid://97984732157165"
+ },
+ "light_map_42.png": {
+  "hash": "8ce7a6a7327c5b0fe8834d3bf0ee9428",
+  "id": "rbxassetid://96415560173308"
+ },
+ "light_map_70.png": {
+  "hash": "d4f8b533016623304adc87b2eb5fb62a",
+  "id": "rbxassetid://70643412731351"
+ },
+ "light_map_71.png": {
+  "hash": "a25d842c068d54f5b5292e98d97f5016",
+  "id": "rbxassetid://101122072596582"
+ },
+ "light_map_73.png": {
+  "hash": "8f200a0f9d136092108cd127244e611a",
+  "id": "rbxassetid://99797327398909"
+ },
+ "light_map_47.png": {
+  "hash": "2291f54984da66009bfe2a6ca469d4b0",
+  "id": "rbxassetid://93440265228850"
+ },
+ "light_map_76.png": {
+  "hash": "4a8356e6513e37edabf9f9d9c8e4e675",
+  "id": "rbxassetid://123013148659138"
+ },
+ "light_map_44.png": {
+  "hash": "64812381ccafda168bf3e0be58572f4d",
+  "id": "rbxassetid://93817744502091"
+ },
+ "light_map_57.png": {
+  "hash": "f41fa0541061064a6cf0d2e9a87b6aa3",
+  "id": "rbxassetid://88432384391917"
+ },
+ "light_map_74.png": {
+  "hash": "052b8189ba413313bc985d8f7b2769cd",
+  "id": "rbxassetid://114743934766768"
+ },
+ "light_map_78.png": {
+  "hash": "008932370eba2ca33e6035bd4302a886",
+  "id": "rbxassetid://111454995840629"
+ },
+ "light_map_60.png": {
+  "hash": "1bd6386245ee3d2283144a512697f211",
+  "id": "rbxassetid://120407704686551"
+ },
+ "light_map_50.png": {
+  "hash": "23a6da294bd44a4709c36001c54ac87d",
+  "id": "rbxassetid://120739223298399"
+ },
+ "light_map_67.png": {
+  "hash": "28969a233247a36a2ba929b785993777",
+  "id": "rbxassetid://116178309712940"
+ },
+ "light_map_68.png": {
+  "hash": "f910ce190ba2648cff5d84f07533789c",
+  "id": "rbxassetid://112467593965336"
+ },
+ "light_map_58.png": {
+  "hash": "8ad3d5e40ef20a060901b931750e7593",
+  "id": "rbxassetid://72424668312647"
+ },
+ "light_map_54.png": {
+  "hash": "4bda7336a3f5dc1cfa3bc93d1a4c02f0",
+  "id": "rbxassetid://134461443230005"
+ },
+ "light_map_65.png": {
+  "hash": "1b36e383f91d3404a1bcd1ffce885132",
+  "id": "rbxassetid://78858472427039"
+ },
+ "light_map_108.png": {
+  "hash": "afd6d5a3e007c20b7880435469ca8655",
+  "id": "rbxassetid://121868968994680"
+ },
+ "light_map_91.png": {
+  "hash": "80728a6aaf57ff007a1d7644effe326a",
+  "id": "rbxassetid://108454568532021"
+ },
+ "light_map_81.png": {
+  "hash": "2ed78b8f1d736b779ec93f3db7db4f57",
+  "id": "rbxassetid://92386490188503"
+ },
+ "light_map_112.png": {
+  "hash": "49689011c27f54ad95827755359e183a",
+  "id": "rbxassetid://83864157382405"
+ },
+ "light_map_82.png": {
+  "hash": "65b185ac9917fe29d9167e9aa03b3f40",
+  "id": "rbxassetid://128899596197152"
+ },
+ "light_map_114.png": {
+  "hash": "d11bfc6a0336aa05945e2e1063daebf5",
+  "id": "rbxassetid://100346414458422"
+ },
+ "light_map_89.png": {
+  "hash": "4370590627a075643cb13ded32e2abed",
+  "id": "rbxassetid://133859898121788"
+ },
+ "light_map_103.png": {
+  "hash": "afe840182d0877495dea4b7cbc39f055",
+  "id": "rbxassetid://112006836265387"
+ },
+ "light_map_85.png": {
+  "hash": "cced7d2b180d0d32ba3363c374ac4929",
+  "id": "rbxassetid://116909266123518"
+ },
+ "light_map_94.png": {
+  "hash": "3d30f64166523fd37130b9bb67ad8cbf",
+  "id": "rbxassetid://71800021543550"
+ },
+ "light_map_105.png": {
+  "hash": "58ede4fff94c8bcffdf6afff7a0a8b80",
+  "id": "rbxassetid://106329059406862"
+ },
+ "light_map_90.png": {
+  "hash": "34899763cc94eb5e8cee48d976632e8c",
+  "id": "rbxassetid://133542812881640"
+ },
+ "light_map_92.png": {
+  "hash": "7286711faa269f871bc7a44dc24475d2",
+  "id": "rbxassetid://101452624078910"
+ },
+ "light_map_106.png": {
+  "hash": "aec86ab683b118407a4a45f59a84f87a",
+  "id": "rbxassetid://107001110355637"
+ },
+ "light_map_111.png": {
+  "hash": "323622d79e0e883f43be5d4ae803cbbe",
+  "id": "rbxassetid://137921523340146"
+ },
+ "light_map_98.png": {
+  "hash": "276ac0f7926d17858457ed74e785fb45",
+  "id": "rbxassetid://104308735576288"
+ },
+ "light_map_104.png": {
+  "hash": "c64ac1c5f28ce5d00b623aa339b7e773",
+  "id": "rbxassetid://93272008978878"
+ },
+ "light_map_84.png": {
+  "hash": "fb7528168c61def235cdb9e6c0759bf2",
+  "id": "rbxassetid://122693090239990"
+ },
+ "light_map_86.png": {
+  "hash": "0fa4b320098096b0a8e99ed69a6390de",
+  "id": "rbxassetid://123938739218779"
+ },
+ "light_map_96.png": {
+  "hash": "fd1d91eb0771c62716946e3f3458d416",
+  "id": "rbxassetid://95135938901492"
+ },
+ "light_map_110.png": {
+  "hash": "11890e63d33e66ff841359ed83c7b563",
+  "id": "rbxassetid://122774805872557"
+ },
+ "light_map_116.png": {
+  "hash": "b87266d13afd9c2831807555a9757a2d",
+  "id": "rbxassetid://126548418092594"
+ },
+ "light_map_87.png": {
+  "hash": "6df36caee5d4f64a6895bd6c63f5a3b5",
+  "id": "rbxassetid://101044478764033"
+ },
+ "light_map_93.png": {
+  "hash": "40dc6a726b2ab23710638eb3ae6841eb",
+  "id": "rbxassetid://77884696476867"
+ },
+ "light_map_120.png": {
+  "hash": "60e92001853b7613b3030d2da5049e81",
+  "id": "rbxassetid://132410695469657"
+ },
+ "light_map_119.png": {
+  "hash": "5921153a07f4886d709bf45f93cd1691",
+  "id": "rbxassetid://101465574576302"
+ },
+ "light_map_118.png": {
+  "hash": "b2f6e620049970de648cd49dac0afaf4",
+  "id": "rbxassetid://109954495049098"
+ },
+ "light_map_99.png": {
+  "hash": "bb53aab52c2a93d1c82d34782834cfc5",
+  "id": "rbxassetid://132448969150276"
+ },
+ "light_map_107.png": {
+  "hash": "80dd50a9eff74a569b4d40511f44bcea",
+  "id": "rbxassetid://138344850713746"
+ },
+ "light_map_117.png": {
+  "hash": "7a4c21b9174bf6c9a2eaf902cb7590a9",
+  "id": "rbxassetid://77723560477191"
+ },
+ "light_map_102.png": {
+  "hash": "b7bc34c34731f170477ad5aea2e727d3",
+  "id": "rbxassetid://89873322055379"
+ },
+ "light_map_113.png": {
+  "hash": "a5135267c822a6da8cd3c29fcd33a220",
+  "id": "rbxassetid://104078308501327"
+ },
+ "light_map_115.png": {
+  "hash": "4e41e709598334d5b459c1b46cd034e6",
+  "id": "rbxassetid://86446306540066"
+ },
+ "light_map_101.png": {
+  "hash": "a23234f6a08eba15228eee51615ca029",
+  "id": "rbxassetid://116187110264149"
+ },
+ "light_map_95.png": {
+  "hash": "54c0e1128dadf877666d3efdfddcddd7",
+  "id": "rbxassetid://129423327868458"
+ },
+ "light_map_97.png": {
+  "hash": "7037f6d3393a71e3937cafabe766cb62",
+  "id": "rbxassetid://132583654785637"
+ },
+ "light_map_83.png": {
+  "hash": "e1a66e81f8e22b6023d06e4a38a848ea",
+  "id": "rbxassetid://109209422664443"
+ },
+ "light_map_100.png": {
+  "hash": "dc70e4af8441a9e85db6dd5d287acb6d",
+  "id": "rbxassetid://102671415023994"
+ },
+ "light_map_109.png": {
+  "hash": "dc2cedb84caf10b213aad9728c936ad2",
+  "id": "rbxassetid://131877886093588"
+ },
+ "light_map_88.png": {
+  "hash": "d289775cd2b2aa12fa2eb99d43785326",
+  "id": "rbxassetid://133851603418761"
+ },
+ "light_map_141.png": {
+  "hash": "0f82df9004ca7b16fdff4854453826a3",
+  "id": "rbxassetid://123883427177987"
+ },
+ "light_map_153.png": {
+  "hash": "a84362083b79a5e9c347431d4a464284",
+  "id": "rbxassetid://114994976570789"
+ },
+ "light_map_134.png": {
+  "hash": "e88c4b3b27544f3027edbb91117fad51",
+  "id": "rbxassetid://94458050309972"
+ },
+ "light_map_136.png": {
+  "hash": "1f1624e7b3a73248278e690d426049f5",
+  "id": "rbxassetid://114440666548911"
+ },
+ "light_map_127.png": {
+  "hash": "351bf62ac7206f2d439cd75cfd834ba5",
+  "id": "rbxassetid://77527021749358"
+ },
+ "light_map_148.png": {
+  "hash": "665f18a33da401e0844fe4327180056a",
+  "id": "rbxassetid://116624588748281"
+ },
+ "light_map_138.png": {
+  "hash": "e1b6420468c8d5b2165b4df280197e83",
+  "id": "rbxassetid://95969284059394"
+ },
+ "light_map_152.png": {
+  "hash": "4cb5cc88ebf2eddd361b97f100c36044",
+  "id": "rbxassetid://125472393086442"
+ },
+ "light_map_155.png": {
+  "hash": "6f7eea33b938897adc7a12e92e2e33ad",
+  "id": "rbxassetid://97441557737618"
+ },
+ "light_map_128.png": {
+  "hash": "ddd26e2fad41ccc6a12824f82e39c139",
+  "id": "rbxassetid://117594111531063"
+ },
+ "light_map_122.png": {
+  "hash": "2a7e665897e337dceaef2556ff1dcf5b",
+  "id": "rbxassetid://115185956743369"
+ },
+ "light_map_126.png": {
+  "hash": "0bb5318651a0235c27dac2cd743b7cc2",
+  "id": "rbxassetid://140376344099023"
+ },
+ "light_map_135.png": {
+  "hash": "c8aa404695ae301c8bc71a76633fdfdb",
+  "id": "rbxassetid://121358758972123"
+ },
+ "light_map_130.png": {
+  "hash": "398a06642164d19516163d1cf0aa5a78",
+  "id": "rbxassetid://117833984585411"
+ },
+ "light_map_156.png": {
+  "hash": "cfb1758b5269ba2a68e46ec763e3f7bb",
+  "id": "rbxassetid://72889205334181"
+ },
+ "light_map_147.png": {
+  "hash": "571c25825fcadaefb567ce4a051d250a",
+  "id": "rbxassetid://127219124817145"
+ },
+ "light_map_129.png": {
+  "hash": "329d45f168a8646889684a79267579e5",
+  "id": "rbxassetid://97541400207342"
+ },
+ "light_map_159.png": {
+  "hash": "0af768ab59542bbd0552b1181bfe9517",
+  "id": "rbxassetid://138549430573119"
+ },
+ "light_map_157.png": {
+  "hash": "01d6a22ae0cc8fdddeff3129906b0b29",
+  "id": "rbxassetid://120496961010719"
+ },
+ "light_map_125.png": {
+  "hash": "7a1b9c7425be7e9a8defaf90facc2de3",
+  "id": "rbxassetid://131512297658877"
+ },
+ "light_map_149.png": {
+  "hash": "151d2c7483d1688939f362f3b877a69e",
+  "id": "rbxassetid://127389393649077"
+ },
+ "light_map_131.png": {
+  "hash": "d63644b8924a1595c4300627d460ffd8",
+  "id": "rbxassetid://95431983193241"
+ },
+ "light_map_145.png": {
+  "hash": "474c0a5b12be08ef9b68bb3563a76fb5",
+  "id": "rbxassetid://120235614013042"
+ },
+ "light_map_124.png": {
+  "hash": "73069fcb05a0df982e2e363d89119092",
+  "id": "rbxassetid://86220333397402"
+ },
+ "light_map_160.png": {
+  "hash": "5559dc5a2f5dd1803fa52d85c794f4dc",
+  "id": "rbxassetid://84134782864433"
+ },
+ "light_map_158.png": {
+  "hash": "8972d1d78ae3ab3df26417ccf27625d8",
+  "id": "rbxassetid://134386744221827"
+ },
+ "light_map_132.png": {
+  "hash": "576eff15b5a15c0cc3e0ebe991daf190",
+  "id": "rbxassetid://101587938494228"
+ },
+ "light_map_139.png": {
+  "hash": "c9ae3f407a832db4fbb2e3fa6d4d30d7",
+  "id": "rbxassetid://128190285272677"
+ },
+ "light_map_154.png": {
+  "hash": "79e85c4074365930ffe4a165698f26c9",
+  "id": "rbxassetid://73493475718748"
+ },
+ "light_map_151.png": {
+  "hash": "6cfa4654e40aa218ccfc0842fdac3fc2",
+  "id": "rbxassetid://77665685301662"
+ },
+ "light_map_150.png": {
+  "hash": "b358f776f64a6f06f6ec01923fcb303a",
+  "id": "rbxassetid://95395450560938"
+ },
+ "light_map_146.png": {
+  "hash": "7633c64a80c0a1e1f73b3b0eef7a495b",
+  "id": "rbxassetid://81230796296783"
+ },
+ "light_map_137.png": {
+  "hash": "f47a057d9f7ef2678d69f5275dd81bca",
+  "id": "rbxassetid://81108837787356"
+ },
+ "light_map_144.png": {
+  "hash": "84dac9c32ec283fc7075a2d6634d1da7",
+  "id": "rbxassetid://104932121595640"
+ },
+ "light_map_133.png": {
+  "hash": "094b9666dee82b019f2eb682be7281b5",
+  "id": "rbxassetid://122258134399083"
+ },
+ "light_map_140.png": {
+  "hash": "b3b3db67a9d28bbb441418cbd6195385",
+  "id": "rbxassetid://132557197443890"
+ },
+ "light_map_123.png": {
+  "hash": "f3d42efb50d3585c4c900d2237d46082",
+  "id": "rbxassetid://71025340903040"
+ },
+ "light_map_143.png": {
+  "hash": "19abe6b452ffc580d815c617782199b2",
+  "id": "rbxassetid://134033379068096"
+ },
+ "light_map_121.png": {
+  "hash": "01854008fd02b009f6daa402e8ced9b2",
+  "id": "rbxassetid://107170776396801"
+ },
+ "light_map_142.png": {
+  "hash": "9526bb236389693363f37456c2bfe95f",
+  "id": "rbxassetid://104469823812709"
+ },
+ "light_map_176.png": {
+  "hash": "4dad8cc1b372ab30bdd634933a1938be",
+  "id": "rbxassetid://104765902805683"
+ },
+ "light_map_185.png": {
+  "hash": "22a4252ceef728835fb7c4d457f956a5",
+  "id": "rbxassetid://122878158176336"
+ },
+ "light_map_180.png": {
+  "hash": "d5458fb647a27b5455f70de6ffb8177e",
+  "id": "rbxassetid://134165474037630"
+ },
+ "light_map_163.png": {
+  "hash": "fde4e1396417335ce1b52c6ff3b5d9e9",
+  "id": "rbxassetid://128374785984318"
+ },
+ "light_map_191.png": {
+  "hash": "254633242b05b2a7130d741878b22398",
+  "id": "rbxassetid://86767438815568"
+ },
+ "light_map_182.png": {
+  "hash": "dc8493f2f7cc5b3be4d0d09e1237abd7",
+  "id": "rbxassetid://88942069382659"
+ },
+ "light_map_196.png": {
+  "hash": "92ec78f574c6bdcdfd6d15164c024c4b",
+  "id": "rbxassetid://86400713292410"
+ },
+ "light_map_186.png": {
+  "hash": "18e76a4a7e10c0bed5c50d288975c413",
+  "id": "rbxassetid://89822225941768"
+ },
+ "light_map_164.png": {
+  "hash": "bb364e1a63bd3778e9c020a778ef30ba",
+  "id": "rbxassetid://111078312608344"
+ },
+ "light_map_166.png": {
+  "hash": "c96852948bc8bdb6d11b34b3f4c3886c",
+  "id": "rbxassetid://114709870959201"
+ },
+ "light_map_165.png": {
+  "hash": "80fdde47be85cc1cdac7f27aa3a728df",
+  "id": "rbxassetid://100023738488261"
+ },
+ "light_map_178.png": {
+  "hash": "2d3327825df8ee650de6bfb87c6fb37b",
+  "id": "rbxassetid://109457361979131"
+ },
+ "light_map_174.png": {
+  "hash": "653242d161622284e1c77e2e8b1f1a14",
+  "id": "rbxassetid://140665996919422"
+ },
+ "light_map_162.png": {
+  "hash": "896492da2ae2ef6eb6c8fda30e83b34b",
+  "id": "rbxassetid://140373061517213"
+ },
+ "light_map_193.png": {
+  "hash": "359e6e4c82c76dc269f65c7484977e9a",
+  "id": "rbxassetid://103167353095939"
+ },
+ "light_map_190.png": {
+  "hash": "7eb8260f178ca16475305c250f126d4e",
+  "id": "rbxassetid://117247036336717"
+ },
+ "light_map_161.png": {
+  "hash": "32bff186d3d523a7ba75604295022113",
+  "id": "rbxassetid://103563063035332"
+ },
+ "light_map_188.png": {
+  "hash": "a2c6591272a0796abcab7a93b8e9aa7a",
+  "id": "rbxassetid://140048464654713"
+ },
+ "light_map_169.png": {
+  "hash": "c951e2000e8c3f5374efe8d1764fb610",
+  "id": "rbxassetid://105153834445553"
+ },
+ "light_map_175.png": {
+  "hash": "d9d0ada954ab08ee3d14d7b7a2c72b29",
+  "id": "rbxassetid://111307364344134"
+ },
+ "light_map_187.png": {
+  "hash": "75b219773952de3db9cf18d8c5b934bf",
+  "id": "rbxassetid://75662494587174"
+ },
+ "light_map_189.png": {
+  "hash": "8b16d48e0caed324a0c7aa3fe8857f02",
+  "id": "rbxassetid://104515446304866"
+ },
+ "light_map_171.png": {
+  "hash": "21ed2acdd9c35561a62174bae740c9e2",
+  "id": "rbxassetid://100074102814524"
+ },
+ "light_map_177.png": {
+  "hash": "04be2f47d7f4221d4e7c20cca98ce574",
+  "id": "rbxassetid://101255112476103"
+ },
+ "light_map_170.png": {
+  "hash": "fa932c10385689d091fec2e55c90db9f",
+  "id": "rbxassetid://126039338272282"
+ },
+ "light_map_168.png": {
+  "hash": "893105ed1bbbf07fa381950637427f16",
+  "id": "rbxassetid://131812970011411"
+ },
+ "light_map_183.png": {
+  "hash": "25e3ab4deb531372c152e6301cc7cc8f",
+  "id": "rbxassetid://99379019565239"
+ },
+ "light_map_181.png": {
+  "hash": "562d53052c409cfc0dbd863a93b11cd9",
+  "id": "rbxassetid://113002754351136"
+ },
+ "light_map_179.png": {
+  "hash": "c0ea390633e257af375ac9ec35e5e3aa",
+  "id": "rbxassetid://92597786753315"
+ },
+ "light_map_172.png": {
+  "hash": "114ee3afe6b1f2ee72206dd7de1eb45a",
+  "id": "rbxassetid://94561140143284"
+ },
+ "light_map_195.png": {
+  "hash": "dc123010d65f67437cc638e7acd516d1",
+  "id": "rbxassetid://117239364404041"
+ },
+ "light_map_194.png": {
+  "hash": "d9925c9a988b3f35c054be69c4be4a2b",
+  "id": "rbxassetid://92305086216981"
+ },
+ "light_map_192.png": {
+  "hash": "0a870f472f932f5dd1e372fa71876641",
+  "id": "rbxassetid://100313492109523"
+ },
+ "light_map_173.png": {
+  "hash": "59eb1758325f890751e0efa29da1ef07",
+  "id": "rbxassetid://104828700635919"
+ },
+ "light_map_184.png": {
+  "hash": "72cec25d708bbf5141477bca3ed6206e",
+  "id": "rbxassetid://87507336926046"
+ },
+ "light_map_167.png": {
+  "hash": "93c2c9adbffae9c371c461633d33cf81",
+  "id": "rbxassetid://78395890527152"
  }
 }

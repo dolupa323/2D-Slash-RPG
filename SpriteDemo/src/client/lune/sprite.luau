@@ -316,6 +316,10 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 		if self.lookKey then
 			cut(self, f, flip, h)
 		end
+		local lit = self.lit -- 빛 시트(lightView.luau · 2026-12-29 S890): 지금 장을 적어 두면 그쪽이 같은 장면의 끝에 맞춘다(없으면 아무 일도 없다)
+		if lit then
+			lit.f, lit.right, lit.h, lit.ver = f, flip, h, lit.ver + 1
+		end
 	end
 	-- 지금 그린 장의 자리(캐시 무기의 점이 피어오르는 자리를 셈한다 — weaponFx.luau): 왼쪽 위 · 한 점의 크기 · 오른쪽을 보는가 · 장
 	--  (자리는 방금 만든 값에서 읽는다 — 그림의 Position을 다시 읽지 않는다. 값은 같다: UDim2가 자리를 정수로 자른다)
