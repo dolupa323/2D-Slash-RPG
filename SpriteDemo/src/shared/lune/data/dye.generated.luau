@@ -97,6 +97,7 @@ return {
 				twinkle = true,
 				plus = true,
 			},
+			who = nil,
 		},
 		{
 			id = "wskin_lava",
@@ -110,6 +111,12 @@ return {
 				drift = 4,
 				size = 1,
 				colors = { 16769126, 16742938, 16742938, 16765502 },
+			},
+			who = {
+				salamander = {
+					ramp = { 2361615, 11014172, 16724008, 16763044 },
+					colors = { 16725034, 16725034, 12850718, 16756876 },
+				},
 			},
 		},
 		{
@@ -125,6 +132,7 @@ return {
 				size = 1,
 				colors = { 16777215, 11066623, 16777215 },
 			},
+			who = nil,
 		},
 		{
 			id = "wskin_shadow",
@@ -140,6 +148,7 @@ return {
 				colors = { 10181887, 8013008, 14862591 },
 				alpha = 0.2,
 			},
+			who = nil,
 		},
 	},
 	skinMax = 20,

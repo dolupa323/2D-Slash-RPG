@@ -100,7 +100,9 @@ function WeaponFx:step(sprites: { any }, dt: number)
 					d.ZIndex = label.ZIndex + 1
 					local size = (fx.size or 1) * box.s
 					d.Size = UDim2.fromOffset(size, size)
-					local col = rgb(fx.colors[math.random(1, #fx.colors)])
+					local own = skin.who and skin.who[sp.who] -- (그 직업만 다른 색 — 살라맨더의 용암: 2026-12-29 S889)
+					local colors = if own then own.colors else fx.colors
+					local col = rgb(colors[math.random(1, #colors)])
 					d.BackgroundColor3 = col
 					local arms = setArms(d, fx.plus == true, box.s, col)
 					table.insert(o.parts, { d = d, arms = arms, x = x, y = y, t = 0, life = fx.life * (0.75 + math.random() * 0.5), ph = math.random() * 6.28, size = size })

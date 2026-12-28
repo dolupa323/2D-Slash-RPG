@@ -46,6 +46,31 @@ do
 	expect(withSpots >= heroFrames * 0.8, ("영웅의 장 대부분에 무기 자리가 있다(%d / %d — 무기가 가려진 장은 없다)"):format(withSpots, heroFrames))
 end
 
+-- ①-2 살라맨더의 용암(2026-12-29 S889 사용자 "살라맨더 용암무기가 지금 안낀거랑 다를게없어서 수정좀하고"): 이 직업의 불은 본디 주황이라 주황 용암이 안 낀 것과 같아 보였다 → 이 직업만 검은 돌 + 붉은 금
+do
+	local FIRE = { 0xc9281f, 0xf2561d, 0xffc23d, 0xfff3a6 } -- 안 꼈을 때의 불색(kits/salamander.luau CREST.pink)
+	local function far(a: number, b: number): number
+		local d = 0
+		for k = 0, 16, 8 do
+			d += (bit32.band(bit32.rshift(a, k), 255) - bit32.band(bit32.rshift(b, k), 255)) ^ 2
+		end
+		return math.sqrt(d)
+	end
+	local lava
+	for _, q in DYE.skins do
+		if q.id == "wskin_lava" then
+			lava = q
+		end
+	end
+	local own = lava.who and lava.who.salamander
+	expect(own ~= nil and #own.ramp == 4 and #own.colors >= 1, "용암: 살라맨더만의 색이 있다")
+	for i = 2, 3 do
+		expect(far(own.ramp[i], FIRE[i]) >= 90, ("용암의 %d째 색이 본디 불색과 확실히 다르다(%.0f)"):format(i, far(own.ramp[i], FIRE[i])))
+	end
+	expect(lava.who.axion == nil and lava.ramp[3] == 0xff7a1a, "다른 직업의 용암은 그대로 주황")
+	-- (진짜 화면에서 피어오르는 불씨의 색 = 시험 348)
+end
+
 -- ② 상품
 for _, q in DYE.skins do
 	local p = Cash.product(q.id)

@@ -970,7 +970,7 @@ local function crestRamp(g)
 	if id then
 		for _, q in DYE.skins do
 			if q.id == id and q.ramp then
-				return q.ramp
+				return if q.who and q.who.salamander then q.who.salamander.ramp else q.ramp -- (이 직업만 다른 색 — 용암: 본디 불색과 같아 보이던 것 · 2026-12-29 S889)
 			end
 		end
 	end
