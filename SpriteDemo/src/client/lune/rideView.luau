@@ -71,7 +71,8 @@ RideView.MOUNT = MOUNT
 --   except the mount-back strip around the rider, which shares that level and was drawn above them: a clean rectangle around the player, the rest of the mount darkened.
 --  Now the band has four levels: back (pets, summons - band bottom) - mount - hero - mount-back. The whole mount is drawn over the person's own pets and summons.)
 --   me = 1 - 2 - 3 - 4 · other players = 5 - 6 - 7 - 8, 9 - 10 - 11 - 12, ... (the lowest free band when they enter the map)
-RideView.Z = { ghost = 0, me = 3, other = 7, band = 4 }
+RideView.Z = { ghost = 0, me = 3, other = 7, band = 4, top = 903 }
+-- (top = 다른 사람을 흐리게 보는 동안의 내 자리: 모든 사람의 앞 — 2026-12-29 S885. 그대로 보면 전처럼 내가 가장 뒤라 겹치면 다른 사람에게 가린다)
 RideView.BACK = 2 -- pets and summons: this many levels under the hero (one under the mount)
 -- the hero level of another player's band (k = 1, 2, ...)
 function RideView.zOther(k: number): number
@@ -153,6 +154,40 @@ function RideView:setRide(id: any)
 	if id then
 		self.mount = Sprite.new(self.layer, id, self.z - 1)
 		self.front = Sprite.new(self.layer, id, self.z + 1)
+	end
+end
+
+-- 이 사람의 탈것 · 펫을 얼마나 진하게(1 = 그대로 — 다른 사람을 흐리게 보는 설정: 2026-12-29 S885)
+local function dim(sp, t: number)
+	if sp and sp.veilT ~= t then
+		sp.veilT = t
+		sp.label.ImageTransparency = t
+	end
+end
+-- 이 사람의 층을 바꾼다(탈것 · 펫 · 탈것의 등이 함께 — 묶음의 짜임은 그대로)
+function RideView:setZ(z: number)
+	if self.z == z then
+		return
+	end
+	self.z = z
+	if self.pet then
+		self.pet.label.ZIndex = z - RideView.BACK
+	end
+	if self.mount then
+		self.mount.label.ZIndex = z - 1
+		self.front.label.ZIndex = z + 1
+	end
+	for _, e in self.extra do
+		e:setZ(z)
+	end
+end
+function RideView:setVeil(v: number)
+	local t = 1 - v
+	dim(self.mount, t)
+	dim(self.front, t)
+	dim(self.pet, t)
+	for _, e in self.extra do
+		dim(e.pet, t)
 	end
 end
 

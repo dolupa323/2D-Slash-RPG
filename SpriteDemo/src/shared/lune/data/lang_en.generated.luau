@@ -12715,5 +12715,9 @@ return {
 		["사파이어 달빛 그리폰"] = "Sapphire Moonlight Griffin",
 		["Lv.# #등(네 번째로 Lv.#에 오른 사람)의 선물 — 로벅스 탈것보다 빠른 빠르기 · 탄 채 대쉬"] = "Gift for Lv.# Rank # (fourth to reach Lv.#) — faster than Robux mounts · mounted dash",
 		["Lv.# #등(다섯 번째로 Lv.#에 오른 사람)의 선물 — 로벅스 탈것보다 빠른 빠르기 · 탄 채 대쉬"] = "Gift for Lv.# Rank # (fifth to reach Lv.#) — faster than Robux mounts · mounted dash",
+		["다른 사람의 캐릭터"] = "Others' Characters",
+		["그대로"] = "Normal",
+		["흐리게"] = "Faint",
+		["더 흐리게"] = "Fainter",
 	},
 }

@@ -201,6 +201,7 @@ end
 
 -- 잔상: 그 캐릭터의 그 장을 한 색 실루엣으로 남긴다. 처음의 불투명도에서 곧게 옅어져 사라진다(시험 탭의 ghost)
 function Effects:ghost(who: string, clip: string, frame: number, x: number, y: number, dir: number, color: Color3, scale: number?, life: number?, alpha: number?)
+	alpha = (alpha or GHOST.alpha) * (self.ghostK or 1) -- (ghostK = 흐리게 보기로 한 다른 사람의 잔상 — 2026-12-29 S885)
 	local sprite = Sprite.new(self.heroLayer, who, 0, true)
 	sprite.label.Name = "Ghost"
 	sprite.label.ImageColor3 = color

@@ -29,6 +29,7 @@ local function newCtx(name: string)
 	self.buf = buffer.create(W * H * 4)
 	self.ox, self.oy = 0, 0 -- 카메라(게임 세계의 좌표에서 뺀다)
 	self.r, self.g, self.b, self.a = 255, 255, 255, 255
+	self.veil = 1
 	self.packed = 0xffffffff
 	self.used = false -- 이번 장에 찍은 것이 있다
 	self.shown = false -- 화면에 지난 장의 그림이 남아 있다
@@ -63,7 +64,12 @@ function Ctx:style(c: number)
 end
 
 function Ctx:alpha(a: number)
-	self.a = math.clamp(math.floor(a * 255 + 0.5), 0, 255)
+	self.a = math.clamp(math.floor(a * 255 * self.veil + 0.5), 0, 255)
+end
+-- 그 뒤로 찍는 것을 모두 이만큼만 진하게(1 = 그대로): 흐리게 보기로 한 다른 사람의 몸에 붙은 것(cast.luau — 2026-12-29 S885)
+function Ctx:setVeil(v: number)
+	self.veil = v
+	self.a = math.floor(255 * v + 0.5)
 end
 
 -- 네모를 채운다. 좌표와 크기는 가장 가까운 점으로 맞춘다

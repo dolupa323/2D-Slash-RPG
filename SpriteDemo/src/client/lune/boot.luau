@@ -2967,17 +2967,27 @@ local function draw(dt: number)
 	VoyageView.update(dt)
 	VistaView.update(dt)
 	state.others:update(state.now, state.partySet)
+	do -- 다른 사람을 흐리게 보는 동안은 내 캐릭터 · 탈것 · 펫을 맨 앞에(2026-12-29 S885 — 그대로 볼 때는 전과 같은 차례)
+		local z = if ViewOpts.others > 0 then RideView.Z.top else RideView.Z.me
+		if state.sprite.zNow ~= z then
+			state.sprite.zNow = z
+			state.sprite.label.ZIndex = z
+		end
+		if state.ride then
+			state.ride:setZ(z)
+		end
+	end
 	if state.chairs then
 		state.chairs:update(state.now, function(uid)
 			if uid == state.myId then
-				return RideView.Z.me, state.sprite
+				return state.sprite.label.ZIndex, state.sprite
 			end
 			local o = state.others.list[uid]
 			if o then
 				return o.sprite.label.ZIndex, o.sprite
 			end
 			return nil, nil
-		end, CineView.hideTags())
+		end, CineView.hideTags(), ViewOpts.veil())
 		-- PC: 같이 앉을 수 있는 빈 자리 곁이면 그 자리 위에 「↑ 같이 앉기」(폰은 상호작용 단추의 글 — actKind)
 		local owner, k = nil, nil
 		if not Touch.on and body.ground and not state.dead then
@@ -3034,6 +3044,7 @@ local function draw(dt: number)
 		if o.placed then
 			local a = cast:actor(id, o.class, false)
 			a.x, a.y, a.dir = o.x, o.y, o.dir
+			a.veil = ViewOpts.veil() -- (설정의 「다른 사람의 캐릭터」 — 2026-12-29 S885)
 			local tt = ViewOpts.tagTitle and o.title ~= nil and o.title ~= false -- (그 사람이 단 칭호 · 길드 이름 — 게이지를 그 줄들 밑으로 · 설정에서 끈 줄은 없다 2026-11-25)
 			local gg = ViewOpts.tagGuild and o.guild ~= nil and o.guild ~= false
 			a.g.titled = tt or gg
@@ -3054,8 +3065,10 @@ local function draw(dt: number)
 	-- 캐시 무기의 피어오르는 점(2026-10-23): 내 영웅 · 다른 사람들의 그림(그린 뒤)
 	if state.wfx then
 		local list = { state.sprite }
-		for _, o in state.others.list do
-			table.insert(list, o.sprite)
+		if ViewOpts.veil() >= 1 then -- (흐리게 보는 사람의 무기에서는 점이 피어오르지 않는다)
+			for _, o in state.others.list do
+				table.insert(list, o.sprite)
+			end
 		end
 		state.wfx:step(list, dt)
 	end

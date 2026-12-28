@@ -241,6 +241,10 @@ end
 function Others:update(now: number, party)
 	local dt = math.clamp(now - self.last, 0, 0.1)
 	self.last = now
+	local veil = ViewOpts.veil() -- 다른 사람을 얼마나 진하게(2026-12-29 S885 — 몸은 cast.luau의 look이 입힌다)
+	if self.fx then
+		self.fx.ghostK = veil
+	end
 	for id, o in self.list do
 		if not o.placed then
 			continue
@@ -311,6 +315,7 @@ function Others:update(now: number, party)
 			cx, cy, cd = self.chairSeat(id, o.class, now)
 		end
 		local rx, ry, rs = o.rv:update(now, dt, o.x, o.y, o.dir, now - o.moveT < 0.25, now - o.airT < 0.25, onRung or act ~= nil or not o.alive or cx ~= nil)
+		o.rv:setVeil(veil)
 		if cx then
 			hx, hy = cx, cy
 			clip, frame = "idle", Sprite.frameAt(char, "idle", now + (id % 7) * 0.3, false)
@@ -346,6 +351,9 @@ function Others:update(now: number, party)
 			o.tagColor = color
 			o.tag:SetColor(color)
 		end
+	end
+	if self.fx then
+		self.fx.ghostK = nil
 	end
 end
 

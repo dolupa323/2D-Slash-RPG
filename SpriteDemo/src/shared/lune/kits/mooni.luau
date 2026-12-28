@@ -845,6 +845,7 @@ local function guardOn(g, life: number?)
 		life = life or 60, -- (life = 남은 초: 방을 새로 그린 사람에게 다시 그릴 때 — mooni.resume)
 		at = 1,
 		summon = "mn_guard",
+		near = true, -- (따라다닌다 — 그 사람을 흐리게 보면 같이 흐려진다: 2026-12-29 S885)
 		update = function(p, dt)
 			local ox, oy = if slot == 2 then g.dir * 12 else -g.dir * 14, if slot == 2 then -44 else -31
 			p.x += (g.x + ox - p.x) * min(1, dt * 3)

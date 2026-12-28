@@ -496,14 +496,18 @@ local function makeG(self, a)
 	function g.ghost(color, x: number?) -- x = 그 자리에(없으면 지금 몸의 자리 — 이동기가 지나는 자리마다 남긴다: 2026-12-27 S869)
 		local p = a.pose
 		if p and self.effects then
+			self.effects.ghostK = a.veil
 			self.effects:ghost(a.who, p.clip, p.f + 1, x or a.x, a.y, a.dir, Color3.fromRGB(bit32.rshift(color or a.tone.n, 16), bit32.band(bit32.rshift(color or a.tone.n, 8), 255), bit32.band(color or a.tone.n, 255)), a.kit and a.kit.size) -- (size = 줄여 그리는 직업 — 잔상도 그 크기)
+			self.effects.ghostK = nil
 		end
 	end
 	-- 잔상을 아무 자리에(리븐의 잔영 베기 — 2026-10-30): 그 동작의 f째 장(0부터)을 (x, y)에 한 색으로 남긴다(잔상처럼 옅어진다)
 	function g.shade(clip: string, f: number, x: number, y: number, dir: number, color: number?)
 		if self.effects then
 			local c = color or a.tone.n
+			self.effects.ghostK = a.veil
 			self.effects:ghost(a.who, clip, f + 1, x, y, dir, Color3.fromRGB(bit32.rshift(c, 16), bit32.band(bit32.rshift(c, 8), 255), bit32.band(c, 255)))
+			self.effects.ghostK = nil
 		end
 	end
 	-- 몸의 한 색 실루엣을 덧그린다(분신 · 굳은 몸의 윤곽 · 사신의 그림자 · 망령): 그 동작의 f째 장(0부터)을 (x, y)에. o = { color, alpha } — 그리는 동안(draw)에만 부른다.
@@ -527,7 +531,7 @@ local function makeG(self, a)
 		end
 		local c = (o and o.color) or a.tone.n
 		sp.label.ImageColor3 = Color3.fromRGB(bit32.rshift(c, 16), bit32.band(bit32.rshift(c, 8), 255), bit32.band(c, 255))
-		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1)
+		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1) * (a.veil or 1)
 		sp:set(clip, f + 1, x, y, dir, o and o.scale)
 	end
 	-- 아무 그림판(who)의 그 동작의 f째 장(0부터)을 색 그대로 (x, y)에 그린다 — 그리는 동안(draw · drawBack)에만 부른다: 그 장면에 부르지 않으면 보이지 않는다.
@@ -549,7 +553,7 @@ local function makeG(self, a)
 		-- o.back = that person's band bottom, under the mount (2026-12-04 S613 - the Reaper's summons: before, hero + 1 = in front of the whole mount except the
 		--  mount-back strip, so the mount looked cut into a rectangle around the rider - rideView.luau RideView.BACK)
 		sp.label.ZIndex = (o and o.z) or (if o and o.back then (a.bodyZ or 3) - 2 else (a.bodyZ or 2) + 1)
-		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1)
+		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1) * (a.veil or 1)
 		sp:set(clip, f + 1, x, y, dir, o and o.scale)
 	end
 	return g
@@ -649,12 +653,16 @@ function Cast:look(a, body, clip: string, frame: number, x: number, y: number, d
 	local sc = (a.scale or 1) * (a.rideSize or 1) * (1 + (if kit and kit.grow then kit.grow * (a.charge or 0) else 0)) * ((kit and kit.size) or 1)
 	a.bodyZ = body.label.ZIndex -- (g.spriteOf가 몸의 바로 앞에 놓는다)
 	a.drawX, a.drawY = x, y -- 이번 장에 몸을 그린 자리(순간이동으로 앞서 간 자리가 아니라 — 몸에 붙는 이펙트가 읽는다: 궁수 「바람 타기」 · 2026-12-25 S859)
-	local alpha = max(fade or 0, 1 - (a.alpha or 1))
+	local veil = a.veil or 1 -- (흐리게 보기로 한 다른 사람 — viewOpts.luau ViewOpts.veil · 2026-12-29 S885)
+	local alpha = 1 - (1 - max(fade or 0, 1 - (a.alpha or 1))) * veil
 	body:set(clip, frame, x, y, dir, sc)
 	body.label.ImageTransparency = alpha
 	local glow = if kit and kit.heroGlow then kit.heroGlow(g) else nil
 	local tint = if kit and kit.heroTint then kit.heroTint(g) else nil
 	local sil = a.sil
+	if veil < 1 then
+		glow, tint = nil, nil -- 비치는 몸 뒤로 윤곽 빛의 실루엣이 통째로 드러난다
+	end
 	if body.melt then
 		glow, tint, sil = nil, nil, nil -- 모래시계 의자에서 모래가 된 동안(2026-12-26 S861): 몸의 윤곽 빛 · 실루엣도 없다
 	end
@@ -670,7 +678,13 @@ function Cast:look(a, body, clip: string, frame: number, x: number, y: number, d
 			sh[i] = Sprite.new(self.view.heroLayer, a.who, if i <= 4 then max(0, z - 1) elseif i == 5 then z else z + 1, true)
 			sh[i].label.Name = "Look"
 		end
-		a.shades = sh
+		a.shades, a.shadeZ = sh, z
+	elseif a.shadeZ ~= a.bodyZ then -- 몸의 층이 바뀌었다(내 캐릭터를 맨 앞으로 — 2026-12-29 S885)
+		local z = a.bodyZ
+		a.shadeZ = z
+		for i = 1, 6 do
+			sh[i].label.ZIndex = if i <= 4 then max(0, z - 1) elseif i == 5 then z else z + 1
+		end
 	end
 	for i = 1, 4 do
 		if glow then
@@ -1259,6 +1273,7 @@ function Cast:draw()
 		back:rect(cx - 8, cy - 8, G.VIEW_W + 16, G.VIEW_H + 16)
 		back:alpha(1)
 	end
+	-- 다른 사람을 흐리게(2026-12-29 S885): 몸에 붙은 것(drawBack · draw) · 따라다니는 것(p.near)만 — 날아가는 기술 · 세워 둔 것은 그대로
 	for _, p in self.shots do
 		if p.back and p.draw then
 			p.draw(back, p)
@@ -1267,7 +1282,9 @@ function Cast:draw()
 	self.fx.draw(back, true)
 	for _, a in self.actors do
 		if a.kit and a.kit.drawBack then
+			back:setVeil(a.veil or 1)
 			a.kit.drawBack(back, a.g)
+			back:setVeil(1)
 		end
 	end
 	local kit = own and own.kit
@@ -1303,12 +1320,21 @@ function Cast:draw()
 	end
 	for _, p in self.shots do
 		if not p.back and not p.top and p.draw then
+			local v = if p.near and p.owner then p.owner.veil or 1 else 1
+			if v < 1 then
+				front:setVeil(v)
+			end
 			p.draw(front, p)
+			if v < 1 then
+				front:setVeil(1)
+			end
 		end
 	end
 	for _, a in self.actors do
 		if a.kit and a.kit.draw then
+			front:setVeil(a.veil or 1)
 			a.kit.draw(front, a.g)
+			front:setVeil(1)
 		end
 	end
 	self.fx.draw(front, false)

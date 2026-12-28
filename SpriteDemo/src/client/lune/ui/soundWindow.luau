@@ -83,6 +83,7 @@ function SoundWindow.build(body: Frame, ctx, w: number, _h: number)
 	Ui.box(body, 0, vy, w, 1, C.line)
 	Ui.text(body, V.head, 0, vy + 6, w, { color = C.dim })
 	local toggles = {}
+	local picks = {} -- 고르는 단추 { b, key, v }(다른 사람의 캐릭터 — 2026-12-29 S885)
 	local bh = V.btnH or S.btn
 	local function flip(key)
 		return function()
@@ -96,7 +97,22 @@ function SoundWindow.build(body: Frame, ctx, w: number, _h: number)
 		local key, name = def[1], def[2]
 		local y = vy + V.headH + (j - 1) * (V.rowH or S.row)
 		local ty = y + math.floor((bh - Ui.M.body) / 2)
-		if key == "pair" then -- 한 줄에 둘(2026-11-25 사용자 "설정에 칭호, 길드 이런거 보이게,안보이게 할수있는거 옵션에 넣고"): 「이름표」 · 칭호 [켜짐] · 길드 [켜짐] — 오른쪽 끝부터 놓는다
+		if key == "pick" then -- 고르는 단추 여럿: 「다른 사람의 캐릭터」 [그대로] [흐리게] [더 흐리게] — 오른쪽 끝에 붙인다
+			local id = def[4]
+			local x0 = w - #name * V.pickW - (#name - 1) * V.pickGap
+			for k, c in name do
+				local v = c[1]
+				local b = Ui.button(body, c[2], x0 + (k - 1) * (V.pickW + V.pickGap), y, V.pickW, function()
+					if ViewOpts[id] ~= v then
+						ViewOpts[id] = v
+						ctx.saveSound()
+						view.refresh()
+					end
+				end, { h = bh })
+				table.insert(picks, { b = b, key = id, v = v })
+			end
+			Ui.text(body, def[3], 0, ty, x0 - 6, { font = "body" })
+		elseif key == "pair" then -- 한 줄에 둘(2026-11-25 사용자 "설정에 칭호, 길드 이런거 보이게,안보이게 할수있는거 옵션에 넣고"): 「이름표」 · 칭호 [켜짐] · 길드 [켜짐] — 오른쪽 끝부터 놓는다
 			local x = w
 			for k = #name, 1, -1 do
 				local it = name[k]
@@ -170,6 +186,9 @@ function SoundWindow.build(body: Frame, ctx, w: number, _h: number)
 		for key, b in toggles do
 			b:setText(if ViewOpts[key] then V.on else V.off)
 			b:setMain(ViewOpts[key] == true)
+		end
+		for _, p in picks do
+			p.b:setMain(ViewOpts[p.key] == p.v)
 		end
 		for id, b in langs do
 			b:setMain(ViewOpts.lang == id)

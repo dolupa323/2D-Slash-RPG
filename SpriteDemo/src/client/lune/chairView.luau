@@ -375,7 +375,8 @@ local function placeText(self, v, q, c, show: boolean)
 end
 
 -- 매 장면: 의자 그림 · 앞판 · 글. zOf(사람) = 그 사람의 영웅 층(그려지지 않은 사람은 nil) · hideText = 장면의 암전 · 큰 그림 동안 글을 숨긴다
-function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?)
+-- veil = 다른 사람을 얼마나 진하게(1 = 그대로): 남이 앉은 의자도 그만큼 비친다 · 내가 같이 앉은 의자 · 빈 의자 · 모래시계(모래는 따로 그린다)는 그대로(2026-12-29 S885)
+function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?, veil: number?)
 	self.born = self.born or now -- (이 맵의 첫 장면 — 아래 melt)
 	for owner, c in self.recs do
 		local q = BY[c.id]
@@ -415,6 +416,14 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 		local back = if mine then lo - 1 else 0
 		if v.sprite.label.ZIndex ~= back then
 			v.sprite.label.ZIndex = back
+		end
+		local t = if sat and not mine and not q.sand then 1 - (veil or 1) else 0
+		if v.veilT ~= t then
+			v.veilT = t
+			v.sprite.label.ImageTransparency = t
+			if v.front then
+				v.front.label.ImageTransparency = t
+			end
 		end
 		local f = frameOf(q, now)
 		local d = if c.d == -1 then -1 else 1

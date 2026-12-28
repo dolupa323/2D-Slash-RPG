@@ -225,6 +225,7 @@ function Account.cleanSound(v: any)
 	local notice = if typeof(v.notice) == "number" and v.notice >= 0 and v.notice <= 1000000 and v.notice % 1 == 0 then v.notice else nil
 	-- 이름표의 칭호 · 길드를 보일지(2026-11-25 사용자 "설정에 칭호, 길드 이런거 보이게,안보이게 할수있는거 옵션에 넣고"): 끈 것(false)만 남긴다 — 켜짐은 nil(그 전의 저장과 같은 꼴)
 	return { music = v.music, sfx = v.sfx, on = v.on, fx = v.fx ~= false, nums = v.nums ~= false, myNums = v.myNums ~= false, lang = v.lang or "auto", touch = v.touch or "new", chat = chat, ui = ui, bar = bar, notice = notice,
+		others = if whole(v.others, 1, 2) then v.others else nil, -- 다른 사람의 캐릭터를 흐리게(1 · 2단계 — 2026-12-29 S885 · 그대로 = nil)
 		tagTitle = if v.tagTitle == false then false else nil, tagGuild = if v.tagGuild == false then false else nil,
 		-- 채팅 창 크게 · 최소화 · 퀘스트 알리미의 크기(0 최소 · 1 중간 · 2 최대 — 2026-12-27 S868): 처음과 다른 것만 남긴다
 		chatBig = if v.chatBig == true then true else nil, chatMin = if v.chatMin == true then true else nil,

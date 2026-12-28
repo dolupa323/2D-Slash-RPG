@@ -290,7 +290,7 @@ return {
 			barGap = 6,
 			pctW = 34,
 			start = 10,
-			muteY = 10,
+			muteY = 7,
 			muteW = 110,
 			title = "게임 설정",
 			rows = {
@@ -301,14 +301,27 @@ return {
 			off = "꺼 둠",
 			note = "효과음: 타격 · 줍기 · 완료 알림",
 			view = {
-				gap = 14,
+				gap = 9,
 				head = "화면",
-				headH = 20,
+				headH = 18,
 				btnW = 64,
 				rowH = 22,
 				btnH = 20,
 				pairW = 34,
+				pickW = 56,
+				pickGap = 4,
+				veil = { 1, 0.5, 0.25 },
 				rows = {
+					{
+						"pick",
+						{
+							{ 0, "그대로" },
+							{ 1, "흐리게" },
+							{ 2, "더 흐리게" },
+						},
+						"다른 사람의 캐릭터",
+						"others",
+					},
 					{ "fx", "다른 사람의 스킬 효과" },
 					{ "nums", "다른 사람의 피해 숫자" },
 					{ "myNums", "내 피해 숫자" },
@@ -326,9 +339,9 @@ return {
 				note = "사람이 많은 맵에서 느려지면 꺼 두세요",
 			},
 			lang = {
-				gap = 14,
+				gap = 9,
 				head = "언어",
-				headH = 20,
+				headH = 18,
 				btnW = 46,
 				btnGap = 4,
 				choices = {
@@ -343,7 +356,7 @@ return {
 				credit = "Thai font: Plain Pixel, Douglas Vautour (CC BY 4.0)",
 			},
 			touch = {
-				gap = 14,
+				gap = 9,
 				head = "폰 단추 배치",
 				rowH = 30,
 				btnW = 66,
