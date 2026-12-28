@@ -142,8 +142,8 @@ end
 do
 	local g, words = game319(1)
 	local c = g.session().acct.bm
-	expect(c.pets[PET] and c.mounts.mount_top200_griffin and c.mounts.mount_top200_griffin_s and c.mounts.mount_top200_griffin_b, "1등: 펫 + 금 · 은 · 동 그리폰")
-	eq(said(words, "Lv.200 순위 선물"), 7, "1등: 일곱 가지를 저마다 알린다(그리폰 셋 · 왕좌 셋 · 펫) — " .. table.concat(words, " · "))
+	expect(c.pets[PET] and c.mounts.mount_top200_griffin and c.mounts.mount_top200_griffin_s and c.mounts.mount_top200_griffin_b and c.mounts.mount_top200_griffin_r and c.mounts.mount_top200_griffin_p, "1등: 펫 + 금 · 은 · 동 · 루비 · 사파이어 그리폰")
+	eq(said(words, "Lv.200 순위 선물"), 9, "1등: 아홉 가지를 저마다 알린다(그리폰 다섯 · 왕좌 셋 · 펫) — " .. table.concat(words, " · "))
 	g.close()
 end
 -- ④ 그림(장 = { 판, x, y, w, h, 왼쪽, 위 })

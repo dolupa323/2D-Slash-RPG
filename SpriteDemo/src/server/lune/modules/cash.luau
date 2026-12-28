@@ -377,7 +377,9 @@ CashServer.RANK_GIFTS = { { "max", "max2", "max3" }, { "max2", "max3" }, { "max3
 --  금 · 은 · 동(2026-12-19 S804e 사용자: "라이딩, 의자 지금 금색인부분이 금, 은 , 동 으로 만들면된다"): top200 = 금(황금 달빛 그리폰 · 황금 만월 왕좌) ·
 --  top200_2 = 은(실버 …) · top200_3 = 동(동색 …). 받는 것은 Lv.150 사슴(RANK_GIFTS)과 같은 길 — 1등 = 금 · 은 · 동 · 2등 = 은 · 동 · 3등 = 동
 --  (제가 정한 것 — 사슴 때 사용자의 "1위는 금은동 다주고 2위는 은 동 주고 3위는 동 주고"를 그대로). 고른 탈것이 없으면 앞의 것(1등 = 금)을 고른다
-CashServer.CAP_GIFTS = { { "top200", "top200_2", "top200_3" }, { "top200_2", "top200_3" }, { "top200_3" } }
+--  4등 = 루비 달빛 그리폰(top200_4) · 5등 = 사파이어 달빛 그리폰(top200_5)(2026-12-29 S883 사용자: "그냥 그리핀 루비,사파이어 느낌으로 4,5등 만들자").
+--  윗등수는 아래 것까지 모두 받는다(같은 날 사용자: "그럼 루비,사파이어 추가된것도 다 윗랭킹라인도 그 지급 되는거지?"): 1등 = 금 · 은 · 동 · 루비 · 사파이어 … 5등 = 사파이어. 왕좌(의자)는 1 ~ 3등만
+CashServer.CAP_GIFTS = { { "top200", "top200_2", "top200_3", "top200_4", "top200_5" }, { "top200_2", "top200_3", "top200_4", "top200_5" }, { "top200_3", "top200_4", "top200_5" }, { "top200_4", "top200_5" }, { "top200_5" } }
 -- 1 ~ 10등에게 하나 더(2026-12-24 S854 사용자: "랭킹 200찍는 1~10등까지 별개로 / 보상하나더주려고 그리핀 미니미 버전으로 / 펫만들어서줄거야"): free = top200_pet인 펫(design/ride.js).
 --  위의 라이딩 · 의자와 따로 — 열 사람 모두 같은 펫 하나. 펫이 생기기 전에 기록된 사람도 다음에 들어올 때 받는다(기록을 보고 준다)
 for rank = 1, Titles.CAPREC do
@@ -397,7 +399,7 @@ function CashServer.rankMounts(): { string }
 end
 -- 관리 창 「순위 선물」이 넣어 보는 것(2026-12-19 S804g — 사용자 "지금 그리폰이랑 의자랑 내가 확인해볼수가 없어 나도 받아서 확인을 해봐야 될거아니야"):
 --  순위 사슴(free max · max2 · max3) + Lv.200 금 · 은 · 동 그리폰(free top200 · top200_2 · top200_3)의 탈것 이름표 · 같은 free의 의자(만월 왕좌 셋)
-local PREVIEW_FREE = { max = true, max2 = true, max3 = true, top200 = true, top200_2 = true, top200_3 = true }
+local PREVIEW_FREE = { max = true, max2 = true, max3 = true, top200 = true, top200_2 = true, top200_3 = true, top200_4 = true, top200_5 = true } -- (top200_4 · 5 = 루비 · 사파이어 그리폰 — 2026-12-29 S883)
 function CashServer.rankGifts(): ({ string }, { string }, { string })
 	local mounts, chairs, pets = {}, {}, {}
 	for id, def in Cash.PET do

@@ -12711,5 +12711,9 @@ return {
 		["사냥터에서는 같은 채널 사람만 보인다"] = "Hunting maps show only your channel",
 		["이제 파티원과 몬스터를 함께 잡는다"] = "You now share monsters with your party",
 		["이제 몬스터를 따로 잡는다"] = "You now hunt your own monsters",
+		["루비 달빛 그리폰"] = "Ruby Moonlight Griffin",
+		["사파이어 달빛 그리폰"] = "Sapphire Moonlight Griffin",
+		["Lv.# #등(네 번째로 Lv.#에 오른 사람)의 선물 — 로벅스 탈것보다 빠른 빠르기 · 탄 채 대쉬"] = "Gift for Lv.# Rank # (fourth to reach Lv.#) — faster than Robux mounts · mounted dash",
+		["Lv.# #등(다섯 번째로 Lv.#에 오른 사람)의 선물 — 로벅스 탈것보다 빠른 빠르기 · 탄 채 대쉬"] = "Gift for Lv.# Rank # (fifth to reach Lv.#) — faster than Robux mounts · mounted dash",
 	},
 }

@@ -175,12 +175,20 @@ local function metals(acct): string
 	return out
 end
 eq(#CashServer.CAP_GIFTS, 10, "보상은 1 ~ 10번째(펫 — 2026-12-24 S854)")
-for rank = 4, 10 do
+eq(table.concat(CashServer.CAP_GIFTS[4], ","), "top200_4,top200_5,top200_pet", "4등 = 루비 · 사파이어 그리폰 + 펫(2026-12-29 S883)")
+eq(table.concat(CashServer.CAP_GIFTS[5], ","), "top200_5,top200_pet", "5등 = 사파이어 그리폰 + 펫")
+local GEM = { "mount_top200_griffin_r", "mount_top200_griffin_p" }
+expect(Cash.MOUNT[GEM[1]] and Cash.MOUNT[GEM[1]].free == "top200_4" and Cash.MOUNT[GEM[2]] and Cash.MOUNT[GEM[2]].free == "top200_5", "루비 · 사파이어 달빛 그리폰의 자료")
+-- 그 계정이 가진 보석 그리폰("루비" · "사파이어" · 없으면 "")
+local function gems(acct): string
+	return (if acct.bm.mounts[GEM[1]] then "루비" else "") .. (if acct.bm.mounts[GEM[2]] then "사파이어" else "")
+end
+for rank = 6, 10 do
 	eq(table.concat(CashServer.CAP_GIFTS[rank], ","), "top200_pet", rank .. "등 = 펫만")
 end
-eq(table.concat(CashServer.CAP_GIFTS[1], ","), "top200,top200_2,top200_3,top200_pet", "1등 = 금 · 은 · 동 + 펫")
-eq(table.concat(CashServer.CAP_GIFTS[2], ","), "top200_2,top200_3,top200_pet", "2등 = 은 · 동 + 펫")
-eq(table.concat(CashServer.CAP_GIFTS[3], ","), "top200_3,top200_pet", "3등 = 동 + 펫")
+eq(table.concat(CashServer.CAP_GIFTS[1], ","), "top200,top200_2,top200_3,top200_4,top200_5,top200_pet", "1등 = 금 · 은 · 동 · 루비 · 사파이어 + 펫")
+eq(table.concat(CashServer.CAP_GIFTS[2], ","), "top200_2,top200_3,top200_4,top200_5,top200_pet", "2등 = 은 · 동 · 루비 · 사파이어 + 펫")
+eq(table.concat(CashServer.CAP_GIFTS[3], ","), "top200_3,top200_4,top200_5,top200_pet", "3등 = 동 · 루비 · 사파이어 + 펫")
 
 -- 다른 사람이 늘 한 명 있다(이 서버가 빈 적이 없다 — 나간 후보를 적는 1초의 일은 누가 있든 돈다)
 local pLow = join(9300, "지나가는이", "axion", 30, nil)
@@ -230,7 +238,9 @@ eq(namesOf(capDisk), "다른서버첫째,일찍닿음,바로나감,저장실패"
 run(2)
 eq(capTitles(s3.hero), "4", "넷째의 칭호(cap4)")
 eq(newsOf("저장실패"), 1, "알림은 한 번")
-eq(metals(s3.acct), "", "넷째는 라이딩 · 의자가 없다(금 · 은 · 동 모두)")
+eq(metals(s3.acct), "", "넷째는 금 · 은 · 동이 없다")
+eq(gems(s3.acct), "루비사파이어", "넷째(4등)의 계정에 루비 · 사파이어 그리폰")
+eq(s3.acct.bm.mount, GEM[1], "4등이 고른 탈것 = 루비")
 
 -- ④ 다른 서버의 소식을 놓쳤다(저장소에만 다섯째가 있다): CAP_REREAD초 안에 이 서버도 안다
 table.insert(capDisk, { key = "c7005_9", name = "다른서버다섯째", class = "reaper", at = 500 })
@@ -243,7 +253,7 @@ run(4)
 eq(#capDisk, 6, "여섯째도 기록에 적힌다")
 eq(newsOf("여섯째"), 1, "여섯째도 모두에게 한 번 알린다")
 eq(capTitles(s6.hero), "", "여섯째는 칭호가 없다")
-eq(metals(s6.acct), "", "여섯째는 라이딩 · 의자가 없다")
+eq(metals(s6.acct) .. gems(s6.acct), "", "여섯째는 라이딩 · 의자가 없다")
 
 -- ⑤ 1 ~ 3번째의 계정에 라이딩 · 의자: 둘째(9301 · 접속 중)는 받았다 · 다시 부르면 아무것도 넣지 않는다
 eq(metals(s1.acct), "은동", "둘째(2등)의 계정에 은 · 동(라이딩 · 의자) — 금은 없다")
@@ -269,7 +279,11 @@ eq(capTitles(s7.hero), "", "칭호는 기록의 캐릭터의 것(다른 캐릭�
 expect(not CashServer.capGift(World.session(pLow))[1], "기록 밖은 없다")
 local p8, s8 = join(7005, "다섯째부캐", "riven", 50, nil)
 run(1.5)
-eq(metals(s8.acct), "", "다섯째의 계정은 라이딩 · 의자가 없다")
+eq(metals(s8.acct), "", "다섯째의 계정은 금 · 은 · 동이 없다")
+eq(gems(s8.acct), "사파이어", "다섯째(5등)의 계정에 사파이어 그리폰 하나")
+for _, q in { { s7, "첫째" }, { s1, "둘째" }, { s2b, "셋째" } } do
+	eq(gems(q[1].acct), "루비사파이어", q[2] .. ": 윗등수는 루비 · 사파이어까지 받는다")
+end
 -- 관리자가 쿠폰 기록을 지워 free 탈것이 빠져도 다음 1초에 다시 들어온다
 CashServer.resetCoupons(s1.acct)
 expect(not s1.acct.bm.mounts[MID[2]] and not s1.acct.bm.mounts[MID[3]], "(쿠폰 지우기가 free 탈것을 뺐다)")

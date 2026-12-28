@@ -1110,6 +1110,7 @@ do
 		expect(c.mounts[G3[k]] == true, G3[k] .. ": 관리자의 계정에 Lv.200 그리폰")
 		expect(c.chairs and c.chairs[T3[k]] == true, T3[k] .. ": 관리자의 계정에 만월 왕좌")
 	end
+	expect(c.mounts.mount_top200_griffin_r and c.mounts.mount_top200_griffin_p, "4 · 5등의 루비 · 사파이어 그리폰도(2026-12-29 S883)")
 	-- 펴 둔 왕좌는 「빼기」에 접힌다
 	local ChairSim = req("ReplicatedStorage/shared/lune/sim/chair")
 	local COps = req("ServerScriptService/server/lune/modules/chairOps")

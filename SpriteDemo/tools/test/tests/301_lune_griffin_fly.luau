@@ -14,7 +14,7 @@ local DT = 1 / 60
 local T = G.TILE
 
 -- ① 자료
-local GRIFFIN = { mount_top200_griffin = true, mount_top200_griffin_s = true, mount_top200_griffin_b = true }
+local GRIFFIN = { mount_top200_griffin = true, mount_top200_griffin_s = true, mount_top200_griffin_b = true, mount_top200_griffin_r = true, mount_top200_griffin_p = true }
 local FM = nil
 local seen = 0
 for _, m in RIDE.mounts do
@@ -42,7 +42,7 @@ for _, m in RIDE.mounts do
 		expect(m.fly == nil, m.id .. ": 나는 탈것이 아니다")
 	end
 end
-eq(seen, 3, "그리폰 금 · 은 · 동")
+eq(seen, 5, "그리폰 금 · 은 · 동 · 루비 · 사파이어")
 expect(typeof(RIDE.mountFly) == "table", "나는 탈것의 기본값(mountFly)")
 FM = FM or { rise = 110, sink = 140, top = 64 }
 
@@ -223,6 +223,10 @@ bm.mount = "mount_top200_griffin_s"
 expect(World.flyRider(s1), "실버 그리폰도")
 bm.mount = "mount_top200_griffin_b"
 expect(World.flyRider(s1), "동색 그리폰도")
+for _, id in { "mount_top200_griffin_r", "mount_top200_griffin_p" } do -- (4 · 5등 — 2026-12-29 S883)
+	bm.mount = id
+	expect(World.flyRider(s1), id .. "도")
+end
 s1.riding = false
 expect(not World.flyRider(s1), "내리면 아니다")
 bm.mount, s1.riding = "mount_wolf", true
