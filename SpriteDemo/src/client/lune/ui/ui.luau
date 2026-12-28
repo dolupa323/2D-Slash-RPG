@@ -94,6 +94,16 @@ function Ui.scroll(parent: Instance, x: number, y: number, w: number, h: number,
 	return f
 end
 
+-- 속의 높이가 나중에 바뀌는 목록: 속 · 굴리기 · 막대를 한 번에 맞춘다(2026-12-28 S881 — 디스코드 제보 「계승창 버그」: "보스장비가 5개까지만 표시되고 그 뒤에건 안보여요").
+--  Ui.scroll은 지을 때의 속이 보이는 높이와 같으면 굴리기를 꺼 둔다 → 뒤에 CanvasSize만 늘리면 굴릴 수 없다(가방 칭호 탭 12-05 · 계승 · 대장간의 강화 목록이 모두 이 고장). 시험 341이 모든 창을 본다
+function Ui.setCanvas(f: ScrollingFrame, contentH: number, barW: number?)
+	local h = f.Size.Y.Offset
+	local long = contentH > h
+	f.CanvasSize = UDim2.fromOffset(0, math.max(h, contentH))
+	f.ScrollingEnabled = long
+	f.ScrollBarThickness = if long then barW or 3 else 0
+end
+
 function Ui.group(parent: Instance, x: number, y: number, w: number, h: number, name: string?): Frame
 	local f = Ui.box(parent, x, y, w, h, C.panel, 1)
 	if name then

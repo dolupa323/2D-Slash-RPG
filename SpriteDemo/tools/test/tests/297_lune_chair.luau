@@ -723,6 +723,17 @@ do
 			expect(hx == sx + hxk * -dir and hy == sy, ("그랜드 피아노: 자리는 그대로 · 직업의 가로 고침만 사람이 보는 쪽으로 — %s"):format(cls))
 		end
 	end
+	-- 앉는 사람은 보고 있던 쪽 그대로 앉는다(2026-12-28 S881 — 제보 「피아노 버그」(클짱): "다른 의자들은 보고 있는 방향으로 앉는데 피아노만 반대 방향으로 앉아요"): 사람을 돌리지 않고 피아노를 뒤집어 놓는다
+	for _, c in CH.list do
+		for _, dir in { 1, -1 } do
+			local bk = Chair.newBook()
+			expect(Chair.open(bk, 31, "town", c.id, 500, 300, dir, 0), c.id .. ": 편다")
+			local w = ChairViewP.new(nil, nil, 31)
+			w:setWho({ { id = 31, chair = Chair.whoOf(bk, 31) } })
+			local _, _, fd = w:seat(31, "riven", 0.001)
+			eq(fd, dir, ("%s: %d쪽을 보고 펴면 그쪽을 본 채 앉는다"):format(c.id, dir))
+		end
+	end
 	-- 다른 의자는 전 그대로 의자와 같은 쪽
 	local v = ChairViewP.new(nil, nil, 22)
 	v:setWho({ { id = 22, chair = { id = "chair_teacup", x = 500, y = 300, d = 1, s = { 22 }, t = 0 } } })

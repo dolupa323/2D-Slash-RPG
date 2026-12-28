@@ -9787,7 +9787,7 @@ return {
 		["높은 단계 — 세기가 같아지는 별까지 옮긴다"] = "Higher tier — stars move until the power matches",
 		["옮길 장비는 사라진다"] = "The source gear is used up",
 		["달돈 {n} (가진 것 {have})"] = "Moon Coins {1} (have {2})",
-		["가방의 보스 장비 — 누르면 위에 올린다 · 장착한 것은 벗고"] = "Boss gear in your bag — tap to place it above · unequip worn gear first",
+		["가방의 보스 장비 — 누르면 위에 올린다 · 장착한 것은 벗어야 보인다"] = "Boss gear in your bag — tap to place it above · unequip worn gear first",
 		["계승했다 — {name} ★{n}"] = "Inherited — {1} ★{2}",
 		["장착한 장비는 벗고 한다"] = "Unequip the gear first",
 		["보스 장비끼리만 계승한다"] = "Only boss gear can be inherited",

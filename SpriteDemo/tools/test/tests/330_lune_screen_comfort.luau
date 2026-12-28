@@ -333,7 +333,16 @@ do
 	state.askSelect()
 	rig.run(0.5)
 	expect(not g.atTitle(), "한 번으로는 나가지 않는다")
-	state.selectAsk = nil
+	-- 물음 상자(2026-12-28 S881 — 제보 "한번누르면 전체 창이 꺼지면서 다시 전체창 다시 켜서 눌러야해요"): 메뉴를 다시 열지 않고 그 자리에서 답한다
+	expect(press("LeaveAsk.Box.Panel.Stay") or press("Stay"), "「취소」를 누른다")
+	rig.run(0.3)
+	expect(g.ui():FindFirstChild("LeaveAsk") == nil and not g.atTitle(), "취소하면 상자만 사라진다")
+	state.askSelect()
+	rig.run(0.3)
+	expect(g.findButton("Leave") ~= nil, "다시 부르면 「나가기」가 있다")
+	rig.press(rig.view.X * 0.3, rig.view.Y * 0.5) -- (상자 밖)
+	rig.run(0.3)
+	expect(g.ui():FindFirstChild("LeaveAsk") == nil and not g.atTitle(), "상자 밖을 눌러도 닫힌다")
 
 	local NW = g.creq("Client/lune/ui/noticeWindow")
 	NW.picked = nil

@@ -800,8 +800,7 @@ function ShopWindow.build(body: Frame, ctx, w: number, h: number, arg: string)
 				b.key = e.key
 			end
 		end
-		list.CanvasSize = UDim2.fromOffset(0, math.max(h - 32, #stocks * ROW + (if #sold > 0 then ROW * (#sold + 1) else 0)))
-		list.ScrollingEnabled = #stocks + (if #sold > 0 then #sold + 1 else 0) > MAX_ROWS
+		Ui.setCanvas(list, #stocks * ROW + (if #sold > 0 then ROW * (#sold + 1) else 0)) -- (막대도 같이 — 2026-12-28 S881)
 		money:set(Format.short(me.money))
 		dust:set(Format.short(bag.dust))
 	end

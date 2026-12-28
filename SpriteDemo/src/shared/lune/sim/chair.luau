@@ -129,7 +129,7 @@ function Chair.open(book, uid: any, scene: any, id: any, x: number, y: number, d
 		return false, W.noFight, nil
 	end
 	local touched = Chair.stand(book, uid) -- 한 사람은 한 자리만(펴 둔 의자 · 같이 앉은 자리에서 먼저)
-	book.chairs[uid] = { id = id, owner = uid, scene = scene, x = x, y = y, dir = if dir < 0 then -1 else 1, seats = { [1] = uid }, t0 = now, info = info }
+	book.chairs[uid] = { id = id, owner = uid, scene = scene, x = x, y = y, dir = (if dir < 0 then -1 else 1) * (if BY[id].face == -1 then -1 else 1), seats = { [1] = uid }, t0 = now, info = info }
 	book.at[uid] = { owner = uid, seat = 1, x = x, y = y }
 	touched[scene] = true
 	return true, nil, touched

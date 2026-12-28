@@ -990,6 +990,7 @@ end
 local HOP_UP = 8
 
 -- 그 자리(바닥 mob.y · 가로 lo~hi · 바닥에서 위로 up)에 그 사람의 발이 걸리는가 — 발이 up보다 높이 떠 있으면 걸리지 않는다(낮은 것은 뛰어서 넘는다)
+local OPEN_WAIT = 6 -- 보스가 첫 공격을 미루고 들어온 사람의 보호가 끝나기를 기다리는 가장 긴 시간(초 — 제가 정한 것 · 2026-12-28 S881)
 local function inZone(mob, h, lo: number, hi: number, up: number): boolean
 	return h.alive and h.x >= lo - HERO_W and h.x <= hi + HERO_W and mob.y - h.y < up and h.y <= mob.y + 4
 end
@@ -1193,8 +1194,25 @@ function Room:stepBoss(mob, heroes, dt: number, events)
 	elseif mob.state == "spawn" then
 		if mob.t >= (if mob.lava then LavaGim.spawnTime(mob) else SPAWN_TIME) then -- (용암 거인: 손이 굴 끝에서 밀고 들어오는 · 몸통이 솟는 시간 — 그동안 맞지 않는다)
 			mob.state, mob.t, mob.rest = "idle", 0, S.pause
+			mob.opened, mob.holdT = nil, 0
 		end
 		return
+	end
+	-- 첫 공격은 들어온 사람의 보호가 끝난 뒤에(2026-12-28 S881 — 디스코드 제보 「검은뿔 피격」(베어): "검은뿔 레이드 들어간직후나오는 들이받기의 피해가 들어오지않습니다").
+	--  들어선 뒤 RULES.arrive(2.5초) 동안은 맞지 않는데, 보스는 화면이 열리기 전부터 움직여 첫 공격이 그 안에 닿았다(모든 보스가 같다) — 맞았는데 아무 일도 없는 것으로 보였다.
+	--  → 보호가 첫 쉬는 틈(rest)보다 길게 남은 사람이 있으면 서서 기다린다(길어도 OPEN_WAIT초 — 늦게 불러오는 사람을 끝없이 기다리지 않는다)
+	if not mob.opened then
+		mob.holdT = (mob.holdT or 0) + dt
+		local left = 0
+		for _, h in heroes do
+			if h.alive and not h.god then
+				left = math.max(left, h.invuln)
+			end
+		end
+		if mob.state == "idle" and left > mob.rest and mob.holdT < OPEN_WAIT then -- (벌써 무엇을 하고 있는 보스는 붙잡지 않는다)
+			return
+		end
+		mob.opened = true
 	end
 	-- 기믹(휘청 · 다시 채우기 · 연막 분신): 그것이 이끄는 걸음은 여기서 끝(바인드는 기믹 동작 중에도 걸린다 — sim/thiefgim.luau)
 	if mob.gim and Gim.boss(self, mob, heroes, dt, events) then

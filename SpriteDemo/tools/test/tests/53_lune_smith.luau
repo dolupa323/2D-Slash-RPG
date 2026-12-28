@@ -63,6 +63,7 @@ MOCK("Client/lune/ui/ui", {
 	end,
 	smallIcon = function(parent, name, x, y) local f = frame("Icon"); f.icon = name; return f end,
 	setWorldIcon = function(label, name) label.icon = name; label.Visible = name ~= nil end,
+	setCanvas = function(f, contentH) f.CanvasSize = UDim2.fromOffset(0, contentH) f.contentH = contentH end, -- (2026-12-28 S881)
 	scroll = function(parent, x, y, w, h, contentH, barW) local s = frame("Scroll"); s.CanvasSize = UDim2.fromOffset(0, contentH); s.ScrollBarThickness = barW; return s end,
 	stars = function(parent, x, y, w)
 		local s = { n = nil, max = nil }

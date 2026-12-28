@@ -520,6 +520,7 @@ MOCK("Client/lune/ui/ui", {
 	group = function(parent, x, y, w, h, name)
 		return frame(name or "Group")
 	end,
+	setCanvas = function(f, contentH) f.CanvasSize = UDim2.fromOffset(0, contentH) f.contentH = contentH end, -- (2026-12-28 S881)
 	scroll = function()
 		return frame("Scroll")
 	end,

@@ -5991,17 +5991,15 @@ function Boot.start()
 
 	-- 캐릭터 고르기 화면으로 돌아간다(메뉴 → 캐릭터 선택): 서버가 저장하고 세계에서 빼 준 뒤, 고르기 화면에서 고른 캐릭터로 다시 들어온다.
 	--  그동안 게임 화면은 멈춰 있다(자리 보고 · 기술 · 창을 여는 키를 받지 않는다). 확인용 임시 캐릭터(LuneGuest = 직업)에게는 고르기 화면이 없다.
-	-- 「캐릭터 선택」은 한 번 더 묻는다(2026-12-27 S868): 메뉴에서 「화면 배치」 바로 곁이라 잘못 누르면 보스 · 던전 · 파티에서 바로 나가졌다. 8초 안에 메뉴에서 다시 누르면 나간다
+	-- 「캐릭터 선택」은 한 번 더 묻는다(2026-12-27 S868): 메뉴에서 「화면 배치」 바로 곁이라 잘못 누르면 보스 · 던전 · 파티에서 바로 나가졌다
+	--  2026-12-28 S881(제보 — 첫 누름에 메뉴가 닫혀 메뉴를 다시 열어야 했다): 메뉴에서 두 번 → 화면 가운데의 상자 「나가기 · 취소」(leaveAsk.luau)
 	state.askSelect = function()
-		if state.selectAsk and os.clock() - state.selectAsk < 8 then
-			state.selectAsk = nil
+		require(script.Parent.leaveAsk).show(function()
 			state.toSelect()
-			return
-		end
-		state.selectAsk = os.clock()
-		Guide.toast("한 번 더 누르면 캐릭터 선택으로 나간다", "bad")
+		end)
 	end
 	state.toSelect = function()
+		require(script.Parent.leaveAsk).clear()
 		-- 앞 캐릭터에게 온 초대 · 신청 상자를 걷는다
 		PartyHud.ask(nil)
 		require(script.Parent.friendAsk).clear()

@@ -50,8 +50,16 @@ function CoinWindow.armed(ui, now: number): boolean
 	return a ~= nil and a.from == ui.inheritFrom and a.to == ui.inheritTo and now - a.at <= CoinWindow.SURE_WAIT
 end
 
+CoinWindow.LIST_ROWS = 2 -- 계승 목록에 한 번에 보이는 줄(더 있으면 굴린다)
+-- 계승 탭에서 장비 목록이 시작하는 높이(장비 칸의 한 변 cs — 화면 배율마다 41 ~ 59점): 탭 줄 · 칸 둘 · 글 네 줄 · 단추 · 결과 두 줄 · 안내 두 줄
+function CoinWindow.listTop(cs: number): number
+	return (S.tabH or 0) + 2 * (cs + 4) + (4 * LINE + 6) + (((Ui.M and Ui.M.button) or 24) + 4) + (2 * LINE + 6) + 28
+end
+-- 창의 속: 계승 목록이 창 안에 두 줄 들어가는 높이까지(2026-12-28 S881 — 디스코드 제보 「계승창 버그」 "장비 선택창 자체도 살짝 튀어나가있습니다": 전에는 340점으로 굳어 있어,
+--  칸이 커진 뒤(2026-12-03 PC 화면 배율) 목록이 창 아래로 21점 나갔다)
 function CoinWindow.size(): (number, number)
-	return S.w, S.h
+	local cs = ItemCell.size()
+	return S.w, math.max(S.h, CoinWindow.listTop(cs) + CoinWindow.LIST_ROWS * cs)
 end
 function CoinWindow.title(arg: any): string?
 	return BossCoin.words(BossCoin.set(arg) or BossCoin.DATA.sets[1]).title -- (흑월 = 「등롱 사당의 달불」 — 2026-11-27)
@@ -312,7 +320,7 @@ function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 	Ui.text(inRoot, IW.list, 0, iy, w, { color = C.dim, lines = 2 }) -- 영어 363 · 스페인어 356 · 태국어 291 > 300 → 두 줄
 	iy += 28
 	local cols = math.max(1, math.floor(w / CS))
-	local listH = math.max(CS, h - iy)
+	local listH = math.max(1, math.floor((h - iy) / CS)) * CS -- (줄에 딱 맞게 — 반쯤 잘린 줄이 없게)
 	local list = Ui.scroll(inRoot, 0, iy, w + 6, listH, listH, 3)
 	list.Name = "Choices"
 	local picks = {}
@@ -333,7 +341,7 @@ function CoinWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 		for i = #picks + 1, math.max(#choices, cols * math.max(1, math.floor(listH / CS))) do
 			makePick(i)
 		end
-		list.CanvasSize = UDim2.fromOffset(0, rowsN * CS)
+		Ui.setCanvas(list, rowsN * CS) -- (전에는 속만 늘리고 굴리기를 켜지 않아 첫 줄 — 다섯 칸 — 뒤의 장비를 고를 수 없었다: 2026-12-28 S881)
 		for i, p in picks do
 			local it = choices[i]
 			p.cell.frame.Visible = i <= math.max(rowsN, math.floor(listH / CS)) * cols

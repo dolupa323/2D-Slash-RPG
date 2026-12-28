@@ -1432,6 +1432,7 @@ do
 		M = L.M,
 		cellSize = function() return 50 end,
 		group = function(_, _, _, _, _, name) return frame(name) end,
+		setCanvas = function(f, contentH) f.CanvasSize = UDim2.fromOffset(0, contentH) f.contentH = contentH end, -- (2026-12-28 S881)
 		scroll = function(_, _, _, _, h, contentH) local f = frame("Scroll"); f.h, f.contentH = h, contentH; return f end, -- 상점의 목록(2026-10-18 — 물건이 줄보다 많으면 스크롤한다)
 		hit = function() return { Activated = { Connect = function() end } } end, -- (shop goods info zone - 2026-11-19)
 		line = function() return frame("Line") end,
@@ -1655,6 +1656,7 @@ do
 		cellSize = function() return 50 end,
 		measure = function(text: string, font: string?) return (pixelText.Measure(text, font or "small")) end,
 		group = function(_, _, _, _, _, name) return frame(name) end,
+		setCanvas = function(f, contentH) f.CanvasSize = UDim2.fromOffset(0, contentH) f.contentH = contentH end, -- (2026-12-28 S881)
 		scroll = function(_, _, _, _, h, contentH) local f = frame("Scroll"); f.h, f.contentH = h, contentH; return f end, -- 상점의 목록(2026-10-18 — 물건이 줄보다 많으면 스크롤한다)
 		box = function() return frame("Box") end,
 		line = function() return frame("Line") end,

@@ -638,8 +638,7 @@ function ForgeWindow.build(body: Frame, ctx, w: number, h: number, arg: any)
 			makePick(i)
 		end
 		local rowsN = math.max(2, math.ceil(#list0 / cols))
-		list.CanvasSize = UDim2.fromOffset(0, rowsN * S)
-		list.ScrollBarThickness = if rowsN > 2 then 3 else 0
+		Ui.setCanvas(list, rowsN * S) -- (2026-12-28 S881: 막대만 보이고 굴릴 수 없었다 — 셋째 줄부터의 장비를 이 목록에서 고를 수 없었다)
 		for i, p in picks do
 			local c = list0[i]
 			p.cell.frame.Visible = i <= rowsN * cols

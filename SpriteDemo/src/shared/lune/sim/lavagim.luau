@@ -378,7 +378,14 @@ function Gim.boss(room, mob, heroes, dt: number, events): boolean
 			g.mul = 1
 		end
 	end
-	-- 대분화: 혹이 다 깨졌는가 · 시간이 다 됐는가(묶여도 · 부위가 바뀌어도 흐른다)
+	-- 대분화: 혹이 다 깨졌는가 · 시간이 다 됐는가(묶여도 흐른다). 팔이 다 깎였으면 그 자리에서 거둔다(아래 — 2026-12-28 S881)
+	if g.vents and (g.toShift or mob.state == "shift") then
+		-- 디스코드 제보 「용암거인 대분화」(베어): "용암거인 팔을 깬직후 대분화가 터지며죽은후 맵이 넘어갔습니다" — 팔을 이미 깼는데 손이 물러나는 2초 동안에도 남은 시간이 흘러 모두 쓰러졌다
+		for _, add in g.vents.adds do
+			add.away, add.state, add.t = true, "gone", 0
+		end
+		g.vents = nil
+	end
 	if g.vents then
 		g.vents.t -= dt
 		local left = 0
@@ -468,7 +475,9 @@ function Gim.boss(room, mob, heroes, dt: number, events): boolean
 			if mob.stage then
 				-- 방이 여럿(2026-11-04): 손이 굴 밖으로 다 빠져나갔다 → 다음 방으로(서버가 옮긴다 — 이 방의 거인은 그 자세로 남는다)
 				g.left = true
-				room.lavaNext = { ph = mob.ph + 1, hp = mob.hp }
+				-- 다 깎은 부위의 아래 끝을 넘겨주지 않는다(2026-12-28 S881): 깎은 뒤에 되찾은 체력이 넘어가면 다음 방의 거인이 「앞 부위가 조금 남은」 체력으로 서서,
+				--  화면이 앞 방의 그림(반쪽 몸)과 이 방의 그림을 번갈아 그렸다(제보 영상 — 몸통의 방인데 「오른팔 1%」)
+				room.lavaNext = { ph = mob.ph + 1, hp = math.min(mob.hp, (partOf(mob))) }
 				say(events, mob, "next", { ph = mob.ph + 1 })
 			else
 				mob.ph += 1

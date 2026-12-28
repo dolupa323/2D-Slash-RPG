@@ -300,6 +300,8 @@ function LavaView.event(lv, e)
 		lv.heart = nil
 	elseif k == "armL" or k == "armR" then
 		-- 손이 굴 밖으로 물러난다(그 부위의 가운데에서 · 벽 쪽으로): 굴의 천장 · 틈에서 바위 조각이 떨어지고 크게 흔들린다
+		-- 팔을 깼다: 돌던 대분화 · 끓는 바닥의 표시도 거둔다(서버도 거둔다 — 2026-12-28 S881)
+		lv.vents, lv.boilAt, lv.floodTill = nil, nil, 0
 		local cx = partMid(m, if k == "armL" then 1 else 2)
 		local wall = if k == "armL" then 1 else -1
 		ctx.float((if k == "armL" then W.armL else W.armR) or "", cx, fy - 120)
