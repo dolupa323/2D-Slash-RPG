@@ -553,7 +553,7 @@ local function makeG(self, a)
 		-- o.back = that person's band bottom, under the mount (2026-12-04 S613 - the Reaper's summons: before, hero + 1 = in front of the whole mount except the
 		--  mount-back strip, so the mount looked cut into a rectangle around the rider - rideView.luau RideView.BACK)
 		sp.label.ZIndex = (o and o.z) or (if o and o.back then (a.bodyZ or 3) - 2 else (a.bodyZ or 2) + 1)
-		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1) * (a.veil or 1)
+		sp.label.ImageTransparency = 1 - ((o and o.alpha) or 1) * (a.veil or 1) * (if o and o.summon then self.summonVeil or 1 else 1)
 		sp:set(clip, f + 1, x, y, dir, o and o.scale)
 	end
 	return g
@@ -1320,7 +1320,7 @@ function Cast:draw()
 	end
 	for _, p in self.shots do
 		if not p.back and not p.top and p.draw then
-			local v = if p.near and p.owner then p.owner.veil or 1 else 1
+			local v = if p.near and p.owner then (p.owner.veil or 1) * (self.summonVeil or 1) else 1 -- (near = 따라다니는 소환수)
 			if v < 1 then
 				front:setVeil(v)
 			end

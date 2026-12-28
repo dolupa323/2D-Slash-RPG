@@ -12719,5 +12719,7 @@ return {
 		["그대로"] = "Normal",
 		["흐리게"] = "Faint",
 		["더 흐리게"] = "Fainter",
+		["소환수"] = "Summons",
+		["높이 떠올랐다가 흔들흔들 내려온다"] = "Soars high, then sways back down",
 	},
 }

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Layout = require(ReplicatedStorage.shared.lune.ui.layout)
 local Ui = require(script.Parent.ui)
 local Music = require(script.Parent.Parent.music)
+local Stage = require(script.Parent.Parent.stage)
 local ViewOpts = require(script.Parent.Parent.viewOpts) -- 화면(다른 사람의 스킬 효과 · 피해 숫자 — 2026-10-18)
 local Lang = require(ReplicatedStorage.shared.lune.lang) -- (태국어 화면이면 언어 안내 자리에 태국 글자 글꼴의 출처 — S663)
 
@@ -15,12 +16,18 @@ local S = Layout.SOUND
 
 local SoundWindow = {}
 
-function SoundWindow.size(): (number, number)
+-- 속의 온 높이
+function SoundWindow.full(): number
 	local V = S.view
 	local G = S.lang
 	local P = S.touch
-	return S.w, #S.rows * S.row + S.muteY + Ui.M.button + V.gap + V.headH + #V.rows * (V.rowH or S.row) + Ui.M.small + G.gap + G.headH + S.row + Ui.M.small -- (언어 — 2026-10-27 · 화면의 줄 높이 rowH — 2026-10-30 「내 피해 숫자」를 더하며 34 → 28: 폰 틀 432에 들게)
+	return #S.rows * S.row + S.muteY + Ui.M.button + V.gap + V.headH + #V.rows * (V.rowH or S.row) + G.gap + G.headH + S.btn + G.foot -- (안내 글은 제목 줄의 오른쪽에 — 2026-12-29 S888) -- (언어 — 2026-10-27 · 화면의 줄 높이 rowH — 2026-10-30 「내 피해 숫자」를 더하며 34 → 28: 폰 틀 432에 들게)
 		+ P.gap + P.rowH + Ui.M.small -- (폰 단추 배치 — 2026-10-28: 제목과 단추가 한 줄)
+end
+SoundWindow.FRAME = 64 -- 창의 테두리 · 제목 · 화면 위아래의 틈
+-- 창의 속: 화면이 낮으면(폰 — 격자 432) 그만큼만 — 넘치는 것은 밀어서 본다(2026-12-29 S888: 「펫」 · 「소환수」 두 줄이 늘었다)
+function SoundWindow.size(): (number, number)
+	return S.w, math.min(SoundWindow.full(), Stage.uiH - SoundWindow.FRAME)
 end
 
 -- 줄 안에서의 자리: 첫 칸의 x · 「+」의 x
@@ -33,8 +40,12 @@ function SoundWindow.pct(v: number): string
 	return ("%d%%"):format(math.floor(v / S.steps * 100 + 0.5))
 end
 
-function SoundWindow.build(body: Frame, ctx, w: number, _h: number)
+function SoundWindow.build(body: Frame, ctx, w: number, h: number)
 	local view = {}
+	local full = SoundWindow.full()
+	if full > h then
+		body = Ui.scroll(body, 0, 0, w + 6, h, full, 3) :: any
+	end
 	local rows = {}
 	local barX, plusX = SoundWindow.bar()
 	local function set(kind: string, v: number)
@@ -128,10 +139,10 @@ function SoundWindow.build(body: Frame, ctx, w: number, _h: number)
 			toggles[key] = Ui.button(body, V.on, w - V.btnW, y, V.btnW, flip(key), { h = bh })
 		end
 	end
-	Ui.text(body, V.note, 0, vy + V.headH + #V.rows * (V.rowH or S.row), w, { color = C.dim })
+	Ui.text(body, V.note, 40, vy + 5, w - 40, { color = C.dim, align = "right" })
 	-- 언어(2026-10-27 — 공방 paintSound와 같은 모양): 줄 위에 「언어」 · 자동 / 한국어 / English(고른 것이 강조) · 안내. 고르면 바로 화면의 글이 바뀌고 계정에 저장된다
 	local G = S.lang
-	local gy = vy + V.headH + #V.rows * (V.rowH or S.row) + Ui.M.small + G.gap
+	local gy = vy + V.headH + #V.rows * (V.rowH or S.row) + G.gap
 	Ui.box(body, 0, gy, w, 1, C.line)
 	Ui.text(body, G.head, 0, gy + 6, w, { color = C.dim })
 	local langs = {}
@@ -147,10 +158,10 @@ function SoundWindow.build(body: Frame, ctx, w: number, _h: number)
 		end, { h = S.btn })
 	end
 	-- (2026-12-06 S663) 태국어 화면에서는 이 자리에 태국 글자 글꼴의 출처(G.credit — 「Plain Pixel」은 CC BY 4.0: 출처를 밝혀야 한다 · 창은 폰 틀에 맞춰 줄을 더할 수 없다)
-	local langNote = Ui.text(body, G.note, 0, gy + G.headH + S.row, w, { color = C.dim })
+	local langNote = Ui.text(body, G.note, 30, gy + 5, w - 30, { color = C.dim, align = "right" })
 	-- 폰 단추 배치(2026-10-28 — 공방 paintSound와 같은 모양): 새 배치 / 예전 배치(상호작용 단추가 조이스틱 바로 옆) · 고르면 바로 단추가 옮겨지고 계정에 저장된다
 	local P = S.touch
-	local py = gy + G.headH + S.row + Ui.M.small + P.gap
+	local py = gy + G.headH + S.btn + G.foot + P.gap
 	local px = w - #P.choices * P.btnW - (#P.choices - 1) * 8 -- 단추는 오른쪽 끝에 붙인다(제목과 한 줄 — 창이 폰의 가장 작은 격자에 들어가게)
 	Ui.box(body, 0, py, w, 1, C.line)
 	Ui.text(body, P.head, 0, py + 4 + math.floor((S.btn - Ui.M.small) / 2), px - 6, { color = C.dim })

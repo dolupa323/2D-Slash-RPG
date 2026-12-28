@@ -280,7 +280,7 @@ return {
 		cash = { w = 340, tabY = 20, listY = 48, row = 46, rows = 5, iconS = 28, textX = 36, sideW = 72, btnW = 64, priceY = 4, btnY = 18, countY = 32, footY = 8, allW = 96, scrollW = 3, passY = 4, passRow = 18, passInfoY = 34, passBarY = 50, passGridY = 62, passCols = 10, passGap = 2, passCellH = 40, renameY = 36, renameH = 84, giftW = 60, giftH = 18, giftFieldY = 42, pickY = 40, pickRow = 30, stepW = 26, qtyW = 64, maxW = 44, dyeY = 36, dyeBox = 96, dyeGX = 106, dyeCols = 4, dyeCellW = 54, dyeCellH = 44, dyeGap = 4, dyeChipH = 22, dyeChipPad = 6, dyeNameY = 28, dyeBtnY = 8, dyeDot = 3, selY = 40, selCols = 4, selCellW = 81, selCellH = 80, selGap = 4, selIcon = 36, selNameY = 40, selOwnY = 66, selBtnY = 8 },
 		sound = {
 			w = 300,
-			row = 34,
+			row = 30,
 			labelW = 84,
 			btn = 22,
 			steps = 10,
@@ -301,9 +301,9 @@ return {
 			off = "꺼 둠",
 			note = "효과음: 타격 · 줍기 · 완료 알림",
 			view = {
-				gap = 9,
+				gap = 7,
 				head = "화면",
-				headH = 18,
+				headH = 17,
 				btnW = 64,
 				rowH = 22,
 				btnH = 20,
@@ -322,6 +322,26 @@ return {
 						"다른 사람의 캐릭터",
 						"others",
 					},
+					{
+						"pick",
+						{
+							{ 0, "그대로" },
+							{ 1, "흐리게" },
+							{ 2, "더 흐리게" },
+						},
+						"펫",
+						"pets",
+					},
+					{
+						"pick",
+						{
+							{ 0, "그대로" },
+							{ 1, "흐리게" },
+							{ 2, "더 흐리게" },
+						},
+						"소환수",
+						"summons",
+					},
 					{ "fx", "다른 사람의 스킬 효과" },
 					{ "nums", "다른 사람의 피해 숫자" },
 					{ "myNums", "내 피해 숫자" },
@@ -339,9 +359,10 @@ return {
 				note = "사람이 많은 맵에서 느려지면 꺼 두세요",
 			},
 			lang = {
-				gap = 9,
+				gap = 7,
+				foot = 4,
 				head = "언어",
-				headH = 18,
+				headH = 17,
 				btnW = 46,
 				btnGap = 4,
 				choices = {
@@ -356,7 +377,7 @@ return {
 				credit = "Thai font: Plain Pixel, Douglas Vautour (CC BY 4.0)",
 			},
 			touch = {
-				gap = 9,
+				gap = 7,
 				head = "폰 단추 배치",
 				rowH = 30,
 				btnW = 66,

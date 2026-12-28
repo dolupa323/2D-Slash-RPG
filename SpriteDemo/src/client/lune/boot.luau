@@ -795,6 +795,17 @@ local function enterScene(key: string, x: number, y: number, room)
 	-- 의자(2026-12-18 S799 — chairView.luau): 이 맵에 펴 둔 의자들 · 앉은 사람의 자리(다른 사람은 othersView가 그 자리에 그린다)
 	state.chairs = require(script.Parent.chairView).new(state.view.heroLayer, state.over, state.myId)
 	state.chairs:setWho(if state.whoNext and state.whoNext.key == key then state.whoNext.roster else room.who or {})
+	state.chairs.headroom = function(x: number, y: number): number -- 그 땅 위로 막힌 칸까지의 점(열기구가 천장을 뚫지 않게 — 2026-12-29 S888)
+		local tx = math.floor(x / 16)
+		for ty = math.floor(y / 16) - 4, 0, -1 do
+			for k = tx - 1, tx + 1 do
+				if P.cell(scene, k, ty) == "#" then
+					return y - (ty + 1) * 16
+				end
+			end
+		end
+		return math.huge
+	end
 	require(script.Parent.guildHouse).attachChairs(state.chairs) -- 길드 하우스에 놓아 둔 의자(2026-12-21 S831 — 하우스가 아니면 아무것도 달지 않는다)
 	state.others.chairSeat = function(id, class, now)
 		return state.chairs:seat(id, class, now)
@@ -2832,11 +2843,11 @@ local function draw(dt: number)
 	local hx, hy = Cast.glideX(me, body.x, dt), body.y -- (텔레포트한 몸은 이미 도착해 있고 그림만 나눠 따라간다 — 2026-12-27 S869)
 	local glideX = hx
 	-- 의자(2026-12-18 S799 — chairView.luau): 앉아 있으면 그 자리에 서기 모습으로 · 의자가 보는 쪽으로(앉은 동안 탈것은 감춘다 — 서버가 내린다)
-	local seatX, seatY, seatD = nil, nil, nil
+	local seatX, seatY, seatD, seatX0 = nil, nil, nil, nil
 	if state.chairs and not state.dead and not sk then
-		seatX, seatY, seatD = state.chairs:seat(state.myId, state.who, state.now)
+		seatX, seatY, seatD, seatX0 = state.chairs:seat(state.myId, state.who, state.now)
 	end
-	state.seatX = seatX -- (내 이름표를 그 자리 아래로)
+	state.seatX = seatX0 or seatX -- (내 이름표를 그 자리 아래로)
 	state.actor.seated = seatX ~= nil -- (앉은 동안 직업 게이지를 그리지 않는다 — 킷의 g.sitting · 2026-12-22 S839)
 	if state.ride then
 		-- (맞음은 뺐다 — 2026-12-03 플레이어 제보 「쿠폰으로 받은 펫이 공격받으면 사라졌다 생겼다 해요」: 맞을 때마다 0.25초 탈것을 감추고 영웅을 땅에 세워 깜빡여 보였다. 이제 탄 채 맞은 깜빡임만)
@@ -2975,6 +2986,7 @@ local function draw(dt: number)
 		end
 		if state.ride then
 			state.ride:setZ(z)
+			state.ride:setVeil(1, ViewOpts.petVeil()) -- (설정의 「펫」 — 2026-12-29 S888)
 		end
 	end
 	if state.chairs then
@@ -2987,7 +2999,7 @@ local function draw(dt: number)
 				return o.sprite.label.ZIndex, o.sprite
 			end
 			return nil, nil
-		end, CineView.hideTags(), ViewOpts.veil())
+		end, CineView.hideTags(), ViewOpts.veil(), ViewOpts.fx)
 		-- PC: 같이 앉을 수 있는 빈 자리 곁이면 그 자리 위에 「↑ 같이 앉기」(폰은 상호작용 단추의 글 — actKind)
 		local owner, k = nil, nil
 		if not Touch.on and body.ground and not state.dead then
@@ -3060,6 +3072,7 @@ local function draw(dt: number)
 		end
 	end
 	Cast.speed = tonumber(Stage.gui:GetAttribute("FxSpeed")) or 1 -- 확인용: PlayerGui.LuneStage의 속성 FxSpeed(예: 0.05)로 이펙트를 느리게 돌려 본다
+	cast.summonVeil = ViewOpts.summonVeil() -- (설정의 「소환수」 — 2026-12-29 S888)
 	cast:update(dt)
 	cast:draw()
 	-- 캐시 무기의 피어오르는 점(2026-10-23): 내 영웅 · 다른 사람들의 그림(그린 뒤)

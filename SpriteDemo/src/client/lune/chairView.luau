@@ -32,6 +32,35 @@ local BOARD_INK = Color3.fromRGB(62, 255, 215) -- 전광판의 글(게임의 민
 local COMIC_INK = Color3.fromRGB(40, 34, 48) -- 만화 액자의 말풍선 글(흰 말풍선 위)
 local HINT_UP = 30 -- 「↑ 같이 앉기」를 빈 자리의 발에서 띄우는 높이(게임의 점 — 영웅의 머리 위쯤)
 
+-- 열기구의 오르내림(2026-12-29 S888 사용자 "열기구 좀 위아래 고저차 좀더 높게 왔다갔다하는 재미있는느낌으로" — 자료 design/chair.js의 lift): 앉은 지 t초 → 옆으로 · 위로 옮긴 점(정수) · 따라다니는 그림
+--  구름 위에서 움츠렸다 → 치솟아 → 꼭대기에서 둥실 → 흔들흔들 내려와 → 구름 위에서 두 번 튄다. high = 이 자리에서 오를 수 있는 높이(천장이 낮으면 줄어든다)
+local LAND_U = 0.84 -- 한 바퀴에서 내려앉는 때(구름이 튄다)
+local function liftAt(L: any, t: number, high: number): (number, number, string)
+	local u = (t % L.period) / L.period
+	local x, y, mode = 0, 0, "ride"
+	if u < 0.07 then
+		y, mode = -2.5 * math.sin(math.pi * u / 0.07), "boost"
+	elseif u < 0.34 then
+		local k = (u - 0.07) / 0.27
+		x, y, mode = 2 * math.sin(k * 9), high * (k * k * (3 - 2 * k) * 0.35 + (1 - (1 - k) ^ 3) * 0.65), "boost"
+	elseif u < 0.46 then
+		local k = (u - 0.34) / 0.12
+		x, y = 2 * math.sin(math.pi * k), high + 3 * math.sin(math.pi * 2 * k)
+	elseif u < LAND_U then
+		local k = (u - 0.46) / (LAND_U - 0.46)
+		x = L.sway * math.sin(k * math.pi * 4) * (1 - k * 0.45)
+		y = high * (1 - (k * 0.55 + k * k * (3 - 2 * k) * 0.45)) + 3 * math.sin(k * math.pi * 8) * (1 - k)
+	elseif u < 0.93 then
+		local k = (u - LAND_U) / (0.93 - LAND_U)
+		y = math.min(L.hop[1], high) * 4 * k * (1 - k) -- (천장이 낮으면 튀는 높이도 그만큼)
+	else
+		local k = (u - 0.93) / 0.07
+		y = math.min(L.hop[2], high) * 4 * k * (1 - k)
+	end
+	return math.floor(x + 0.5), math.floor(y + L.base + 0.5), mode
+end
+ChairView.liftAt = liftAt -- (시험이 본다)
+
 local function keyOf(owner: any, c: any, k: number): string
 	return tostring(owner) .. ":" .. tostring(c.t) .. ":" .. tostring(k)
 end
@@ -61,6 +90,8 @@ function ChairView.new(layer: Instance, over: Instance, myId: any)
 	self.hint = nil -- 「↑ 같이 앉기」 글
 	self.placed = {} -- [열쇠] = 놓아 둔 의자(길드 하우스 — 아래 setPlaced · 2026-12-21 S831)
 	self.roster = {} -- 마지막으로 받은 사람 목록(놓아 둔 의자가 바뀌면 자리를 다시 읽는다)
+	self.lifts = {} -- 떠오르는 의자 [주인] = { t = 편 때(서버의 것), t0 = 화면에서 앉은 때, high }(아래 lift — 2026-12-29 S888)
+	self.headroom = nil -- (x, y) → 그 땅 위로 막힌 칸까지의 점(boot가 단다 — 낮은 천장에서는 덜 오른다)
 	self.sands = {} -- 모래시계에 앉은 사람 [사람] = { key = 자리의 열쇠, t0 = 앉은 때, sand? }(아래 melt · stepSands — 2026-12-26 S861)
 	self.puffs = {} -- 일어난 뒤 몸으로 모이는 알갱이(잠깐)
 	self.ghost = nil -- 하우스 꾸미기에서 든 의자의 비친 모습 { id, sprite }(아래 preview · 2026-12-22 S842)
@@ -158,8 +189,50 @@ function ChairView:stepSands(now: number, zOf: (any) -> (number?, any?))
 	end
 end
 
+-- 그 의자가 지금 얼마나 떠 있는가(옆 · 위 — 세계의 점 · 의자가 보는 쪽까지 셈한 것) · 따라다니는 그림 · 앉은 지 몇 초. 아무도 앉지 않았거나 떠오르지 않는 의자면 0, 0
+function ChairView:lift(owner: any, now: number): (number, number, string?, number)
+	local c = self.recs[owner]
+	local L = c and BY[c.id].lift
+	if not L then
+		return 0, 0, nil, 0
+	end
+	local sat = false
+	for _, uid in c.s do
+		sat = sat or (uid ~= 0 and uid ~= nil and uid ~= false)
+	end
+	if not sat then
+		self.lifts[owner] = nil
+		return 0, 0, nil, 0
+	end
+	local s = self.lifts[owner]
+	if not s or s.t ~= c.t then
+		local room = if self.headroom then self.headroom(c.x, c.y) else math.huge
+		s = { t = c.t, t0 = now, high = math.clamp(room - L.top - L.base, 0, L.high) }
+		self.lifts[owner] = s
+	end
+	local x, y, mode = liftAt(L, math.max(0, now - s.t0), s.high)
+	return if c.d == -1 then -x else x, y, mode, math.max(0, now - s.t0)
+end
+
+-- 레전드리 의자의 이펙트(2026-12-29 S888 — 자료의 fx = chars의 그림 이름): 뒤 겹은 의자 그림보다 먼저 만든다(같은 층에서 뒤에 놓인다)
+local FX_FRONT = { "front", "ride", "land" }
+local function hideFx(v)
+	if v.fxBack then
+		v.fxBack.label.Visible = false
+	end
+	for _, sp in v.fx or {} do
+		sp.label.Visible = false
+	end
+end
+
 local function dropView(v)
 	v.sprite:destroy()
+	if v.fxBack then
+		v.fxBack:destroy()
+	end
+	for _, sp in v.fx or {} do
+		sp:destroy()
+	end
 	if v.front then
 		v.front:destroy()
 	end
@@ -243,8 +316,9 @@ function ChairView:leave()
 	end
 end
 
+-- (넷째 = 떠오르는 의자에서 옆으로 흔들리기 전의 가로 — 이름표는 흔들리지 않는다: 2026-12-29 S888)
 -- 그 사람이 앉은 자리의 영웅 기준점(세계의 점)과 보는 쪽 — 앉지 않았으면 nil. class = 직업(heroX — 다섯 직업의 발 가운데가 다르다)
-function ChairView:seat(uid: any, class: string?, now: number): (number?, number?, number?)
+function ChairView:seat(uid: any, class: string?, now: number): (number?, number?, number?, number?)
 	local a = self.seatOf[uid]
 	if not a or self:folded(a.owner) or (uid == self.myId and self.gone ~= nil) then
 		return nil, nil, nil
@@ -261,12 +335,14 @@ function ChairView:seat(uid: any, class: string?, now: number): (number?, number
 	-- 보는 쪽(2026-12-22 S838 사용자 "그랜드 피아노 의자 앉으면 플레이어 반대로 앉아있다 방향이 피아노를 치는 방향으로 앉아야지"): 의자의 자료에 face = -1이면 의자가 보는 쪽의 반대를 본다
 	--  (자리는 그대로 — 직업의 가로 고침 heroX만 사람이 보는 쪽을 따라 뒤집힌다: 그 값은 「오른쪽을 볼 때 발 가운데가 벗어난 만큼」이다)
 	local fd = if q.face == -1 then -d else d
-	return c.x + (st.x + dx - q.foot[1]) * d + (CH.heroX[class or ""] or 0) * fd, c.y + (st.y + 1 + dy - q.foot[2]), fd
+	local lx, ly = self:lift(a.owner, now)
+	local x0 = c.x + (st.x + dx - q.foot[1]) * d + (CH.heroX[class or ""] or 0) * fd
+	return x0 + lx, c.y + (st.y + 1 + dy - q.foot[2]) - ly, fd, x0
 end
 
 -- 그 사람이 앉은 의자의 땅(이름표를 그 자리 아래에 — 세계의 점): 자리의 가로 · 의자의 발 줄
 function ChairView:tagAt(uid: any, class: string?, now: number): (number?, number?)
-	local hx = self:seat(uid, class, now)
+	local _, _, _, hx = self:seat(uid, class, now)
 	local a = self.seatOf[uid]
 	if not hx or not a then
 		return nil, nil
@@ -376,15 +452,25 @@ end
 
 -- 매 장면: 의자 그림 · 앞판 · 글. zOf(사람) = 그 사람의 영웅 층(그려지지 않은 사람은 nil) · hideText = 장면의 암전 · 큰 그림 동안 글을 숨긴다
 -- veil = 다른 사람을 얼마나 진하게(1 = 그대로): 남이 앉은 의자도 그만큼 비친다 · 내가 같이 앉은 의자 · 빈 의자 · 모래시계(모래는 따로 그린다)는 그대로(2026-12-29 S885)
-function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?, veil: number?)
+-- showFx = 남이 앉은 의자의 이펙트도 그리는가(설정의 「다른 사람의 스킬 효과」 — 끄면 내가 앉은 의자의 것만: 2026-12-29 S888)
+function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?, veil: number?, showFx: boolean?)
 	self.born = self.born or now -- (이 맵의 첫 장면 — 아래 melt)
 	for owner, c in self.recs do
 		local q = BY[c.id]
 		local v = self.views[owner]
 		if not v then
-			v = { id = c.id, t = c.t, sprite = Sprite.new(self.layer, c.id, 1), front = nil, lines = nil }
+			local fxBack = if q.fx and Sprite.has(q.fx) then Sprite.new(self.layer, q.fx, 1) else nil -- (의자 그림보다 먼저)
+			v = { id = c.id, t = c.t, sprite = Sprite.new(self.layer, c.id, 1), front = nil, lines = nil, fxBack = fxBack, fx = nil }
 			if q.front then
 				v.front = Sprite.new(self.layer, c.id, 1)
+			end
+			if fxBack then
+				v.fx = {}
+				for _, name in FX_FRONT do
+					if fxBack.char.clips[name] then
+						v.fx[name] = Sprite.new(self.layer, q.fx, 1)
+					end
+				end
 			end
 			self.views[owner] = v
 		end
@@ -393,6 +479,7 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 			if v.front then
 				v.front.label.Visible = false
 			end
+			hideFx(v)
 			for _, line in v.lines or {} do
 				line.label:show(false)
 			end
@@ -424,22 +511,65 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 			if v.front then
 				v.front.label.ImageTransparency = t
 			end
+			if v.fxBack then
+				v.fxBack.label.ImageTransparency = t
+			end
+			for _, sp in v.fx or {} do
+				sp.label.ImageTransparency = t
+			end
 		end
+		local lx, ly, ride, since = self:lift(owner, now) -- (떠오르는 의자 — 앉은 사람의 자리도 같은 만큼: seat)
 		local f = frameOf(q, now)
 		local d = if c.d == -1 then -1 else 1
 		if q.sand and sat then
 			v.sprite:set("empty", 1, c.x, c.y, d) -- 모래시계에 사람이 있다: 빈 유리(모래는 stepSands — 2026-12-26 S861)
 		else
-			v.sprite:set("idle", f, c.x, c.y, d)
+			v.sprite:set("idle", f, c.x + lx, c.y - ly, d)
 		end
 		if v.front then
 			if v.front.label.ZIndex ~= hi + 1 then
 				v.front.label.ZIndex = hi + 1
 			end
-			v.front:set("front", f, c.x, c.y, d)
+			v.front:set("front", f, c.x + lx, c.y - ly, d)
+		end
+		if v.fxBack then
+			if sat and (mine or showFx ~= false) then
+				local char = v.fxBack.char
+				if v.fxBack.label.ZIndex ~= back then
+					v.fxBack.label.ZIndex = back
+				end
+				v.fxBack:set("back", Sprite.frameAt(char, "back", now, false), c.x, c.y, d)
+				for name, sp in v.fx do
+					if sp.label.ZIndex ~= hi + 1 then
+						sp.label.ZIndex = hi + 1
+					end
+					if name == "front" then
+						sp:set("front", Sprite.frameAt(char, "front", now, false), c.x, c.y, d)
+					elseif name == "ride" and ride then
+						sp.cutY = c.y -- (땅속으로는 떨어지지 않는다)
+						sp:set(ride, Sprite.frameAt(char, ride, now, false), c.x + lx, c.y - ly, d)
+					elseif name == "land" and ride then
+						-- 앉는 순간과 내려앉을 때마다 구름이 한 번 튄다
+						local clip = char.clips.land
+						local n = math.floor(math.min(since, (since - LAND_U * q.lift.period) % q.lift.period) * clip.fps) + 1
+						if n <= #clip.frames then
+							sp:set("land", n, c.x, c.y, d)
+						else
+							sp.label.Visible = false
+						end
+					end
+				end
+			else
+				hideFx(v)
+			end
 		end
 		if q.board or q.comic then
 			placeText(self, v, q, c, not hideText)
+		end
+	end
+	for owner in self.lifts do
+		if not self.recs[owner] then
+			self.lifts[owner] = nil
 		end
 	end
 	for owner, v in self.views do

@@ -181,13 +181,14 @@ function RideView:setZ(z: number)
 		e:setZ(z)
 	end
 end
-function RideView:setVeil(v: number)
-	local t = 1 - v
+-- petV = 펫만 따로 더 흐리게(설정의 「펫」 — 내 것도: 2026-12-29 S888)
+function RideView:setVeil(v: number, petV: number?)
+	local t, pt = 1 - v, 1 - v * (petV or 1)
 	dim(self.mount, t)
 	dim(self.front, t)
-	dim(self.pet, t)
+	dim(self.pet, pt)
 	for _, e in self.extra do
-		dim(e.pet, t)
+		dim(e.pet, pt)
 	end
 end
 

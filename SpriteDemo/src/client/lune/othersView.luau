@@ -241,6 +241,7 @@ end
 function Others:update(now: number, party)
 	local dt = math.clamp(now - self.last, 0, 0.1)
 	self.last = now
+	local petVeil = ViewOpts.petVeil()
 	local veil = ViewOpts.veil() -- 다른 사람을 얼마나 진하게(2026-12-29 S885 — 몸은 cast.luau의 look이 입힌다)
 	if self.fx then
 		self.fx.ghostK = veil
@@ -310,17 +311,17 @@ function Others:update(now: number, party)
 			onRung = onRung or (math.abs(o.x - l.x) <= 1 and o.y > l.top + 0.5 and o.y < l.bottom - 0.5)
 		end
 		-- 의자(2026-12-18 S799 — chairView.luau): 앉은 사람은 의자의 자리에 서기 모습으로 · 의자가 보는 쪽으로(앉으면 서버가 탈것에서 내린다 — 명단이 늦게 와도 탈것은 감춘다)
-		local cx, cy, cd = nil, nil, nil
+		local cx, cy, cd, cx0 = nil, nil, nil, nil
 		if self.chairSeat and o.alive and not act then
-			cx, cy, cd = self.chairSeat(id, o.class, now)
+			cx, cy, cd, cx0 = self.chairSeat(id, o.class, now)
 		end
 		local rx, ry, rs = o.rv:update(now, dt, o.x, o.y, o.dir, now - o.moveT < 0.25, now - o.airT < 0.25, onRung or act ~= nil or not o.alive or cx ~= nil)
-		o.rv:setVeil(veil)
+		o.rv:setVeil(veil, petVeil)
 		if cx then
 			hx, hy = cx, cy
 			clip, frame = "idle", Sprite.frameAt(char, "idle", now + (id % 7) * 0.3, false)
 		end
-		o.seatX = cx -- (이름표를 그 자리 아래로 — tags())
+		o.seatX = cx0 or cx -- (이름표를 그 자리 아래로 — tags())
 		if rx then
 			hx, hy = rx, ry
 			clip, frame = "idle", Sprite.frameAt(char, "idle", now + (id % 7) * 0.3, false)

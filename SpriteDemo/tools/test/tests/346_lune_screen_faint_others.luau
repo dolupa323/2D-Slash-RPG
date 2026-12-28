@@ -93,11 +93,13 @@ local function count(t): number
 	end
 	return n
 end
--- 소환수(그림판 pics)의 비침 가운데 가장 진한 것
+-- 리퍼의 소환수(그림판 pics의 rs_* — 그 공격 그림 rq_*는 스킬 효과라 세지 않는다)의 비침 가운데 가장 진한 것
 local function summon(): number
 	local best = 1
 	for i = 1, state.cast.picN do
-		best = math.min(best, state.cast.pics[i].label.ImageTransparency)
+		if state.cast.pics[i].who:sub(1, 3) == "rs_" then
+			best = math.min(best, state.cast.pics[i].label.ImageTransparency)
+		end
 	end
 	return best
 end
@@ -111,18 +113,27 @@ expect(sum0 < 0.4, "리퍼의 소환수가 나와 있다 " .. sum0)
 -- ① 창의 단추
 Windows.open("sound", nil, true)
 rig.run(0.4)
-local function press(text: string): boolean
+-- row = 같은 이름의 단추 가운데 위에서 몇째 줄(1 = 다른 사람의 캐릭터 · 2 = 펫 · 3 = 소환수 — S888)
+local function press(text: string, row: number?): boolean
+	local at = {}
 	for fr, t in g.creq("Client/modules/ui/pixelText").Texts() do
 		if t == text and fr.Parent then
 			local ok, l = pcall(rig.layout, fr)
 			if ok and l.ax > 0 then
-				rig.press(l.ax + 4, l.ay + 4)
-				rig.run(0.5)
-				return true
+				table.insert(at, l)
 			end
 		end
 	end
-	return false
+	table.sort(at, function(a, b)
+		return a.ay < b.ay
+	end)
+	local l = at[row or 1]
+	if not l then
+		return false
+	end
+	rig.press(l.ax + 4, l.ay + 4)
+	rig.run(0.5)
+	return true
 end
 for step, name in { "흐리게", "더 흐리게" } do
 	expect(press(name), "단추 「" .. name .. "」를 눌렀다")
@@ -187,5 +198,58 @@ eq(state.sprite.label.ZIndex, RideView.Z.me, "내 캐릭터의 층도 처음과 
 eq(z1.reaper, z0.reaper, "다른 사람의 층은 바뀐 적이 없다")
 cast(1, "rp_ghost2") -- (앞의 소환수는 시간이 다 됐을 수 있다 — 다시 부른다)
 expect(near(summon(), sum0), ("소환수도 처음과 같다 %.2f(처음 %.2f)"):format(summon(), sum0))
+-- ⑤ 「펫」 · 「소환수」(2026-12-29 S888 사용자 "그리고 옵션에서 펫이랑, 소환수도 투명도 조절할수있게해줘"): 내 것까지 · 저마다 따로
+for step, name in { "흐리게", "더 흐리게" } do
+	expect(press(name, 2), "「펫」 줄의 「" .. name .. "」를 눌렀다")
+	eq(ViewOpts.pets, step, name .. ": 펫 설정")
+	eq(ViewOpts.others, 0, name .. ": 다른 사람의 캐릭터 설정은 그대로")
+	eq(ViewOpts.summons, 0, name .. ": 소환수 설정은 그대로")
+	local v = ViewOpts.petVeil()
+	rig.run(1)
+	eq(World.session(ME).acct.sound.pets, step, name .. ": 펫 설정이 저장된다")
+	local ot, mn = look()
+	for _, T in { ot, mn } do
+		for k, t in T do
+			local want = if k:find("펫") then 1 - v else 0
+			expect(near(t, want), ("펫 %s: %s 비침 %.2f(기대 %.2f)"):format(name, k, t, want))
+		end
+	end
+	expect(near(summon(), sum0), name .. ": 소환수는 그대로 " .. summon())
+end
+expect(press("그대로", 2), "펫을 그대로로")
+cast(1, "rp_ghost2")
+for step, name in { "흐리게", "더 흐리게" } do
+	expect(press(name, 3), "「소환수」 줄의 「" .. name .. "」를 눌렀다")
+	eq(ViewOpts.summons, step, name .. ": 소환수 설정")
+	eq(ViewOpts.pets, 0, name .. ": 펫 설정은 그대로")
+	local v = ViewOpts.summonVeil()
+	rig.run(1)
+	eq(World.session(ME).acct.sound.summons, step, name .. ": 소환수 설정이 저장된다")
+	expect(near(1 - summon(), (1 - sum0) * v), ("소환수 %s: %.2f → %.2f"):format(name, 1 - sum0, 1 - summon()))
+	local ot, mn = look()
+	for _, T in { ot, mn } do
+		for k, t in T do
+			expect(near(t, 0), ("소환수 %s: %s는 그대로 %.2f"):format(name, k, t))
+		end
+	end
+end
+-- 둘을 함께 켜면 더 옅은 쪽이 아니라 곱해진다(그래도 보인다) · 저장하는 표
+expect(press("흐리게", 1) and press("흐리게", 2), "다른 사람 + 펫 흐리게")
+rig.run(1)
+do
+	local ot, mn = look()
+	expect(ot["reaper 펫"] > ot["reaper 몸"] - 0.011 and ot["reaper 펫"] < 0.95, ("다른 사람의 펫은 몸보다 진하지 않고 사라지지도 않는다 %.2f"):format(ot["reaper 펫"]))
+	expect(near(mn["내 펫"], 1 - ViewOpts.petVeil()) and near(mn["내 몸"], 0), "내 펫은 펫 설정만큼 · 내 몸은 그대로")
+	local pk = ViewOpts.into({ music = 5, sfx = 5, on = true })
+	local cl = Account.cleanSound(pk)
+	expect(cl.others == 1 and cl.pets == 1 and cl.summons == 2, "세 설정이 저마다 실린다")
+	pk.pets, pk.summons = 9, "x"
+	cl = Account.cleanSound(pk)
+	expect(cl ~= nil and cl.pets == nil and cl.summons == nil and cl.others == 1, "모르는 값은 버린다")
+end
+for row = 1, 3 do
+	expect(press("그대로", row), row .. "째 줄을 그대로로")
+end
+eq(ViewOpts.others + ViewOpts.pets + ViewOpts.summons, 0, "모두 그대로")
 closeAll()
 eq(#rig.order, 0, "화면 오류가 없다 " .. tostring(rig.order[1]))

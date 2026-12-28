@@ -12232,6 +12232,8 @@ return {
 		["그대로"] = "Normal",
 		["흐리게"] = "Tenue",
 		["더 흐리게"] = "Más tenue",
+		["소환수"] = "Invocaciones",
+		["높이 떠올랐다가 흔들흔들 내려온다"] = "Se eleva muy alto y baja meciéndose",
 		["보라 오리"] = "Pato Morado",
 		["나비넥타이를 맨 커다란 보라 오리 — 등에 금빛 안장 · 활짝 웃는 부리"] = "Un gran pato morado con pajarita: silla dorada en el lomo y un pico muy sonriente",
 		["누적 접속 #만 기념 쿠폰으로 받은 탈것 — 걷는 빠르기 그대로"] = "Montura del cupón de #10K visitas: misma velocidad que caminando",

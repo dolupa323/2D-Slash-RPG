@@ -243,6 +243,15 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 	elseif c.fw then
 		ox, oy = 0, c.fh / 2
 	end
+	-- 이 줄 아래(세계의 y)는 그리지 않는다(cutY — 열기구를 따라다니는 별가루가 땅속까지 떨어지지 않게: chairView.luau · 2026-12-29 S888 · 제 크기로 그리는 그림에만)
+	if self.cutY then
+		h -= math.max(0, py - oy + dy + h - self.cutY)
+		if h <= 0 then
+			label.Visible = false
+			self.lastF = nil
+			return
+		end
+	end
 	-- 고운 그림(c.k — 스토리 보스: 사용자가 만든 동작 그림을 받은 화소 그대로 싣고 작게 그린다. k = 그림 한 화소가 세계의 몇 점인가):
 	--  부드럽게 줄여 그리고(도트 그림은 점이 또렷하게 — Pixelated) 자리와 크기를 점의 소수 자리까지 둔다. 사용자 2026-10-11: "게임에서 표현되어지는 크기를 줄이라는거에요 스프라이트를 건드리라는게아니라"
 	local fine = c.k ~= nil

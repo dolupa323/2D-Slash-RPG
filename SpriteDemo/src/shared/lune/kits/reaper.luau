@@ -626,9 +626,9 @@ local function drawSummon(g, p)
 	if f and f.lead == p then -- 합쳐진 몸(사자 같은 검은 짐승 rs_beast — 설계 BUFFS.rp_hour.body)
 		local a = (FUSE.alpha or 0.7) * min(1, (g.clock - f.at) / FUSE_IN)
 		if f.sw > 0 then
-			g.spriteOf(FUSE.look, "atk", min(FUSE.atkN - 1, floor((fuseSw() - f.sw) * FUSE.atkFps)), R(p.x), R(p.y) - FUSE.hy, p.face, { scale = FUSE.scale, alpha = a, back = true })
+			g.spriteOf(FUSE.look, "atk", min(FUSE.atkN - 1, floor((fuseSw() - f.sw) * FUSE.atkFps)), R(p.x), R(p.y) - FUSE.hy, p.face, { scale = FUSE.scale, alpha = a, back = true, summon = true })
 		else
-			g.spriteOf(FUSE.look, "idle", floor(g.clock * FUSE.idleFps) % FUSE.idleN, R(p.x), R(p.y) - FUSE.hy + R(sin(g.clock * 2.4) * 2), p.face, { scale = FUSE.scale, alpha = a, back = true })
+			g.spriteOf(FUSE.look, "idle", floor(g.clock * FUSE.idleFps) % FUSE.idleN, R(p.x), R(p.y) - FUSE.hy + R(sin(g.clock * 2.4) * 2), p.face, { scale = FUSE.scale, alpha = a, back = true, summon = true })
 		end
 	end
 	if fz >= 1 then
@@ -637,9 +637,9 @@ local function drawSummon(g, p)
 	k *= 1 - fz
 	local bob = if p.sw > 0 then 0 else R(sin(g.clock * 2.4 + p.ph) * 1.5) -- (둥실 떠 있다)
 	if p.sw > 0 then
-		g.spriteOf(S.look, "atk", min(S.atkN - 1, floor((sumSw(S) - p.sw) * S.atkFps)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true })
+		g.spriteOf(S.look, "atk", min(S.atkN - 1, floor((sumSw(S) - p.sw) * S.atkFps)), R(p.x), R(p.y) - S.hy, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true, summon = true })
 	else
-		g.spriteOf(S.look, "idle", floor(p.t * S.idleFps) % S.idleN, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true }) -- (back = 리퍼의 탈것 뒤 — 2026-12-04 S613: 전에는 영웅 바로 앞이었다)
+		g.spriteOf(S.look, "idle", floor(p.t * S.idleFps) % S.idleN, R(p.x), R(p.y) - S.hy + bob, p.face, { scale = S.scale, alpha = (S.alpha or 0.95) * k, back = true, summon = true }) -- (back = 리퍼의 탈것 뒤 — 2026-12-04 S613: 전에는 영웅 바로 앞이었다)
 	end
 end
 -- 그 소환수를 부른다(left = 서버가 알린 남은 초 — 없으면 방금 쓴 것: 지속 x 넋의 그릇). 이미 나와 있으면 지속만 새로
