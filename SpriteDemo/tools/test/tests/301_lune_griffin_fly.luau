@@ -14,7 +14,7 @@ local DT = 1 / 60
 local T = G.TILE
 
 -- ① 자료
-local GRIFFIN = { mount_top200_griffin = true, mount_top200_griffin_s = true, mount_top200_griffin_b = true, mount_top200_griffin_r = true, mount_top200_griffin_p = true }
+local GRIFFIN = { mount_top200_griffin = true, mount_top200_griffin_s = true, mount_top200_griffin_b = true, mount_top200_griffin_r = true, mount_top200_griffin_p = true, mount_remnant = true } -- (mount_remnant = 하드 잔재의 탈것 「되살아난 잔재」 — 2026-12-30 S910)
 local FM = nil
 local seen = 0
 for _, m in RIDE.mounts do
@@ -42,7 +42,7 @@ for _, m in RIDE.mounts do
 		expect(m.fly == nil, m.id .. ": 나는 탈것이 아니다")
 	end
 end
-eq(seen, 5, "그리폰 금 · 은 · 동 · 루비 · 사파이어")
+eq(seen, 6, "그리폰 금 · 은 · 동 · 루비 · 사파이어 · 되살아난 잔재")
 expect(typeof(RIDE.mountFly) == "table", "나는 탈것의 기본값(mountFly)")
 FM = FM or { rise = 110, sink = 140, top = 64 }
 

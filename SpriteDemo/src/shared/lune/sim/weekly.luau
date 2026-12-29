@@ -224,6 +224,10 @@ function Weekly.payLines(b, mode: string): ({ string }, number)
 	local fireWord = (words.payGear and pick and words.payGear[pick]) or words.payFireheart
 	table.insert(out, if u and also and words.payTwo then Format.fill(words.payTwo, { item = u.name, more = also.name }) elseif u and fire and fireWord then Format.fill(fireWord, { item = u.name }) elseif u then Format.fill(words.payDrop, { item = u.name, part = SLOTNAME[u.slot] }) elseif hardDrop then words.payHardOnly else "")
 	local itemAt = #out
+	local ride = if p.ride and words.payRide then Weekly.rideDef(p.ride.id) else nil -- 보스의 탈것(S910): 장신구 줄 다음 줄에
+	if ride then
+		table.insert(out, Format.fill(words.payRide, { item = ride.name }))
+	end
 	-- 장신구 줄 바로 아래 = 젬(빈 줄을 사이에 두지 않는다 — 모두 네 줄 · 2026-12-22 S840 사용자 "보스보상 보여주는 ui에서 젬 지급 안적혀있는거 수정했어?" — sim/gem.luau weeklyInfo · 공방 design/gem.js drop.weekly):
 	--  그 난이도의 상자에서 나오면 「Lv.1 젬 2개씩(드롭률만큼 더)」 · 하드에서만 나오는 보스의 노말이면 「젬은 하드에서만 나온다」 · 그 밖은 빈 줄
 	local Gem = require(script.Parent.gem)
@@ -257,6 +261,25 @@ function Weekly.roll(b, mode: string, rng, pct: number?, mul: number?)
 	local p = b and b.pay and b.pay[mode]
 	if p and p.drop and Items.unique(p.drop.u) and rng:NextNumber(0, 100) < (pct or p.drop.pct * (mul or 1)) then
 		return Items.makeUnique(p.drop.u)
+	end
+	return nil
+end
+
+-- 보스의 탈것(2026-12-30 S910 — design/weekboss.js pay.<난이도>.ride { id, chance }): 상자 하나에 한 번 굴린다(파티 보상 — 이름 붙은 장비와 같다) → 나온 탈것의 이름표 | nil
+--  chance = 확률 그대로(0.0001 = 1만 번에 한 번) x mul(파티에서 가장 높은 드롭률) · pct = 관리자가 시험으로 걸어 둔 확률(%)
+function Weekly.rollRide(b, mode: string, rng, pct: number?, mul: number?): string?
+	local p = b and b.pay and b.pay[mode]
+	local r = p and p.ride
+	if typeof(r) ~= "table" or typeof(r.id) ~= "string" then
+		return nil
+	end
+	return if rng:NextNumber() < (if pct then pct / 100 else r.chance * (mul or 1)) then r.id else nil
+end
+function Weekly.rideDef(id: any)
+	for _, m in require(script.Parent.Parent.data["ride.generated"]).mounts do
+		if m.id == id then
+			return m
+		end
 	end
 	return nil
 end
@@ -751,13 +774,18 @@ function Weekly.openBox(room, rng)
 			end
 		end
 	end
+	-- 보스의 탈것(S910 — 맨 뒤에 굴린다: 다른 것의 난수 차례를 바꾸지 않게). 먼저 주운 사람의 계정에(server rewardRoom.luau ridePay)
+	local ride = if p then Weekly.rideDef(Weekly.rollRide(b, bx.mode, rng, bx.test, bx.mul)) else nil
+	if ride then
+		drop({ kind = "ride", ride = ride.id, amount = 1, name = ride.name, icon = "ride_" .. ride.id, rare = true })
+	end
 	return list, item
 end
 
 -- 머무는 시간이 다 됐다 · 방이 닫힌다: 아직 줍지 않은 것 — 달가루 · 달돈 덩이 = 받을 사람 모두에게(사람마다 합) · 장비 = 목록으로(서버가 받을 사람 가운데 하나의 가방에).
 --  방의 떨어진 것은 비운다. 돌려주는 것: { dust, money, items = { 장비 … } }(받을 사람마다 같은 dust · money)
 function Weekly.boxLeft(room)
-	local out = { dust = 0, money = 0, items = {}, goods = {}, own = {} } -- goods = { { id, n } … }(소비 아이템 — 받을 사람마다 같은 수) · own = { { owner, item } … }(그 사람만의 것 — 룬)
+	local out = { dust = 0, money = 0, items = {}, goods = {}, own = {}, rides = {} } -- rides = 줍지 않은 탈것의 이름표들(S910) · goods = { { id, n } … }(소비 아이템 — 받을 사람마다 같은 수) · own = { { owner, item } … }(그 사람만의 것 — 룬)
 	if not room.box then
 		return out
 	end
@@ -772,6 +800,8 @@ function Weekly.boxLeft(room)
 				table.insert(out.own, { owner = d.owner, item = d.item }) -- (그 사람의 룬 — 2026-12-16 S792: 다른 사람에게 가지 않는다)
 			elseif d.kind == "gear" then
 				table.insert(out.items, d.item)
+			elseif d.kind == "ride" then
+				table.insert(out.rides, d.ride)
 			elseif d.kind == "goods" then
 				local i = goodsAt[d.goods]
 				if not i then

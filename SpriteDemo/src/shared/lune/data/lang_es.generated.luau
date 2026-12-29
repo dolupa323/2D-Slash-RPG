@@ -12397,5 +12397,11 @@ return {
 		["길드 마크는 길드장과 부길드장이 고른다"] = "Solo el líder y los oficiales eligen el emblema",
 		["「나누기」를 고르면 둘째 색을 쓴다"] = "Se usa al elegir Dividir",
 		["바탕이 없으면 무늬 색만 쓴다"] = "Sin base no se usa",
+		["되살아난 잔재"] = "Vestigio Renacido",
+		["하드 「검은 심장의 잔재」에게서 아주 드물게 나온다 — 자유롭게 날고 · 탄 채 대쉬"] = "Muy raro: lo deja 'Vestigio del Corazón Oscuro' en Difícil — vuela libremente y embiste montado",
+		["극히 드물게 탈것 「{item}」"] = "Rarísima vez la montura '{1}'",
+		["{boss}의 탈것이 나타났다!"] = "{1}: ¡apareció su montura!",
+		["{name} — 탈것 「{item}」 획득"] = "{1} obtuvo la montura '{2}'",
+		["이미 가진 탈것이다"] = "Ya tienes esta montura",
 	},
 }

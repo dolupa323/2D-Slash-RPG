@@ -3807,7 +3807,7 @@ local function listen()
 			taker = myId
 		end
 		if d and taker == state.myId then
-			Music.sfx(if byPet then "act_pet_pick" elseif d.kind == "gear" or d.kind == "quest" or d.kind == "goods" then "pick" else "coin") -- 내가 주웠다(펫이 물어 온 것은 펫의 소리 — 2026-12-28 S879)
+			Music.sfx(if byPet then "act_pet_pick" elseif d.kind == "gear" or d.kind == "quest" or d.kind == "goods" or d.kind == "ride" then "pick" else "coin") -- 내가 주웠다(펫이 물어 온 것은 펫의 소리 — 2026-12-28 S879)
 		end
 		if d and taker == myId then
 			if d.kind == "gear" then
@@ -3816,6 +3816,9 @@ local function listen()
 			elseif d.kind == "quest" or d.kind == "goods" then
 				state.fx:float("+" .. tostring(if typeof(amount) == "number" and amount > 1 then amount else 1) .. " " .. tostring(d.name), d.x, d.y - 18, if d.kind == "quest" then Effects.GOLD else Effects.MINT, 1.2) -- 퀘스트의 물건은 노랑 · 재료와 물약은 민트(보상의 방의 덩이는 그 수 — 2026-10-28)
 				GainLog.item(tostring(d.name), if d.kind == "quest" then Ui.COLOR.gold else nil)
+			elseif d.kind == "ride" then -- 보스의 탈것(S910): 큰 알림은 CashGot · RideDrop
+				state.fx:float("+ " .. tostring(d.name), d.x, d.y - 18, Effects.GOLD, 2.4)
+				GainLog.item(tostring(d.name), Ui.COLOR.gold)
 			elseif d.kind == "dust" then
 				state.fx:float("+" .. Format.short(amount) .. " 달가루", d.x, d.y - 18, Effects.MINT)
 				GainLog.dust(amount or 0)
@@ -5570,6 +5573,10 @@ function Boot.start()
 			-- Lv.200 순위 보상(그리폰 · 만월 왕좌 · 1 ~ 10등의 펫 — 2026-12-24 S854: 전에는 받아도 아무 글이 뜨지 않았다)
 			local W = CashWindow.WORDS
 			Guide.banner(W.giftTop or CashWindow.TITLE, Format.fill(W.gotOwn, { name = p.name }), 5)
+		elseif p and typeof(p.free) == "string" and string.sub(p.free, 1, 5) == "boss_" then
+			-- 보스의 탈것(2026-12-30 S910): 「탈것 획득」 — 가방의 캐시 탭에 들어 있다
+			local W = CashWindow.WORDS
+			Guide.banner(p.name, Format.fill(W.gotOwn, { name = p.name }), 6)
 		elseif p and not p.free then -- (쿠폰 펫 · 탈것은 쿠폰 창이 알린다 — 예전처럼 띠를 띄우지 않는다)
 			local W = CashWindow.WORDS
 			Guide.banner(CashWindow.TITLE, if key == "charx" then W.gotSlot elseif key == "pass" then W.gotPass elseif string.sub(key, 1, 4) == "pet_" or string.sub(key, 1, 6) == "mount_" then Format.fill(W.gotOwn, { name = p.name }) else Format.fill(W.got, { name = p.name }), 3)

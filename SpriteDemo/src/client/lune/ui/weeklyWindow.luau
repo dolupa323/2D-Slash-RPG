@@ -21,8 +21,17 @@ WeeklyWindow.TITLE = W.title
 WeeklyWindow.mode = "normal" -- 고른 난이도(창을 닫았다 열어도 남는다)
 WeeklyWindow.practice = false -- [격파] [연습] 가운데 연습을 골랐는가(2026-11-10 — 공방 weekboss.js practice)
 
-function WeeklyWindow.size(): (number, number)
-	return S.w, S.h
+-- 탈것이 나오는 보스(2026-12-30 S910 — pay.<난이도>.ride)는 보상이 한 줄 더 있다: 그 아래를 한 줄씩 내린다
+local function more(b): number
+	for _, p in (b and b.pay) or {} do
+		if typeof(p) == "table" and p.ride then
+			return S.payGap
+		end
+	end
+	return 0
+end
+function WeeklyWindow.size(arg: any): (number, number)
+	return S.w, S.h + more(Weekly.boss(arg) or WD.bosses[1])
 end
 
 function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
@@ -66,11 +75,12 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	Ui.text(body, W.pay, 0, S.payY, S.payLabelW, { color = C.dim })
 	-- 격파 보상 세 줄(2026-10-27 — sim/weekly.luau의 payLines · 고른 난이도마다): 달가루 · 달돈 / 첫 격파 칭호(있는 보스만 — 그림자 사수는 없다 · 10-28) / 이름 붙은 장비(하드) — 장신구 줄은 민트
 	local payRows = {}
-	for i = 1, S.payRows or 3 do -- (넷째 줄 = 젬 — 2026-12-22 S840 사용자 "보스보상 보여주는 ui에서 젬 지급 안적혀있는거 수정했어?")
+	local down = more(b)
+	for i = 1, (S.payRows or 3) + (if down > 0 then 1 else 0) do -- (넷째 줄 = 젬 — 2026-12-22 S840 사용자 "보스보상 보여주는 ui에서 젬 지급 안적혀있는거 수정했어?")
 		payRows[i] = Ui.text(body, "", S.payLabelW, S.payY + (i - 1) * S.payGap, w - S.payLabelW, { color = if i == 3 then C.accent else C.gold })
 	end
-	local noteLine = Ui.text(body, W.note, 0, S.noteY, w, { color = C.dim }) -- (연습이면 「이번 주 격파와 상관없이 · 오늘 남은 연습 n/20」)
-	Ui.text(body, W.reset, 0, S.resetY, w, { color = C.dim })
+	local noteLine = Ui.text(body, W.note, 0, S.noteY + down, w, { color = C.dim }) -- (연습이면 「이번 주 격파와 상관없이 · 오늘 남은 연습 n/20」)
+	Ui.text(body, W.reset, 0, S.resetY + down, w, { color = C.dim })
 	local bthird = math.floor((w - S.btnGap * 2) / 3) -- 단추 셋: 혼자 입장 · 파티 입장 · 파티 찾기(2026-11-05)
 	local entering = false
 	local function enter(party: boolean)
@@ -81,20 +91,20 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		ctx.weekDo("enter", b.id, WeeklyWindow.mode, party, WeeklyWindow.practice)
 		entering = false
 	end
-	local solo = Ui.button(body, W.solo, 0, S.btnY, bthird, function()
+	local solo = Ui.button(body, W.solo, 0, S.btnY + down, bthird, function()
 		enter(false)
 	end, { main = true })
 	solo.frame.Name = "Solo"
-	local party = Ui.button(body, W.party, bthird + S.btnGap, S.btnY, bthird, function()
+	local party = Ui.button(body, W.party, bthird + S.btnGap, S.btnY + down, bthird, function()
 		enter(true)
 	end)
 	party.frame.Name = "Party"
 	-- 파티 찾기(2026-11-05 — 로스트아크의 레이드 입장 창 오른쪽 아래 [파티 찾기]처럼): 이 보스의 모집 글 · 파티 대기실(넓은 창 — client/lune/ui/finderWindow.luau)
-	local finder = Ui.button(body, W.finder or "", (bthird + S.btnGap) * 2, S.btnY, w - (bthird + S.btnGap) * 2, function()
+	local finder = Ui.button(body, W.finder or "", (bthird + S.btnGap) * 2, S.btnY + down, w - (bthird + S.btnGap) * 2, function()
 		require(script.Parent.windows).open("finder", b.id)
 	end)
 	finder.frame.Name = "Finder"
-	local note = Ui.text(body, "", 0, S.footY, w, { color = C.dim })
+	local note = Ui.text(body, "", 0, S.footY + down, w, { color = C.dim })
 
 	function view.refresh()
 		local me = ctx.me()
@@ -116,9 +126,11 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 			btn:setMain(k == mode)
 		end
 		-- (그 보스만의 제한 시간 — 용암 거인 20분 · 물약 제한이 있으면 끝에 「물약 20개까지」 — 2026-11-07)
-		local infoText = Format.fill(W.modeLine, { need = m.need, lv = m.lv }) .. " · " .. Format.fill(W.time, { m = math.floor((b.time or WD.time) / 60) })
+		--  조각마다 먼저 바꿔 잇는다(S910 — 이어 붙인 글 전체가 「{…}까지」의 틀에 걸려 영문 화면이 「Until Enter Lv.165 …」로 떴다)
+		local LT = require(game:GetService("ReplicatedStorage").shared.lune.lang).t
+		local infoText = LT(Format.fill(W.modeLine, { need = m.need, lv = m.lv })) .. " · " .. LT(Format.fill(W.time, { m = math.floor((b.time or WD.time) / 60) }))
 		if typeof(b.potionCap) == "number" then
-			infoText ..= " · " .. Format.fill(W.potionCap, { n = b.potionCap })
+			infoText ..= " · " .. LT(Format.fill(W.potionCap, { n = b.potionCap }))
 		end
 		info:set(infoText)
 		local lines, itemAt = Weekly.payLines(b, mode)
@@ -136,7 +148,8 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 				-- 조각마다 먼저 바꿔 둔다(riftWindow.mobsShown과 같다 — 2026-12-10: 한국어 조각에 「 외 n가지」를 붙인 글은 사전의 틀에 없어 영문 화면에서 한국어로 남았고,
 				--  덜어 낼 때마다 새 글을 처음부터 찾았다 — 대시보드 「Script timeout」의 하나). 한국어 화면이면 Lang.t는 그대로 돌려준다
 				local Lang = require(game:GetService("ReplicatedStorage").shared.lune.lang)
-				local parts = string.split(t, " · ")
+				-- (2026-12-30 S910: 줄 전체의 번역이 있으면 그것을 나눈다 — 전에는 한국어 줄을 먼저 나눠 「아주 드물게 「달빛 비늘 훈장」」 조각이 사전에 없어 영 · 스 · 태 화면에 한국어로 떴다)
+				local parts = string.split(Lang.t(t), " · ")
 				for k, part in parts do
 					parts[k] = Lang.t(part)
 				end

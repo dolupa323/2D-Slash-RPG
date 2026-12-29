@@ -12755,5 +12755,11 @@ return {
 		["길드 마크는 길드장과 부길드장이 고른다"] = "Only the Master and Officers pick the emblem",
 		["「나누기」를 고르면 둘째 색을 쓴다"] = "Used once you pick a Split",
 		["바탕이 없으면 무늬 색만 쓴다"] = "Not used without a base",
+		["되살아난 잔재"] = "Reborn Remnant",
+		["하드 「검은 심장의 잔재」에게서 아주 드물게 나온다 — 자유롭게 날고 · 탄 채 대쉬"] = "A very rare drop from Hard 'Remnant of the Black Heart' — flies freely, dashes while ridden",
+		["극히 드물게 탈것 「{item}」"] = "Extremely rarely the mount '{1}'",
+		["{boss}의 탈것이 나타났다!"] = "{1}: its mount has appeared!",
+		["{name} — 탈것 「{item}」 획득"] = "{1} got the mount '{2}'",
+		["이미 가진 탈것이다"] = "You already own this mount",
 	},
 }

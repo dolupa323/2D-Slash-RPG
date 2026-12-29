@@ -399,7 +399,7 @@ function CashServer.rankMounts(): { string }
 end
 -- 관리 창 「순위 선물」이 넣어 보는 것(2026-12-19 S804g — 사용자 "지금 그리폰이랑 의자랑 내가 확인해볼수가 없어 나도 받아서 확인을 해봐야 될거아니야"):
 --  순위 사슴(free max · max2 · max3) + Lv.200 금 · 은 · 동 그리폰(free top200 · top200_2 · top200_3)의 탈것 이름표 · 같은 free의 의자(만월 왕좌 셋)
-local PREVIEW_FREE = { max = true, max2 = true, max3 = true, top200 = true, top200_2 = true, top200_3 = true, top200_4 = true, top200_5 = true } -- (top200_4 · 5 = 루비 · 사파이어 그리폰 — 2026-12-29 S883)
+local PREVIEW_FREE = { max = true, max2 = true, max3 = true, top200 = true, top200_2 = true, top200_3 = true, top200_4 = true, top200_5 = true, boss_firstdragon = true } -- (boss_firstdragon = 하드 잔재의 탈것 — S910: 관리자가 모습을 본다) · (top200_4 · 5 = 루비 · 사파이어 그리폰 — 2026-12-29 S883)
 function CashServer.rankGifts(): ({ string }, { string }, { string })
 	local mounts, chairs, pets = {}, {}, {}
 	for id, def in Cash.PET do
@@ -522,6 +522,24 @@ function CashServer.capGift(s): { string }
 		end)
 	end
 	return given
+end
+
+-- 보스가 떨군 탈것(2026-12-30 S910 — rewardRoom.luau ridePay): 계정에 넣고 곧바로 저장한 뒤 본인에게 알린다(CashGot). 이미 가졌거나 넣을 계정이 없으면 false
+function CashServer.bossRide(s, id: string): boolean
+	local c = s.acct and s.acct.bm
+	if not c or s.guest or not Cash.MOUNT[id] or c.mounts[id] then
+		return false
+	end
+	c.mounts[id] = true
+	c.mount = c.mount or id
+	s.dirty = true
+	if W then
+		task.spawn(function()
+			W.saveNow(s)
+			W.notify(s, id)
+		end)
+	end
+	return true
 end
 
 -- 쿠폰 기록을 지운다(관리자 — 2026-10-21 사용자: "쿠폰 기록을 초기화해줘 쿠폰등록하는것부터 영상을찍어야해"): 쓴 쿠폰을 모두 잊고 쿠폰으로만 받는 펫 · 탈것(free)을 뺀다

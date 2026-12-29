@@ -2345,8 +2345,20 @@ local SkillOps = require(script.Parent.skillOps).install(World, {
 -- 하나를 줍는다(Z 키 · 펫이 같이 쓴다 — reach = 펫이 줍는 거리) → 주운 것 / nil · 까닭
 local function pickupDrop(s, dropId: number, reach: number?, byPet: boolean?)
 	local player = s.player
+	local lying = roomOf(s.field).drops[dropId]
+	if lying and lying.kind == "ride" and World.rideHas(s, lying.ride) then -- 보스의 탈것(S910): 이미 가진 사람은 줍지 못한다(파티의 다른 사람 몫으로 남는다)
+		local have = require(lune.sim.weekly).DATA.words.rideHave
+		if not reach then
+			fire("ItemDone", player, { action = "pickup", ok = false, why = have })
+		end
+		return nil, have
+	end
 	local drop, why = roomOf(s.field):pickup(s.hero, dropId, reach)
 	if drop then
+		if drop.kind == "ride" then
+			local bx = roomOf(s.field).box
+			World.ridePay(s, drop.ride, bx and bx.boss, bx and bx.mode)
+		end
 		World.toField(s.field, "DropGone", drop.id, player.UserId, drop.amount, drop.paid, byPet or nil) -- paid = 함께 받은 사람들(보상의 방의 달가루 · 달돈 덩이 — 2026-10-28)
 		for _, id in drop.paid or {} do
 			local ps = byUser[id]
@@ -3968,6 +3980,12 @@ function World.start()
 		end
 	end)
 	-- 만렙 최초 달성(2026-10-24): 어느 서버에서 처음 만렙이 나오면 이 서버의 모두에게 축하 알림 · 레벨 판을 바로 다시 읽는다(1위 박제)
+	require(script.Parent.rideNews).start(function(news) -- 보스의 탈것이 나왔다(2026-12-30 S910 — 모든 서버의 모두에게)
+		local bb = require(lune.sim.weekly).boss(news.boss)
+		for p in sessions do
+			fire("RideDrop", p, { boss = if bb then bb.name else "", hard = news.hard == true, name = news.name, ride = news.ride })
+		end
+	end)
 	require(script.Parent.firstMax).start(function(rec)
 		rankCache = nil
 		for p in sessions do

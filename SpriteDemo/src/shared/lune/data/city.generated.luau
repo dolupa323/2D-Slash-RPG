@@ -900,6 +900,10 @@ return {
 			payTwo = "드물게 「{item}」 · 「{more}」",
 			payHardOnly = "장신구는 하드에서만 드물게 나온다",
 			payFireheart = "아주 드물게 「{item}」 · 화심 장비 완제",
+			payRide = "극히 드물게 탈것 「{item}」",
+			rideHead = "{boss}의 탈것이 나타났다!",
+			rideNews = "{name} — 탈것 「{item}」 획득",
+			rideHave = "이미 가진 탈것이다",
 			payGear = { frostcoin = "아주 드물게 「{item}」 · 한빙 장비 완제", windcoin = "아주 드물게 「{item}」 · 흑풍 장비 완제", leafcoin = "아주 드물게 「{item}」 · 홍엽 장비 완제" },
 			got = "달가루 +{n} · 달돈 +{m}",
 			gotItem = "「{item}」을 얻었다!",
@@ -1179,6 +1183,7 @@ return {
 						more = {
 							{ pick = "fireheart", pct = 0.8 },
 						},
+						ride = { id = "mount_remnant", chance = 0.0001 },
 					},
 				},
 				time = 1200,

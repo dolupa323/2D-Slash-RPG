@@ -3558,7 +3558,7 @@ function Room.dropView(d, now: number?)
 	return view
 end
 function Room.dropBase(d)
-	return { id = d.id, kind = d.kind, goods = d.goods, amount = d.amount, x = d.x, y = d.y, name = d.name, icon = d.icon, item = if d.item then { slot = d.item.slot, stage = d.item.stage, q = d.item.q, star = d.item.star, who = d.item.who, u = d.item.u, g = d.item.g, lv = d.item.lv } else nil, -- (g · lv = 룬의 스킬 · 레벨 — 2026-12-16 S792)
+	return { id = d.id, kind = d.kind, ride = d.ride, goods = d.goods, amount = d.amount, x = d.x, y = d.y, name = d.name, icon = d.icon, item = if d.item then { slot = d.item.slot, stage = d.item.stage, q = d.item.q, star = d.item.star, who = d.item.who, u = d.item.u, g = d.item.g, lv = d.item.lv } else nil, -- (g · lv = 룬의 스킬 · 레벨 — 2026-12-16 S792)
 		fromX = d.fromX, fromY = d.fromY, delay = d.delay, popT = d.popT, share = d.share, nopet = d.nopet, rare = d.rare } -- (rare = 드문 것 — 화면이 금빛 기둥을 세운다 · sim/weekly.luau Weekly.isRare · 2026-12-04)
 end
 

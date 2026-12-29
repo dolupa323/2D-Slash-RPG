@@ -207,6 +207,7 @@ local packets = {
 	Reveal = { Kind = "Event", Direction = "ServerToClient", Doc = "보스의 출현 시각(2026-11-05 — server modules/reveal.luau): { at = { [보스] = os.time }, now = 서버의 지금 } — 왼쪽 아래 닉네임 위의 빨간 남은 시간 · 보스 퀘스트 · 문이 그때 열린다" },
 	RevealNews = { Kind = "Event", Direction = "ServerToClient", Doc = "보스 출현의 알림(모든 서버가 같은 때 — 2026-11-05): { kind = \"tease\"(남은 때마다 · left · line) | \"open\"(출현 · lv), boss, name } — 화면 위 큰 알림 + 채팅" },
 	FirstClear = { Kind = "Event", Direction = "ServerToClient", Doc = "보스의 최초 격파(모든 서버의 모두에게 — 2026-11-05): { boss(이름), n(차례), max(파티 수), names(「A, B, C」), test(Studio의 시험) } — 화면 위 큰 알림 + 채팅 알림 글" },
+	RideDrop = { Kind = "Event", Direction = "ServerToClient", Doc = "보스의 탈것이 나왔다(모든 서버의 모두에게 — 2026-12-30 S910): { boss(이름), name(얻은 사람), ride(탈것의 이름표) } — 화면 위 큰 알림 + 채팅" },
 	FirstMax = { Kind = "Event", Direction = "ServerToClient", Doc = "만렙 최초 달성(모든 서버의 모두에게 — 2026-10-24): { name, class, level, rank? } — 화면 위 큰 알림 「축하」 · rank = Lv.200에 오른 차례(2026-11-11 — 셋까지) + 채팅 알림 글 · 명예의 전당을 바로 다시 받는다" },
 	TradeAsk = { Kind = "Event", Direction = "ServerToClient", Doc = "1대1 교환 신청 { from(번호), name, level } — 사라졌으면 from = false(2026-12-24 S853)" },
 	TradeView = { Kind = "Event", Direction = "ServerToClient", Doc = "1대1 교환의 창 { rev, lock(확정할 수 있을 때까지 초), run(바꾸는 중), with { id, name, level }, me · you { items { row, id? }, m, ok } } · 끝났다 { closed = true, done?, why? } · 까닭만 { note }(2026-12-24 S853)" },

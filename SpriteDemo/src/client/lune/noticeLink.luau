@@ -141,6 +141,20 @@ function Ops.bind(Net, d)
 		pcall(Guide.banner, head, e.names, 10)
 		Chat.note(("[%s] %s"):format(head, e.names))
 	end)
+	-- 보스의 탈것이 나왔다(2026-12-30 S910 — server modules/rideNews.luau): 어느 서버에서든 모두에게 화면 위 큰 알림 + 채팅
+	Net.OnClient("RideDrop", function(e)
+		local WD = require(lune.sim.weekly)
+		local def = if typeof(e) == "table" then WD.rideDef(e.ride) else nil
+		if not def or typeof(e.name) ~= "string" then
+			return
+		end
+		local WW = WD.DATA.words
+		local boss = tostring(e.boss or "")
+		local head = Format.fill(WW.rideHead, { boss = if e.hard and WW.firstHard then Format.fill(WW.firstHard, { boss = boss }) else boss })
+		local sub = Format.fill(WW.rideNews, { name = e.name, item = def.name })
+		pcall(Guide.banner, head, sub, 10)
+		Chat.note(("[%s] %s"):format(head, sub))
+	end)
 	Net.OnClient("Sold", function(e)
 		if typeof(e) ~= "table" then
 			return

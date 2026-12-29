@@ -228,6 +228,18 @@ function Ops.world.boxSettle(room, opt: any?)
 			end
 		end
 	end
+	-- 줍지 않은 보스의 탈것(S910): 받을 사람 가운데 아직 없는 하나(차례를 섞어)의 계정에 — 버려지지 않게
+	for _, id in left.rides or {} do
+		for i = #takers, 2, -1 do
+			local j = rng:NextInteger(1, i)
+			takers[i], takers[j] = takers[j], takers[i]
+		end
+		for _, s in takers do
+			if World.ridePay(s, id, bx.boss, bx.mode) then
+				break
+			end
+		end
+	end
 	-- 그 사람만의 것(룬 — 2026-12-16 S792 · Weekly.boxLeft의 own): 그 사람이 받을 사람 가운데 있으면 그 사람에게(없으면 — 이미 떠나 제 몫을 받았다)
 	for _, o in left.own or {} do
 		for _, s in takers do
@@ -241,6 +253,22 @@ function Ops.world.boxSettle(room, opt: any?)
 	for _, s in takers do
 		bx.gone[s.hero.id] = true -- (모두 받았다 — 화면의 남은 사람 목록에서도 빠진다)
 	end
+end
+
+-- 보스의 탈것(2026-12-30 S910 — sim/weekly.luau의 kind "ride"): 그 사람의 계정에 넣고 바로 저장한다 · 본인에게 알리고(CashGot) 모든 서버에 알린다(rideNews.luau). 이미 가졌으면 false
+function Ops.world.rideHas(s, id: any): boolean
+	return s.acct ~= nil and s.acct.bm ~= nil and s.acct.bm.mounts[id] == true
+end
+function Ops.world.ridePay(s, id: string, bossId: string?, mode: string?): boolean
+	local Weekly = require(lune.sim.weekly)
+	local def = Weekly.rideDef(id)
+	if not def or not require(script.Parent.cash).bossRide(s, id) then
+		return false
+	end
+	require(script.Parent.analytics).custom(s, "BossRide", 1, id)
+	local b = if bossId then Weekly.boss(bossId) else nil
+	require(script.Parent.rideNews).send({ boss = b and b.id or false, hard = mode == "hard", name = s.name, ride = id })
+	return true
 end
 
 -- 주간 보스의 룬 하나를 그 사람의 가방에(2026-12-16 S792 — 방이 닫힐 때 · 먼저 떠날 때 줍지 않은 제 룬). 가방의 장비 탭이 가득 차면 넣지 못한다(소비 아이템과 같다 — 알린다)

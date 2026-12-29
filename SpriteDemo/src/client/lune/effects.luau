@@ -390,7 +390,7 @@ Effects.DROP_SCALE = 0.6
 Effects.COIN = { frames = 4, fps = 7, scale = 0.45 } -- 떨어진 달돈이 도는 그림의 장 수 · 빠르기(1초에 몇 장 — 한 바퀴에 0.57초)
 function Effects:addDrop(d)
 	local frame, w, h
-	if d.kind == "gear" or d.kind == "quest" or d.kind == "goods" then
+	if d.kind == "gear" or d.kind == "quest" or d.kind == "goods" or d.kind == "ride" then -- (ride = 보스의 탈것 — S910)
 		w, h = Kit.ICON, Kit.ICON
 		frame = Kit.group(self.layer, 0, 0, w, h)
 		if d.kind == "gear" then
