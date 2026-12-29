@@ -9,6 +9,7 @@
 --  크기: 배경 음악과 효과음(타격 · 줍기 · 징글)을 따로 0~steps칸으로(한 칸 10%) — 메뉴 → 「소리 설정」(ui/soundWindow.luau). 계정에 저장된다.
 --   사용자 2026-10-13: "소리조절 있어야합니다." — 그 앞에는 「소리 끄기 / 켜기」뿐이었고 저장되지 않았다.
 --  올린 오디오의 번호(id)가 아직 없는 곡은 조용히 건너뛴다 — 오디오는 사용자가 로블록스에 올린다(공방의 tools/build_lune_music.mjs).
+local ContentProvider = game:GetService("ContentProvider")
 local SoundService = game:GetService("SoundService")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -65,12 +66,47 @@ local function ensure()
 	end)
 end
 
+-- 곡 하나를 미리 받아 둔다(2026-12-29 S906 사용자 "게임 시작하면 왜 바로 로그인창 브금 안나오냐"): 게임이 켜지자마자 처음 화면의 곡부터 —
+--  전에는 그림판 300여 장을 다 받은 뒤에야 곡을 받기 시작했고, 곧이어 부르는 그림 천여 장과 같은 줄에 서서 더 늦었다
+local held: { [string]: { sound: Sound, done: boolean } } = {}
+function Music.fetch(key: string?)
+	local def = if key then MUSIC.tracks[key] else nil
+	if not key or not def or def.id == "" or held[key] or playing[key] then
+		return
+	end
+	ensure()
+	local sound = Instance.new("Sound")
+	sound.Name = key
+	sound.SoundId = SndRetry.of(def.id)
+	sound.Volume = 0
+	sound.Parent = folder
+	local h = { sound = sound, done = false }
+	held[key] = h
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync({ sound })
+		end)
+		h.done = true
+	end)
+end
+-- 미리 받던 곡이 다 올 때까지(가장 길게 sec초) 기다린다
+function Music.fetched(key: string?, sec: number): boolean
+	local h = if key then held[key] else nil
+	local till = os.clock() + sec
+	while h and not h.done and os.clock() < till do
+		task.wait()
+	end
+	return h == nil or h.done
+end
+
 -- 그 이름표의 곡을 배경 음악으로 튼다(nil이면 끈다). 번호가 없는 곡이면 지금 곡만 잦아든다
-local function start(key: string?, def: any)
+local function start(key: string?, def: any, now: boolean?)
 	if not key or not def or def.id == "" or playing[key] then
 		return
 	end
-	local sound = Instance.new("Sound")
+	local got = held[key] -- (미리 받아 둔 것이면 그것으로 — 받는 틈 없이 바로 난다)
+	held[key] = nil
+	local sound = if got then got.sound else Instance.new("Sound")
 	sound.Name = key
 	sound.SoundId = SndRetry.of(def.id)
 	sound.Looped = true
@@ -78,9 +114,9 @@ local function start(key: string?, def: any)
 	sound.Parent = folder
 	sound:Play()
 	SndRetry.watch(sound, def.id, key, true)
-	playing[key] = { sound = sound, want = 1, at = 0, base = def.volume }
+	playing[key] = { sound = sound, want = 1, at = if now then 1 else 0, base = def.volume } -- (now = 천천히 커지지 않고 바로 제 크기로 — 처음 화면)
 end
-function Music.play(key: string?)
+function Music.play(key: string?, now: boolean?)
 	ensure()
 	local amb = if key ~= nil and key == sceneTrack then sceneAmb else nil
 	if key == Music.now and amb == Music.amb then
@@ -90,7 +126,7 @@ function Music.play(key: string?)
 	for k, p in playing do
 		p.want = if k == key or k == amb then 1 else 0
 	end
-	start(key, if key then MUSIC.tracks[key] else nil)
+	start(key, if key then MUSIC.tracks[key] else nil, now)
 	start(amb, if amb and MUSIC.amb then MUSIC.amb[amb] else nil) -- 환경음(크기는 배경 음악 칸을 따른다 — 음악을 끄면 같이 꺼진다)
 end
 

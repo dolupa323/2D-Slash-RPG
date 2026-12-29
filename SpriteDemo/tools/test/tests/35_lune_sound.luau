@@ -301,7 +301,18 @@ do
 	})
 	local SoundWindow = req("Client/lune/ui/soundWindow")
 	local w, h = SoundWindow.size()
-	expect(w + 36 <= 768 and h + 64 <= 432, "소리 설정 창이 스마트폰의 화면 틀(768x432)에 들어간다")
+	do -- 폰(격자 432): 창은 화면에 들어가고 넘치는 줄은 밀어서 본다(2026-12-29 S906 — 「피해 숫자 모양」 줄이 늘었다) · PC(540)에서는 밀지 않고 다 보인다
+		local Stage = req("Client/lune/stage")
+		local was = Stage.uiH
+		Stage.uiH = 432
+		local pw, ph = SoundWindow.size()
+		expect(pw + 36 <= 768 and ph + 64 <= 432, "소리 설정 창이 스마트폰의 화면 틀(768x432)에 들어간다")
+		expect(SoundWindow.full() - ph <= 44, "폰에서 미는 것은 두 줄 안쪽")
+		Stage.uiH = 540
+		local _, full = SoundWindow.size()
+		eq(full, SoundWindow.full(), "PC에서는 한 번에 다 보인다")
+		Stage.uiH = was
+	end
 	Music.import({ music = 7, sfx = 3, on = true })
 	local saved = 0
 	local body = frame("Body")

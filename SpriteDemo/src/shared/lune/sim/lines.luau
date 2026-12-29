@@ -92,10 +92,44 @@ end
 --      다른 적의 숫자 사이에 끼었고, 105점이 차면 숫자 하나씩 옆으로 갔다 · 숫자마다 좌우 ±4점 흔들렸다.
 --  [제가 정한 것: pause 0.06초 · fresh 0.25초 · 모인 몬스터의 줄을 옆으로 · lag]
 Lines.NUM = { life = 0.7, rise = 16, fade = 0.8, pop = 2, popT = 0.15 } -- 숫자가 사는 초 · 다 오르는 점 · 흐린 색이 되는 몫 · 크리티컬이 처음(사는 초의 popT 몫) 더 솟는 점 — 줄 밖의 숫자만(client/lune/effects.luau · 공방 fx.js num)
+-- 「크게 하나」(설정 「피해 숫자 모양」 — 2026-12-29 S906 사용자 "데미지 출력방식  너가  pixelcore 웹에서 테스트 만들어줄때 거기서 보여주는 데미지 출력방식으로 만들어줄래? 그래서 설정창에서 지금데미지출력이랑  그방식이랑  선택할수있게"):
+--  공방 pixelcore 시험판(dino-workshop/pixelcore/main.js의 num · drawUi)과 같은 셈 — 0.8초 산다 · 16점을 처음엔 빠르게, 끝에선 느리게 오른다 · 마지막 30%는 비쳐서 사라진다 · 크리티컬도 더 솟지 않는다
+Lines.BOLD = { life = 0.8, rise = 16, fade = 0.7, pop = 0, popT = 0, ease = true }
+local PLAIN = table.clone(Lines.NUM)
+-- 지금 화면이 쓰는 모양(client/lune/effects.luau가 숫자를 띄울 때 고른다): 값만 갈아 끼운다(Lines.NUM을 쥔 쪽이 그대로 읽는다)
+function Lines.use(bold: boolean)
+	local want = if bold then Lines.BOLD else PLAIN
+	if Lines.NUM.life == want.life and (Lines.NUM.ease == true) == bold then
+		return
+	end
+	table.clear(Lines.NUM)
+	for k, v in want do
+		Lines.NUM[k] = v
+	end
+end
 Lines.COL = { gap = R.stagger, pause = 0.06, fresh = 0.25, lag = 0.35, side = 4, margin = 2 } -- 줄 사이 · 묶음 사이 더 · 이어 쌓는 초 · 밀림 · 옆으로 옮기는 끝(숫자 폭의 몇 배) · 옆 줄과의 틈(점)
+-- 여러 줄을 한 번 맞을 때마다 숫자 하나로 모은다(「크게 하나」): per = 한 타의 줄 → 숫자들 · 크리티컬인가(그 타의 피해 가운데 크리티컬의 줄이 반 넘게 — 제가 정한 것)
+function Lines.merge(lines: { number }, crits: { boolean }, per: number): ({ number }, { boolean })
+	local out, big = {}, {}
+	per = math.max(1, per)
+	for i = 1, #lines, per do
+		local sum, hot = 0, 0
+		for j = i, math.min(#lines, i + per - 1) do
+			sum += lines[j]
+			hot += if crits[j] then lines[j] else 0
+		end
+		table.insert(out, sum)
+		table.insert(big, hot * 2 > sum)
+	end
+	return out, big
+end
 -- 줄에 쌓인 피해 숫자가 뜬 지 age초에 오른 점 — 메이플처럼 일정한 빠르기(HeavenClient DamageNumber: vspeed = -0.25 그대로)라 한 줄의 숫자들이 붙은 채 같이 오른다.
 --  (그 전: 처음엔 빠르게 · 끝에선 느리게 — 늦게 뜬 숫자가 더 빨리 올라 줄 사이가 아래쪽일수록 벌어졌다 · 2026-12-15 S776 Studio에서 그려 보고 바꿈)
 function Lines.rise(age: number): number
+	if Lines.NUM.ease then
+		local k = math.clamp(age / Lines.NUM.life, 0, 1)
+		return Lines.NUM.rise * (1 - (1 - k) * (1 - k)) -- (굵은 숫자 — 시험판의 식. 숫자들의 사이는 곧은 줄로 좁아지므로 Lines.stack이 처음과 끝만 보면 된다)
+	end
 	return Lines.NUM.rise * math.clamp(age / Lines.NUM.life, 0, 1)
 end
 -- 떠 있는 숫자 f = { y = 처음 뜬 위 끝(화면 위로 갈수록 작다), t = 뜬 지 몇 초, h = 높이(테두리까지) }의 지금 위 끝

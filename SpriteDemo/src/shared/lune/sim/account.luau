@@ -227,6 +227,7 @@ function Account.cleanSound(v: any)
 	return { music = v.music, sfx = v.sfx, on = v.on, fx = v.fx ~= false, nums = v.nums ~= false, myNums = v.myNums ~= false, lang = v.lang or "auto", touch = v.touch or "new", chat = chat, ui = ui, bar = bar, notice = notice,
 		pets = if whole(v.pets, 1, 2) then v.pets else nil, summons = if whole(v.summons, 1, 2) then v.summons else nil, -- 펫 · 소환수를 흐리게(2026-12-29 S888)
 		others = if whole(v.others, 1, 2) then v.others else nil, -- 다른 사람의 캐릭터를 흐리게(1 · 2단계 — 2026-12-29 S885 · 그대로 = nil)
+		dnum = if v.dnum == 1 then 1 else nil, -- 피해 숫자 모양(1 = 크게 하나 — 2026-12-29 S906 · 여러 줄 = nil)
 		light = if typeof(v.light) == "boolean" then v.light else nil, -- 빛 효과(2026-12-29 S890 — 고른 적이 있을 때만 · 없으면 기기마다의 처음 값)
 		tagTitle = if v.tagTitle == false then false else nil, tagGuild = if v.tagGuild == false then false else nil,
 		-- 채팅 창 크게 · 최소화 · 퀘스트 알리미의 크기(0 최소 · 1 중간 · 2 최대 — 2026-12-27 S868): 처음과 다른 것만 남긴다

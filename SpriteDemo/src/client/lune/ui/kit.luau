@@ -189,7 +189,9 @@ end
 --  모습(자리 · 크기 · 그림의 칸 · 색 · 폭)은 Kit.dmg가 새로 만든 것과 같다 — 자동 검사 172가 숫자 · 스킨 · 크리티컬을 바꿔 가며 하나씩 견준다. Kit.dmg는 그대로 둔다(뽑기 연출의 본보기 숫자).
 Kit.DMG_POOL = 96
 local WHITE = Color3.new(1, 1, 1)
-function Kit.dmgTake(parent: Instance, text: string, color: Color3, skin: string?, crit: boolean?, pool: { any })
+-- bold = 굵은 숫자판(dmg_bold — 설정 「피해 숫자 모양」의 「크게 하나」 · 2026-12-29 S906). 데미지 스킨이 있으면 그 스킨의 숫자판 그대로
+-- item:alpha(a) = 비치는 정도(0 또렷 ~ 1 안 보임) — 다시 꺼낼 때 또렷하게 돌아온다
+function Kit.dmgTake(parent: Instance, text: string, color: Color3, skin: string?, crit: boolean?, pool: { any }, bold: boolean?)
 	local item = table.remove(pool)
 	if not item then
 		local frame = Kit.group(parent, 0, 0, 1, 1)
@@ -201,14 +203,29 @@ function Kit.dmgTake(parent: Instance, text: string, color: Color3, skin: string
 			end
 			item.tinted = true
 		end
+		function item.alpha(_, a: number)
+			if item.clear == a then
+				return
+			end
+			item.clear = a
+			for _, pair in item.pairs do
+				pair.line.ImageTransparency, pair.fill.ImageTransparency = a, a
+			end
+			if item.mark then
+				item.mark.ImageTransparency = a
+			end
+		end
+	end
+	if item.clear and item.clear ~= 0 then
+		item:alpha(0)
 	end
 	local frame = item.frame
 	local sk = skin and PARTS[skin]
 	if not (sk and sk.rows == 3) then
 		sk = nil
 	end
-	local sheet = sk or PARTS.dmg
-	local cw, ch, adv = sheet.cw, sheet.ch, sheet.adv
+	local sheet = sk or (if bold then PARTS.dmg_bold else nil) or PARTS.dmg
+	local cw, ch, adv, advs = sheet.cw, sheet.ch, sheet.adv, sheet.advs
 	local tinted = item.tinted == true -- 지난번에 흐린 색을 입었다(item:color) — 색을 모두 다시 적는다
 	item.tinted = false
 	if tinted then -- forget every remembered colour, also of digits that are hidden right now: a digit tinted earlier and shown again two uses later must be re-coloured
@@ -249,7 +266,7 @@ function Kit.dmgTake(parent: Instance, text: string, color: Color3, skin: string
 	local lineY = sheet.y + (if sk then 2 * ch else ch) -- 테두리의 줄: 스킨은 셋째 줄 · 보통은 둘째 줄
 	local fillY = sheet.y + (if sk and crit then ch else 0) -- 속의 줄: 스킨의 크리티컬은 둘째 줄
 	local fillC = if sk then WHITE else color -- 스킨의 판은 색이 들어 있다(입히지 않는다) · 보통의 숫자는 속에 색을 입힌다
-	local n = 0
+	local n, at0 = 0, x0 -- (at0 = 다음 숫자의 왼쪽 — 굵은 숫자판은 「1」이 좁다: advs)
 	for i = 1, #text do
 		local d = tonumber(text:sub(i, i))
 		if d then
@@ -262,7 +279,8 @@ function Kit.dmgTake(parent: Instance, text: string, color: Color3, skin: string
 				item.pairs[n] = pair
 			end
 			local line, fill = pair.line, pair.fill
-			local px = x0 + (n - 1) * adv
+			local px = at0
+			at0 += if advs then advs[d + 1] else adv
 			if pair.sheet ~= sheet or pair.px ~= px then -- 자리 · 크기: 숫자판이나 앞 그림의 폭이 달라졌을 때만
 				pair.sheet, pair.px = sheet, px
 				local at, size, rect = UDim2.fromOffset(px, 0), UDim2.fromOffset(cw, ch), Vector2.new(cw, ch)
@@ -297,7 +315,7 @@ function Kit.dmgTake(parent: Instance, text: string, color: Color3, skin: string
 			pair.line.Visible, pair.fill.Visible = false, false
 		end
 	end
-	local width = x0 + n * adv + 1
+	local width = at0 + 1
 	if item.width ~= width or item.height ~= ch then
 		item.width, item.height = width, ch
 		frame.Size = UDim2.fromOffset(width, ch)

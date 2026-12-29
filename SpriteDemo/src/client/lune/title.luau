@@ -83,6 +83,19 @@ end
 -- 처음 화면을 띄우고, 캐릭터로 들어갈 때까지 기다린다. 돌려주는 것 = 서버가 준 내 상태와 방(Ready가 주던 것과 같다).
 --  select = 서버가 준 고르기 화면의 표({ chars, max, last }) · io.invoke(하는 일, a, b) = 서버에 묻는다(Chars 패킷) · io.preload(알림) = 그림을 불러온다(알림(끝난 수, 모두))
 --  io.skipLoading = 로딩 화면 없이 고르기 화면부터(게임 안에서 메뉴 → 캐릭터 선택으로 돌아왔을 때)
+-- 처음 화면(로딩)에 선 영웅들의 실루엣 판 — boot가 처음 화면을 띄우기 전에 이것만 받는다(2026-12-29 S906)
+function Title.firstPages(): { string }
+	local list = {}
+	for _, id in CLASSES.order do
+		for _, page in Sprite.pagesOf(id, true) do
+			if not table.find(list, page) then
+				table.insert(list, page)
+			end
+		end
+	end
+	return list
+end
+
 function Title.run(select, io)
 	local view = select
 	-- ---------- 바탕(게임 세계의 층) ----------

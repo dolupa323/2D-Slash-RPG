@@ -249,8 +249,9 @@ state.Seq = require(lune.sim.sequence) -- 시퀀스(2026-10-30 — 메이플 「
 Boot.state = state
 
 -- 그림을 불러온다. only = 이름이 이 글들 가운데 하나로 시작하는 것만(없으면 모두) · notify(끝난 수, 모두) = 한 장이 끝날 때마다(로딩 화면의 띠)
-local function preload(only: { string }?, notify: ((number, number) -> ())?)
-	local list = {}
+-- also = 더 받을 그림 번호들(이름이 아니라 — 처음 화면에 선 영웅의 판)
+local function preload(only: { string }?, notify: ((number, number) -> ())?, also: { string }?)
+	local list = table.clone(also or {})
 	for name, id in ASSETS do
 		local want = only == nil
 		for _, head in only or {} do
@@ -3927,6 +3928,7 @@ local function debugMarks()
 end
 
 function Boot.start()
+	Music.fetch(MUSIC.title) -- 처음 화면의 곡을 무엇보다 먼저 받는다(2026-12-29 S906 사용자 "게임 시작하면 왜 바로 로그인창 브금 안나오냐")
 	Stage.init()
 	pcall(Preload.ui) -- 글씨 · UI 판 · 보스 체력바 · 월드맵 · 상점 배경 · 컷신의 그림을 시작할 때 받아 늘 쥔다(창을 처음 열 때 비어 보이지 않게 — 2026-12-05)
 	Overlay.init()
@@ -3947,10 +3949,18 @@ function Boot.start()
 	Hud.init()
 	listen()
 
-	-- 처음 화면에 쓰는 그림(제목 · 캐릭터 · 화면 부품 · 글자판)만 먼저 불러온다 — 나머지는 로딩 화면이 뜬 채로 불러온다
+	-- 처음 화면에 쓰는 그림(제목 · 다섯 영웅의 실루엣 · 화면 부품 · 글자판)만 먼저 불러온다 — 나머지는 로딩 화면이 뜬 채로 불러온다
+	--  (2026-12-29 S906: 전에는 캐릭터 · 몬스터 · 펫의 그림판(chars_ — 이제 314장 · 23MB)과 상점 배경까지 다 기다린 뒤에야 처음 화면도 브금도 나왔다. 그것들은 로딩 화면이 받는다)
 	Hud.root.Visible = false
-	preload({ "title_", "chars_", "ui_kit", "font_", "shop_" }, nil) -- shop_ = 달빛 상점의 배경(2026-10-21 — 처음에 받아 두어 상점에 들어갈 때 기다림이 거의 없게)
-	local first = Net.Invoke("Ready")
+	local first, asked = nil, false
+	task.spawn(function() -- 서버에는 그림을 받는 동안 물어 둔다(소리 크기 · 캐릭터 목록)
+		first = Net.Invoke("Ready")
+		asked = true
+	end)
+	preload({ "title_", "ui_kit", "font_" }, nil, Title.firstPages())
+	while not asked do
+		task.wait()
+	end
 	for _ = 1, 30 do -- 서버가 아직 계정을 읽는 중이었다(답이 비었다): 조금 뒤 다시 묻는다(2026-10-18 검토 — 전에는 검은 화면에 멈췄다 · 서버는 잠긴 계정을 40초까지 기다린다)
 		if first then
 			break
@@ -3962,13 +3972,14 @@ function Boot.start()
 		Music.import(first.select.sound) -- 계정에 저장된 소리 설정(처음 화면부터 그 크기로)
 		state.menuOrder = first.select.menu -- 메뉴 단추의 차례(끌어 옮긴 것 — 2026-11-06)
 		ViewOpts.import(first.select.sound) -- 같은 표의 화면 설정(다른 사람의 스킬 효과 · 피해 숫자)
-		Music.play(MUSIC.title)
+		Music.play(MUSIC.title, true) -- (바로 제 크기로)
 		-- 로딩 화면 → START → 캐릭터 고르기. 캐릭터로 들어가면 서버가 준 내 상태와 방을 받아 이어 간다(그동안 늘 보이는 화면은 숨긴다)
 		first = Title.run(first.select, {
 			invoke = function(action: string, a: any, b: any, c: any) -- c = 만들 때 「달빛 버닝 캐릭터로」(2026-11-27)
 				return Net.Invoke("Chars", action, a, b, c)
 			end,
 			preload = function(notify)
+				Music.fetched(MUSIC.title, 4) -- (곡이 그림 천여 장과 같은 줄에 서지 않게 먼저 — 길어도 4초)
 				preload(nil, notify)
 			end,
 		})

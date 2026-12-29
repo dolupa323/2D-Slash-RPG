@@ -17,6 +17,7 @@ local Ui = require(script.Parent.ui.ui)
 local Overlay = require(script.Parent.overlay)
 local ItemCell = require(script.Parent.ui.itemCell)
 local Bag = require(ReplicatedStorage.shared.lune.sim.bag)
+local ViewOpts = require(script.Parent.viewOpts) -- 피해 숫자 모양(dnum — 2026-12-29 S906)
 local Lines = require(ReplicatedStorage.shared.lune.sim.lines) -- 피해 숫자가 사는 초 · 오르는 점(Lines.NUM)
 
 local C = Kit.COLOR -- 피해 숫자의 색
@@ -29,9 +30,12 @@ Effects.WHITE, Effects.MINT, Effects.PINK, Effects.GOLD = U.text, U.accent, U.pi
 --  내가 받은 피해만 붉게 한다(시험 탭에는 없는 것 — 시험 탭의 캐릭터는 맞지 않는다)
 Effects.DEAL, Effects.HURT, Effects.FADE = C.dmg, U.red, C.dmgFade
 Effects.BIG = { mint = C.dmgBig, pink = C.dmgBigPink }
-local NUM_JITTER, NUM_POP, NUM_POP_T = 4, Lines.NUM.pop, Lines.NUM.popT -- dino-workshop/js/lune/fx.js의 num과 같은 값(솟는 점 · 초는 sim/lines.luau — 숫자 줄의 자리가 같은 값으로 센다)
+local NUM_JITTER = 4 -- dino-workshop/js/lune/fx.js의 num과 같은 값(솟는 점 · 초는 sim/lines.luau — 숫자 줄의 자리가 같은 값으로 센다)
 -- 사는 초(0.7) · 다 오르는 점(16) · 흐린 색이 되는 몫(0.8)은 sim/lines.luau의 Lines.NUM에 — 피해 숫자의 자리(Lines.placeAt)가 떠 있는 숫자들의 높이를 같은 값으로 센다(2026-12-15 S775)
-local NUM_LIFE, NUM_RISE, NUM_FADE = Lines.NUM.life, Lines.NUM.rise, Lines.NUM.fade
+local NUM = Lines.NUM
+-- 굵은 숫자(설정 「피해 숫자 모양」의 「크게 하나」 — 2026-12-29 S906): 흰 숫자의 색 · 비쳐 사라지는 단계의 수(장마다 그림을 다시 적지 않게)
+Effects.BOLD_WHITE = Color3.fromRGB(242, 248, 251)
+local CLEAR_STEPS = 5
 local NUM_SIDE = 6 -- 옆줄의 숫자(side)가 가운데의 숫자와 떨어지는 점(가운데의 숫자는 한 자리 더 길고 NUM_JITTER만큼 흔들린다)
 local GHOST, STREAK = COMBAT.fx.dash.ghost, COMBAT.fx.dash.streak
 -- 직업 색(mint · pink): n = 직업 색 · l = 밝은 색
@@ -99,9 +103,14 @@ end
 --  그 전(S775): 화면의 모든 숫자를 피해 숫자마다 가장 낮은 빈자리를 따로 골라 차례가 뒤섞였다(Lines.placeAt — 뺐다)
 function Effects:number(value: number, x: number, y: number, color: Color3, big: boolean?, skin: string?, side: number?, key: any?, dir: number?)
 	self.numPool = self.numPool or {} -- 쉬는 숫자 틀(이 층에 붙은 채 숨어 있다 — 층을 치울 때 같이 지운다)
-	local num = Kit.dmgTake(self.layer, tostring(math.max(0, math.floor(value + 0.5))), color, skin, big, self.numPool) -- (쉬는 틀을 돌려 쓴다 — ui/kit.luau · 2026-11-19)
+	local bold = ViewOpts.dnum == 1
+	Lines.use(bold)
+	if bold and color == Effects.DEAL then
+		color = Effects.BOLD_WHITE
+	end
+	local num = Kit.dmgTake(self.layer, tostring(math.max(0, math.floor(value + 0.5))), color, skin, big, self.numPool, bold) -- (쉬는 틀을 돌려 쓴다 — ui/kit.luau · 2026-11-19)
 	num.frame.ZIndex = 11
-	local fx, fy, col = if side then x + side * (num.width * 1.15 + NUM_SIDE) else x + (math.random() - 0.5) * NUM_JITTER * 2, y, nil
+	local fx, fy, col = if side then x + side * (num.width * 1.15 + NUM_SIDE) else x + (if bold then 0 else (math.random() - 0.5) * NUM_JITTER * 2), y, nil
 	if key ~= nil then
 		self.cols = self.cols or setmetatable({}, { __mode = "k" }) -- 적마다의 숫자 줄(적이 사라지면 같이 잊는다)
 		local digits = #tostring(math.max(0, math.floor(value + 0.5)))
@@ -116,7 +125,8 @@ function Effects:number(value: number, x: number, y: number, color: Color3, big:
 		x = fx,
 		y = fy,
 		t = 0,
-		life = NUM_LIFE,
+		life = NUM.life,
+		bold = bold,
 		col = col ~= nil, -- 적의 숫자 줄에 쌓인 숫자: 일정한 빠르기로 오른다(Lines.rise)
 	}
 	table.insert(self.floats, rec)
@@ -531,9 +541,13 @@ function Effects:update(now: number, dt: number)
 			local k = f.t / f.life
 			if f.num then
 				-- 시험 탭의 num과 같은 식: 16도트를 처음엔 빠르게 · 끝에선 느리게 오르고, 마지막 20%는 흐린 색
-				local rise = (if f.col then Lines.rise(f.t) else NUM_RISE * (1 - (1 - k) * (1 - k))) + (if f.big and not f.col and k < NUM_POP_T then NUM_POP else 0) -- (적의 숫자 줄: 일정한 빠르기 · 크리티컬도 솟지 않는다 — 메이플 · sim/lines.luau Lines.topOf · 2026-12-15 S776)
+				local rise = (if f.col then Lines.rise(f.t) else NUM.rise * (1 - (1 - k) * (1 - k))) + (if f.big and not f.col and k < NUM.popT then NUM.pop else 0) -- (적의 숫자 줄: 일정한 빠르기 · 크리티컬도 솟지 않는다 — 메이플 · sim/lines.luau Lines.topOf · 2026-12-15 S776)
 				f.frame.Position = UDim2.fromOffset(math.floor(f.x - f.width / 2 + 0.5) - 1, math.floor(f.y - rise + 0.5) - 1)
-				if k > NUM_FADE and not f.faded then
+				if f.bold then -- 굵은 숫자: 색은 그대로 · 마지막 30%에 비쳐서 사라진다(시험판의 alpha)
+					if k > Lines.BOLD.fade then
+						f.num:alpha(math.ceil((k - Lines.BOLD.fade) / (1 - Lines.BOLD.fade) * CLEAR_STEPS) / (CLEAR_STEPS + 1))
+					end
+				elseif k > NUM.fade and not f.faded then
 					f.faded = true
 					f.num:color(Effects.FADE)
 				end
