@@ -3548,11 +3548,6 @@ function World.stepRoom(key, room, dt: number)
 			elseif e.type == "rekindle" then
 				-- 재점화(살라맨더)가 쓰러질 피해를 버텼다(2026-11-03): 방의 모두에게 그 자리 → 분홍 불기둥 · 내 버프 줄에는 다시 버틸 수 있을 때까지(selfView의 rekindle)
 				toRoom(at, "Rekindle", e.hero, e.x, e.y)
-			elseif e.type == "dodge" then
-				local s = byId[e.hero]
-				if s then
-					fire("Dodge", s.player)
-				end
 			elseif e.type == "shield" then
 				local s = byId[e.hero]
 				if s then

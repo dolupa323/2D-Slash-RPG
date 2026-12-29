@@ -3,10 +3,10 @@
 --  세기에는 그 스킬의 레벨에 따른 배수(레벨 1에서 40% → 마스터 100%)를 곱한다. 개수 · 시간 · 기준(단계 · 영혼 · 수정의 수 …)은 배우기만 하면 그 값이다.
 --  여기서는 셈만 한다(방 · 캐릭터의 셈이 부른다):
 --    주는 피해 — atk(공격력에 늘 곱한다) · vs(그 적에게만 붙는 것: 넘어진 적 · 체력이 많은/적은 적 · 먼 거리 · 이어 맞히기 · 모은 단계 · 옛 사냥기)
---    받는 피해 — cut · dodge(회피 +) · rekindle(쓰러질 피해를 버틴다)
+--    받는 피해 — cut · rekindle(쓰러질 피해를 버틴다)
 --    표식 치명타(리븐) — crit · 닿는 거리 — reach · 그 밖의 값은 get(캐릭터, 열쇠)로 읽는다(단계 · 영혼 · 수정 · 표식의 수 …)
 --  캐릭터에 얹는 그때그때의 상태(저장하지 않는다): h.pass = { streak · streakAt(이어 맞힌 수 · 마지막으로 맞힌 때) · press · pressN · pressAt(이어 때리는 적 · 수 · 때) ·
---    sure(피했다 — 다음 베기가 반드시 치명타) · surge(이때까지 다음 강타가 높은 단계에서 시작한다) · rekindle(다시 버틸 수 있는 때) · edge(대검이 맞은 횟수) · venom(독이 다음에 드는 때) · extended(폭주가 늘어난 시간) }
+--    surge(이때까지 다음 강타가 높은 단계에서 시작한다) · rekindle(다시 버틸 수 있는 때) · edge(대검이 맞은 횟수) · venom(독이 다음에 드는 때) · extended(폭주가 늘어난 시간) }
 local COMBAT = require(script.Parent.Parent.data["combat.generated"])
 local CLASSES = require(script.Parent.Parent.data["classes.generated"])
 local Kit = require(script.Parent.kit)
@@ -40,7 +40,7 @@ function Passives.is(id: any): boolean
 end
 
 function Passives.init(h)
-	h.pass = { streak = 0, streakAt = -1e9, press = nil, pressN = 0, pressAt = -1e9, sure = false, surge = -1e9, rekindle = -1e9, edge = 0, venom = 0, extended = 0 }
+	h.pass = { streak = 0, streakAt = -1e9, press = nil, pressN = 0, pressAt = -1e9, surge = -1e9, rekindle = -1e9, edge = 0, venom = 0, extended = 0 }
 end
 
 -- 그 패시브의 세기(레벨의 배수 — 배우지 않았으면 0)
@@ -221,12 +221,12 @@ function Passives.onHit(h, mob, now: number)
 end
 
 -- 치명타(사용자 2026-10-08: "치명타 확률과 치명타 터지는건 만들겁니다"): 모든 직업의 기술 타가 확률로 치명타가 된다.
---  돌려주는 것: 확률(%) · 피해의 배수 · 반드시 치명타인가(리븐의 흘리기 — 피한 직후. 쓰면 사라진다). marked = 그 적이 내 독에 중독되었는가(리븐 — 2026-12-15 S774 · 그 전: 내 표식이 있는가)
+--  돌려주는 것: 확률(%) · 피해의 배수(반드시 치명타 — 리븐의 흘리기 — 는 회피와 함께 없앴다: 2026-12-29 S901). marked = 그 적이 내 독에 중독되었는가(리븐 — 2026-12-15 S774 · 그 전: 내 표식이 있는가)
 --   확률 = 기본(RULES.critChance) + 패시브(창 숙련) + 표식이 있는 적이면 표식의 것 · 배수 = 기본(RULES.critMul) + 패시브(달인) + 표식이 있는 적이면 급소
 --   now = 방의 시간(있으면 — 리븐의 연계: 순간이동한 뒤 그 시간 안이면 크리티컬 데미지 + · 2026-10-30 그림자 일격)
 --  noBuff = 버프의 크리티컬 확률은 빼고(전투력 — sim/hero.luau Hero.power: 2026-11-29 사용자 "전투력 랭킹에 길드스킬쓰면 반영되서 올라가버려" —
 --   그 전에는 길드 스킬 「수호목의 눈」 · 달빛 고취 같은 크리티컬 버프가 걸린 동안의 전투력이 명예의 전당에 적혔다)
-function Passives.crit(h, marked: boolean?, now: number?, noBuff: boolean?): (number, number, boolean)
+function Passives.crit(h, marked: boolean?, now: number?, noBuff: boolean?): (number, number)
 	local chance, mul = RULES.critChance + sum(h, "crit") + (if noBuff then 0 else Buffs.crit(h)), RULES.critMul + sum(h, "critMul")
 	if marked and h.class == "riven" then
 		chance += (COMBAT.kit.riven.core.crit or 0) * Kit.scale(h, "core") -- (2026-12-15 S774: 표식의 crit을 뺐다 — 0)
@@ -235,7 +235,7 @@ function Passives.crit(h, marked: boolean?, now: number?, noBuff: boolean?): (nu
 	if now and h.class == "riven" and h.pass and (h.pass.link or -1) > now then
 		mul += sum(h, "linkCritMul")
 	end
-	return chance, mul, h.pass ~= nil and h.pass.sure == true
+	return chance, mul
 end
 
 -- 기술이 닿는 거리의 배수(리퍼: 낫 숙련 · 영혼이 많을 때의 영혼 주머니)
@@ -266,26 +266,13 @@ function Passives.cut(h, casting: boolean?): number
 	if class.cut then
 		local fx, s = Passives.get(h, "cut")
 		if fx then
-			mul *= 1 - (if casting then fx.cutCast else fx.cut) * s
+			mul *= 1 - (if casting then fx.cutCast or fx.cut else fx.cut) * s -- (cutCast가 없으면 늘 같다 — 리븐의 흘리기)
 		end
 	end
 	if class.cutHot and Kit.hot(h) then
 		mul *= 1 - sum(h, "cutHot")
 	end
 	return mul
-end
-
--- 회피에 더하는 것(0~1)
-function Passives.dodge(h): number
-	return sum(h, "dodge") / 100
-end
-
--- 피했다: 흘리기를 배웠으면 다음 베기가 반드시 표식 치명타
-function Passives.dodged(h)
-	local fx = Passives.get(h, "sure")
-	if fx and h.pass then
-		h.pass.sure = true
-	end
 end
 
 -- 쓰러질 피해를 받았다(살라맨더의 재점화): 버틸 수 있으면 열기를 모두 태우고, 남길 체력 · 버틴 뒤 무적 초를 돌려준다(못 버티면 nil). now = 방의 시간

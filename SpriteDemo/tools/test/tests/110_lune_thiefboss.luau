@@ -348,7 +348,7 @@ do -- 낚아채기: 갈고리가 처음 닿은 사람을 두목 앞으로 끌어
 		end
 	end
 	expect(pull ~= nil and math.abs(p.x - (m.x + m.dir * P.hook.hook.pull)) <= 1, ("끌려왔다(두목 앞 %d점) — 지금 %.0f · 두목 %.0f"):format(P.hook.hook.pull, p.x, m.x))
-	expect(hurtsOf(ev, 49) + count(ev, function(e) return e.type == "dodge" and e.hero == 49 end) == 1, "갈고리에 한 번 맞는다(리븐은 피하기도 한다)")
+	expect(hurtsOf(ev, 49) == 1, "갈고리에 한 번 맞는다")
 	expect(p.buffs[bid] == nil and gimOf(ev, "steal") == 1, "걸린 버프 하나를 털렸다")
 	expect(math.abs(Gim.hitMul(room, m) - (1 + P.hook.hook.boost.dmg)) < 1e-6, "두목이 10% 세진다")
 	run(room, p, heroes, m, nil, FLOOR, P.hook.hook.boost.time + 0.2, {})

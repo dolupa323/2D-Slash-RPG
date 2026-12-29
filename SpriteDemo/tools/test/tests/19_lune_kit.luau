@@ -129,7 +129,7 @@ for _, class in CLASSES.order do
 	expect(not h.kit.on and not Kit.firing(h), "꺼져 있다 " .. class)
 	eq(Kit.attack(h), 1, "공격력 그대로 " .. class)
 	eq(Kit.maxHp(h), 1, "체력 그대로 " .. class)
-	eq(Kit.dodge(h), 0, "회피 없음 " .. class)
+	eq(Kit.dodge, nil, "회피라는 셈이 없다 " .. class)
 	eq(Kit.cut(h, true), 1, "받는 피해 그대로 " .. class)
 	local run, jump = Kit.move(h)
 	expect(run == 1 and jump == 1, "걸음 그대로 " .. class)
@@ -335,30 +335,37 @@ do
 	end
 	expect(self1 ~= nil and self1.mob == aS.id, "다른 적이 없으면 그 적에게 날아간다")
 
-	-- 날랜 몸: 걸음 +10% · 뛰는 힘 +5% · 회피 10%
+	-- 날랜 몸: 걸음 +10% · 뛰는 힘 +5% · 받는 피해 -10%
 	local hn = Hero.new(4, "riven")
 	hn.skills.rv_nimble = 10
 	local run, jump = Kit.move(hn)
 	near(run, 1 + pas.run / 100, 1e-9, "걸음 +10%")
 	near(jump, 1 + pas.jump / 100, 1e-9, "뛰는 힘 +5%")
-	near(Kit.dodge(hn), pas.dodge / 100, 1e-9, "회피 10%")
+	near(1 - Kit.cut(hn), pas.cut / 100, 1e-9, "받는 피해 -10%")
 	local view = Hero.view(hn)
 	near(view.run, 1 + pas.run / 100, 1e-9, "화면에 걸음의 배수가 간다")
 	near(view.jump, 1 + pas.jump / 100, 1e-9, "화면에 뛰는 힘의 배수가 간다")
+	-- 회피는 없다(2026-12-29 S901 사용자 "회피를 삭제해야해"): 천 번 맞으면 천 번 맞는다 · 그 자리의 받는 피해 감소만큼 덜 아프다
 	local roomN = Room.new("hunt", SCENES.scenes.hunt, Random.new(5))
-	local dodged, hurt = 0, 0
-	for _ = 1, 1000 do
-		hn.invuln, hn.hp, hn.alive = 0, hn.maxHp, true
-		local events = {}
-		roomN:hurtHero(events, hn, roomN.mobs[1], 1)
-		if events[1].type == "dodge" then
-			dodged += 1
-			expect(hn.hp == hn.maxHp and hn.invuln > 0, "피하면 체력이 그대로이고, 잠깐은 다시 맞지 않는다")
-		else
-			hurt += 1
+	local bare = Hero.new(5, "riven")
+	local function pain(h)
+		local sum, hits = 0, 0
+		for _ = 1, 1000 do
+			h.invuln, h.hp, h.alive = 0, h.maxHp, true
+			local events = {}
+			roomN:hurtHero(events, h, roomN.mobs[1], 6)
+			expect(events[1] == nil or events[1].type ~= "dodge", "피했다는 소식이 없다")
+			hits += if h.hp < h.maxHp then 1 else 0
+			sum += h.maxHp - h.hp
 		end
+		return sum / 1000, hits
 	end
-	expect(dodged > 60 and dodged < 140 and dodged + hurt == 1000, ("열 번에 한 번 피한다 — %d / 1000"):format(dodged))
+	local a, na = pain(hn)
+	local b, nb = pain(bare)
+	eq(na, 1000, "늘 맞는다(날랜 몸)")
+	eq(nb, 1000, "늘 맞는다")
+	near(a / b, 1 - pas.cut / 100, 0.12, "받는 피해 -10%")
+	expect(a < b, "날랜 몸을 배우면 덜 아프다")
 end
 
 -- ---- 5) 리퍼: 사신 게이지 · 사신화 · 혼불 · 생기 흡수 ----

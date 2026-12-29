@@ -339,14 +339,7 @@ function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: b
 		mul *= gimOf(mob).hitMul(self, mob) -- 갈고리로 털어 간 버프의 힘(불씨 도둑 두목)
 	end
 	local true_ = pierce == true or kill == true -- 기믹(트루 데미지 — 2026-11-05)
-	-- 리븐의 날랜 몸: 확률로 피한다(맞을 수 있을 때만 굴린다 — 피한 뒤에도 맞은 뒤처럼 잠깐은 다시 맞지 않는다) · 기믹은 피하지 못한다
-	local dodge = Kit.dodge(h) + Passives.dodge(h) -- 흘리기(4차): 회피 +
-	if dodge > 0 and not true_ and h.alive and h.invuln <= 0 and self.rng:NextNumber(0, 1) < dodge then
-		h.invuln = RULES.invuln
-		Passives.dodged(h) -- 흘리기: 피하면 다음 베기가 반드시 표식 치명타
-		table.insert(events, { type = "dodge", hero = h.id })
-		return
-	end
+	-- (리븐의 회피 — 확률로 피하고 다음 베기가 반드시 크리티컬 — 는 없앴다: 2026-12-29 S901 사용자 "회피를 삭제해야해" · 그 자리는 받는 피해 감소 Kit.cut · Passives.cut)
 	-- 생존기(버티기 · 그림자 숨기 · 저승 걸음 · 맞불): 그동안은 피해를 받지 않는다 — 기믹(트루 데미지)은 그래도 들어온다
 	if Buffs.guard(h) and not true_ then
 		local c = Buffs.counter(h) -- 맞불: 친 적에게 되받아친다(2026-12-03 — 아래 Room:crossCounter)
@@ -2952,7 +2945,6 @@ function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: numb
 	local power = Hero.powerRaw(hero) * Kit.attack(hero) * Buffs.dmg(hero) * Passives.atk(hero) -- 버프(달의 함성 · 만월 · 월식 …) · 패시브(숙련 · 달인 · 최종 피해)는 주는 피해에 곱한다
 	local dojo = self.scene ~= nil and self.scene.dojo == true -- (연무장의 인형 = 보스처럼 — 2026-11-25 · caster.luau의 말)
 	local info = { skill = skillId, charge = if opts then opts.level or 0 else 0, now = self.time, hpAs = if dojo then 0.51 else nil }
-	local _, _, sure = Passives.crit(hero) -- 흘리기(리븐): 피한 뒤의 첫 베기는 반드시 치명타
 	local out = { hits = {}, kills = {} }
 	local follows = skillId ~= nil and Kit.follows(skillId) and COMBAT.skills[skillId].who == hero.class
 	local lines = if opts and (opts.level or 0) > 0 then 1 else Lines.first(skillId) -- 1차의 사냥기 · 보스기: 한 타를 몇 줄로(sim/lines.luau) — 모아 친 한 방은 한 줄(2026-10-28 액시온)
@@ -2977,11 +2969,11 @@ function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: numb
 			local bossLike = mob.def.boss or dojo -- (길드 보스의 방의 수호목 — 2026-11-24 저녁 · 연무장의 인형 — 2026-11-25)
 			local fit = if (kind == "mob" and bossLike) or (kind == "boss" and not bossLike) then 1 else 1 + RULES.targetBonus / 100
 			local mul = hit.mul * (scale or 1) * boost * share * Passives.vs(hero, mob, info)
-			-- 치명타: 모든 직업의 기술 타가 확률로(기본 + 패시브 + 리븐의 표식이 있는 적). 흘리기 = 피한 뒤의 첫 베기는 반드시
-			-- 여러 줄로 쪼개지는 기술의 제 타는 줄마다 따로 굴린다(아래 strike의 crit — 흘리기의 반드시 크리티컬은 그 베기의 줄 모두)
+			-- 치명타: 모든 직업의 기술 타가 확률로(기본 + 패시브 + 리븐의 표식이 있는 적)
+			-- 여러 줄로 쪼개지는 기술의 제 타는 줄마다 따로 굴린다(아래 strike의 crit)
 			local critChance, critMul = Passives.crit(hero, self:poisoned(hero, mob), self.time)
-			local perLine = not tag and lines > 1 and not sure
-			local crit = sure or (not perLine and critChance > 0 and self.rng:NextNumber(0, 100) < critChance)
+			local perLine = not tag and lines > 1
+			local crit = not perLine and critChance > 0 and self.rng:NextNumber(0, 100) < critChance
 			if crit then
 				mul *= critMul
 			end
@@ -3014,9 +3006,6 @@ function Room:skillHit(hero, hit, x: number, y: number, dir: number, scale: numb
 	local echoShare = if spot then Kit.echoShare(hero) else 0 -- (차수마다 — sim/kit.luau)
 	if spot and echoShare > 0 then
 		sweep(spot.x, spot.y, echoShare, { proc = "reson" })
-	end
-	if sure and #landed > 0 and hero.pass then
-		hero.pass.sure = false -- 흘리기의 반드시 치명타는 한 번 쓰면 사라진다
 	end
 	-- 넘치는 힘(액시온 4차): 끝까지 모은 강타를 맞히면 잠깐 동안 다음 강타가 높은 단계에서 시작한다
 	if opts and not opts.surged and (opts.level or 0) > 0 and opts.level >= Kit.chargeLevels(hero) and #landed > 0 and hero.pass then

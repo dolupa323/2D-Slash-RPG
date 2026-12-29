@@ -133,15 +133,12 @@ end
 
 if RAID_ECRIT then
 	-- (LUNE_RAID_ECRIT — 2026-12-12: every hit takes the crit EXPECTATION (1 + chance x (mul - 1)) instead of a roll, so short windows (the first 10-30 s,
-	--  where a few awakening hits decide the number) do not swing with luck. A sure crit (riven's 흘리기) keeps its full multiplier. Hero.power reads the same expectation)
+	--  where a few awakening hits decide the number) do not swing with luck. (Riven's sure crit after a dodge was removed — 2026-12-29 S901.) Hero.power reads the same expectation)
 	local rawCrit = Passives.crit
 	Passives.crit = function(h, marked, now, noBuff)
-		local chance, mul, sure = rawCrit(h, marked, now, noBuff)
-		if sure then
-			return chance, mul, sure
-		end
+		local chance, mul = rawCrit(h, marked, now, noBuff)
 		local p = math.clamp(chance, 0, 100) / 100
-		return 100, 1 + p * (mul - 1), sure
+		return 100, 1 + p * (mul - 1)
 	end
 end
 

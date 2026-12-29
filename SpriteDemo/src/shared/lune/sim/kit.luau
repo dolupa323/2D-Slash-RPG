@@ -1,7 +1,7 @@
 -- 1차의 온오프 사출기 · 핵심 장치 · 패시브 — 직업마다 셋(공방 js/lune/design/combat.js의 KIT1 → data/combat.generated.luau의 kit).
 --  사용자 2026-10-08: "스킬중에 지금 온오프, 차지 이런거 구현 안된건가요" · "지금 옮기던 작업을 하다가 만거죠?" — 사냥기 · 보스기 · 이동기만 옮기고 멈춰 있던 것을 마저 옮겼다.
 --   액시온   메아리 도끼(도끼질 세 번째 타마다 달빛 도끼) · 힘 모으기(강타 기술의 키를 누르고 있으면 모인다) · 묵직한 몸(최대 체력 +)
---   리븐     그림자 표창(베기가 맞으면 40%로 표창) · 표식(표식이 있는 적에게 치명타) · 날랜 몸(걸음 · 뛰는 힘 · 회피)
+--   리븐     그림자 표창(베기가 맞으면 40%로 표창) · 표식(표식이 있는 적에게 치명타) · 날랜 몸(걸음 · 뛰는 힘 · 받는 피해 감소)
 --   리퍼     혼불(낫질이 맞으면 2초에 한 번) · 사신 게이지(맞히면 · 쓰러뜨리면 찬다 — 가득하면 사신화 · 2026-10-31 게이지 직업) · 생기 흡수(쓰러뜨리면 체력 회복)
 --   무니     수정 조각(대검이 맞으면 1.5초에 한 번, 수정마다 조각) · 수정 공명(수정이 맺히고, 곁에서 쓴 대검이 수정에서도 나간다) · 지키는 마음(받는 피해 -)
 --   살라맨더 불티(주먹이 맞을 때마다) · 열기(맞히면 오르고 50부터 달아오름 — 불꽃이 한 번 더) · 뜨거운 피(체력이 찬다 · 달아오르면 걸음 +)
@@ -341,19 +341,13 @@ function Kit.move(h): (number, number)
 	return 1 + ex, 1
 end
 
--- 맞지 않을 확률(0~1): 리븐의 날랜 몸
-function Kit.dodge(h): number
-	if h.class == "riven" then
-		return KIT.riven.passive.dodge / 100 * Kit.scale(h, "passive")
-	end
-	return 0
-end
-
 -- 받는 피해의 배수: 무니의 지키는 마음(near = 내 수정 곁인가 — 그러면 두 배로 준다)
 function Kit.cut(h, near: boolean?): number
 	if h.class == "mooni" then
 		local p = KIT.mooni.passive
 		return 1 - p.cut / 100 * Kit.scale(h, "passive") * (if near then p.nearMul else 1)
+	elseif h.class == "riven" then -- 날랜 몸(2026-12-29 S901 — 회피를 없애고 그 자리에)
+		return 1 - KIT.riven.passive.cut / 100 * Kit.scale(h, "passive")
 	end
 	return 1
 end

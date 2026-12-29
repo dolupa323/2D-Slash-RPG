@@ -240,7 +240,7 @@ do
 	near(later / first, (1 + sf.atk + 0) / (1 + sf.atk) * (1 + sf.streak * 3), 0.03, "다섯 번째 주먹은 첫 주먹보다 12% 세다")
 end
 
--- ---- 4) 받는 피해: 굳센 자세 · 달궈진 몸 · 흘리기 · 재점화 ----
+-- ---- 4) 받는 피해: 굳센 자세 · 달궈진 몸 · 흘리기(받는 피해) · 재점화 ----
 do
 	local a = hero("axion", { ax_stance = 10 })
 	local fx = PASS.ax_stance.fx
@@ -277,30 +277,16 @@ do
 		end
 		return sum
 	end)(), 1 - fx.cut, 0.02, "굳센 자세가 없을 때보다 8% 덜 아프다")
-	-- 흘리기: 회피 +10%p · 피하면 다음 베기가 반드시 치명타
+	-- 흘리기: 받는 피해 -10%(2026-12-29 S901 — 그 전: 회피 · 피하면 다음 베기가 반드시 크리티컬) · 기술을 쓰는 동안에도 같다 · 날랜 몸과 겹친다
 	local r = hero("riven", { rv_feint = 10, rv_mark = 10 })
-	near(Passives.dodge(r), PASS.rv_feint.fx.dodge / 100, 1e-6, "흘리기: 회피 +10%p")
-	local _, _, sure = Passives.crit(r)
-	eq(sure, false, "피하기 전")
-	Passives.dodged(r)
-	_, _, sure = Passives.crit(r)
-	expect(sure, "피하면 다음 베기가 반드시 치명타")
-	local room2, foe2 = arena(54, r)
-	foe2.x = r.x + 14
-	local out = room2:skillHit(r, COMBAT.skills.rv_double.hits[1], r.x, r.y, 1, 1, nil, "boss", "rv_double")
-	expect(out.hits[1].crit, "표식이 없어도 치명타가 난다")
-	_, _, sure = Passives.crit(r)
-	eq(sure, false, "한 번 쓰면 사라진다")
-	local dodges = 0
-	for _ = 1, 4000 do
-		r.hp, r.invuln = r.maxHp, 0
-		local events = {}
-		room2:hurtHero(events, r, foe2, 1)
-		if events[1] and events[1].type == "dodge" then
-			dodges += 1
-		end
-	end
-	near(dodges / 4000, 0.1, 0.2, "열 번에 한 번쯤 피한다")
+	near(1 - Passives.cut(r), PASS.rv_feint.fx.cut, 1e-6, "흘리기: 받는 피해 -10%")
+	near(1 - Passives.cut(r, true), PASS.rv_feint.fx.cut, 1e-6, "기술을 쓰는 동안에도")
+	near(1 - Passives.cut(hero("riven", { rv_feint = 0 })), 0, 1e-6, "배우지 않으면 없다")
+	expect(Passives.dodge == nil and Passives.dodged == nil and r.pass.sure == nil, "회피 · 확정 크리티컬이 없다")
+	eq(select("#", Passives.crit(r)), 2, "크리티컬의 셈은 확률과 배수뿐")
+	local both = hero("riven", { rv_feint = 10, rv_nimble = 10 })
+	local roomB = arena(54, both)
+	near(roomB:cutMul(both), 0.9 * 0.9, 1e-6, "둘을 배우면 받는 피해 -19%")
 	-- 재점화: 쓰러질 피해를 받으면 열기를 모두 태워 최대 체력의 30%로 버틴다(300초에 한 번)
 	local k = hero("salamander", { sl_rekindle = 10, sl_heat = 10 })
 	local room3, mob3 = arena(55, k)
@@ -342,10 +328,9 @@ do
 	eq(COMBAT.rules.critChance, 0, "이 파일은 치명타를 꺼 두고 잰다(여기서만 켠다)")
 	COMBAT.rules.critChance = BASE
 	eq(COMBAT.rules.critMul, MUL, "치명타의 피해 = 1.5배")
-	local chance, mul, sure = Passives.crit(hero("axion"), false)
+	local chance, mul = Passives.crit(hero("axion"), false)
 	eq(chance, BASE, "기본 치명타 확률 5%")
 	eq(mul, MUL, "기본 치명타 피해 1.5배")
-	eq(sure, false, "반드시 치명타는 흘리기뿐")
 	chance, mul = Passives.crit(hero("axion", { ax_expert = 10 }), false)
 	near(mul, MUL + PASS.ax_expert.fx.critMul, 1e-6, "도끼 달인: 치명타 피해 +20%p")
 	chance = Passives.crit(hero("riven", { rv_mastery = 10 }), false)

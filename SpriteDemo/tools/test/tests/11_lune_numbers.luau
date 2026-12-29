@@ -62,7 +62,7 @@ expect(N.easeAt(5) > N.easeAt(1) and N.easeAt(5) < 1, "그 사이는 고르게 �
 for _, L in { 5, 30, 100, 150 } do
 	local ratio = N.mobHp(L) / N.easeAt(L) / N.refAttack(L)
 	expect(ratio > 7.4 and ratio < 7.6, ("Lv.%d 몬스터 체력 ÷ 기준 스탯 공격력 = %.2f"):format(L, ratio))
-	local hit = N.hitOf("mob", L) / N.hpOf("riven", L)
+	local hit = N.hitOf("mob", L) / N.hpOf("reaper", L) -- (가장 여린 직업 = 리퍼 0.9 — 리븐은 2026-12-29 S901에 0.8 → 1.0)
 	expect(hit > 0.03 and hit < 0.08, ("Lv.%d 한 방이 가장 여린 직업 체력의 %.1f%%"):format(L, hit * 100))
 end
 expect(N.xpNeed(149) > N.xpNeed(100) and N.xpNeed(100) > N.xpNeed(30), "뒤 레벨일수록 경험치가 많이 든다")

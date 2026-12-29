@@ -1,5 +1,5 @@
 -- 방의 전투 소식의 화면 이음매: 맞힌 것(Net "Hits" — 데미지 숫자 · 데미지 스킨 · 맞은 몸의 번쩍임) · 무니의 달 수정(방의 "Crystal") · 살라맨더의 재점화("Rekindle") ·
---  탄 채 대쉬("RideDashed") · 피했다 · 보호막이 막았다("Dodge") — boot.luau의 listen() 안에서 옮겼다
+--  탄 채 대쉬("RideDashed") · 보호막이 막았다("Dodge") — boot.luau의 listen() 안에서 옮겼다
 --  (2026-12-14 S748 — 사용자 "기능별로 너가 최적화하는게 맞고 기능문제가생기지않는다면 알아서작업해봐"). 하는 일은 옮기기 전과 한 줄도 다르지 않다(들여쓰기까지 그대로).
 --  boot.luau의 listen()이 원래 자리에서 Ops.bind(Net, { … })를 한 번 부른다(차례도 그대로).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -204,15 +204,10 @@ function Ops.bind(Net, d)
 			end
 		end
 	end)
-	-- 피했다(리븐의 날랜 몸)
+	-- 수정 방벽의 보호막이 막았다(2026-12-03 · 리븐의 회피는 2026-12-29 S901에 없앴다)
 	Net.OnClient("Dodge", function(what)
-		if state.fx then
-			if what == "shield" then
-				state.fx:float("보호막", state.body.x, state.body.y - 30, Effects.MINT, 0.9) -- 수정 방벽의 보호막이 막았다(2026-12-03)
-				return
-			end
-			state.fx:float("회피", state.body.x, state.body.y - 30, Effects.MINT, 0.9)
-			state.blink = RULES.invuln
+		if state.fx and what == "shield" then
+			state.fx:float("보호막", state.body.x, state.body.y - 30, Effects.MINT, 0.9)
 		end
 	end)
 end

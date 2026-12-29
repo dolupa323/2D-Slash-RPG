@@ -90,7 +90,6 @@ do
 	eq(Kit.chargeTime(h, "bw_arrow"), 0, "모으는 시간 없음")
 	eq(select(1, Kit.charge(h, "bw_arrow", 1)), 0, "모아도 단계 0")
 	eq(Kit.maxHp(h), 1, "직업의 체력 배수 없음")
-	eq(Kit.dodge(h), 0, "회피 없음")
 	eq(Kit.cut(h), 1, "직업의 피해 감소 없음")
 	local run0 = Kit.move(h)
 	eq(run0, 1, "가벼운 발을 배우기 전: 걸음 그대로")

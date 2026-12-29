@@ -401,16 +401,13 @@ function Caster:strike(a, m, w: number, o, landed): boolean
 	local fit = (if (ctx.kind == "mob" and bossLike) or (ctx.kind == "boss" and not bossLike) then 1 else 1 + RULES.targetBonus / 100) * (if ctx.mob and not bossLike then ctx.mob else 1) -- (ctx.mob = 보스가 아닌 적에게 — 백귀야행 · Caster:context)
 	-- 패시브가 그 적에게 붙이는 것(넘어진 적 · 체력 · 거리 · 이어 맞히기 · 모은 단계 · 옛 사냥기)
 	local mul, crit = Passives.vs(hero, m, { skill = ctx.id, charge = ctx.lv, now = room.time, hpAs = if dojo then 0.51 else nil }), false
-	-- 치명타: 모든 직업의 기술 타가 확률로(1차와 같은 셈 — sim/room.luau의 skillHit). 흘리기 = 피한 뒤의 첫 베기는 반드시
-	-- 여러 줄로 쪼개지는 타는 줄마다 따로 굴린다(sim/room.luau의 Room:strike의 crit — 흘리기의 반드시 크리티컬은 그 베기의 줄 모두)
-	local critChance, critMul, sure = Passives.crit(hero, room:poisoned(hero, m), room.time)
-	local perLine = not o.proc and (ctx.lines or 1) > 1 and not sure
-	if sure or (not perLine and critChance > 0 and room.rng:NextNumber(0, 100) < critChance) then
+	-- 치명타: 모든 직업의 기술 타가 확률로(1차와 같은 셈 — sim/room.luau의 skillHit)
+	-- 여러 줄로 쪼개지는 타는 줄마다 따로 굴린다(sim/room.luau의 Room:strike의 crit)
+	local critChance, critMul = Passives.crit(hero, room:poisoned(hero, m), room.time)
+	local perLine = not o.proc and (ctx.lines or 1) > 1
+	if not perLine and critChance > 0 and room.rng:NextNumber(0, 100) < critChance then
 		crit = true
 		mul *= critMul
-		if sure then
-			hero.pass.sure = false
-		end
 	end
 	local dmg = max(1, floor(power * ctx.unit * w * roll * RULES.dmgScale * fit * mul * (ctx.enh or 1) + 0.5)) -- (ctx.enh = 살라맨더의 강화판의 배수 — begin)
 	local extra = {}

@@ -7,6 +7,8 @@
 --   ③ 부위 · 방: 지금 부위만 맞는다 · 한 번에 다음 부위까지 깎이지 않는다 · 들어서는 동안 · 손이 빠져나가는 동안 맞지 않는다 · 다 빠져나가면 다음 방(room.lavaNext) ·
 --     다음 방의 거인은 그 부위부터(넘어온 체력 startHp) ④ 대분화: 다 깨면 휘청 · 받는 피해 1.5배 / 남으면 모두 쓰러지고 체력을 되찾는다
 --   ⑤ 끓어오르는 분화구(바닥만) ⑥ 움켜쥐기(놓치게 하기 · 내던지기) ⑦ 끓는 숨(낮은 발판 높이만) ⑧ 사람마다의 자리 ⑨ 심장 드러남 ⑩ 걷지 않는다 ⑪ 세기(입장 레벨 리븐의 %) ⑫ 예고 모양
+-- 잣대: 설계의 「리븐 체력의 몇 %」는 리븐의 체력 배수가 0.8이던 때의 것(2026-12-29 S901에 1.0으로 올렸다 — 거인의 한 방은 그대로라 지금의 리븐은 그 0.8배만큼 아프다)
+local RULER = 0.8 / req("ReplicatedStorage/shared/lune/data/numbers.generated").BODY.classHp.riven
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
 local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated")
@@ -557,7 +559,7 @@ do
 		h.hp, h.invuln, h.alive = h.maxHp, 0, true
 		local ev = {}
 		room:hurtHero(ev, h, m, mul)
-		return (ev[1] and ev[1].dmg or 0) / h.maxHp * 100
+		return (ev[1] and ev[1].dmg or 0) / (h.maxHp * RULER) * 100
 	end
 	-- (설계의 %(S326) x 세기 1.3 — 2026-11-05 사용자 "맞는패턴은 더 아프게")
 	-- 마지막 방(2026-11-06 사용자 "마지막 페이즈에서 짤패턴들이 하나도 안아파 … 거의 죽을정도의 데미지가 들어와야지 뎀감은 적용되는걸로"): 세기 2.6 = 67.3% x 1.3 = 리븐 체력의 약 88% · 맥동 1.6(세 번)
@@ -666,7 +668,7 @@ do
 		h.hp, h.invuln, h.alive = h.maxHp, 0, true
 		local ev = {}
 		room:hurtHero(ev, h, m, mul)
-		return (ev[1] and ev[1].dmg or 0) / h.maxHp * 100
+		return (ev[1] and ev[1].dmg or 0) / (h.maxHp * RULER) * 100
 	end
 	local top = geared("riven", 150, 22, 18, true)
 	expect(Hero.power(top) > 45000 and Hero.power(top) < 60000, ("잣대 캐릭터의 전투력 %d(1~4위 47,151 ~ 55,618)"):format(Hero.power(top)))
