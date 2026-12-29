@@ -11,7 +11,8 @@ local G = require(lune.config.game)
 local ASSETS = require(lune.data["assets.generated"])
 local UI = require(lune.data["ui.generated"])
 local SCENES = require(lune.data["scenes.generated"])
-local PORTAL = require(lune.data["portal.generated"])
+local PORTAL = require(lune.data["portal.generated"]) -- 간이 포탈(사냥터의 끝에서 끝)의 그림 · near
+local BEAM = PORTAL.beam -- 다른 맵 · 건물로 가는 문의 그림(솟아오르는 옅은 빛 — 2026-12-29 S895)
 local Pick = require(lune.ui.pick) -- ↑가 닿는 거리 · 겹칠 때 가장 가까운 것(2026-12-01)
 local Stage = require(script.Parent.stage)
 local Sprite = require(script.Parent.sprite) -- (한 점 = 정수 화소로 맞추는 배율 sizeOn — 주민: 2026-12-25 S855)
@@ -216,17 +217,17 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 		npc.mark.ZIndex = 6
 	end
 	-- 문 위의 퀘스트 표시: 그 문 안(건물의 실내)에 있는 주민에게 받을 · 돌려줄 퀘스트가 있으면 문 위에 ! · ? 를 띄운다 — 주민이 건물 안에 있어 밖에서는 머리 위의 표시가 보이지 않는다
-	--  포탈: 모든 문 · 건물 입구에 같은 그림(빛의 타원 안에서 소용돌이가 돈다)이 놓인다 — 글씨가 아니라 이 그림이 포탈임을 알려 준다(사용자 2026-10-10).
+	--  포탈: 모든 문 · 건물 입구에 같은 그림(바닥에서 솟아오르는 옅은 빛 — 2026-12-29 S895. 그 전에는 빛의 타원 안에서 소용돌이가 돌았다)이 놓인다 — 글씨가 아니라 이 그림이 포탈임을 알려 준다(사용자 2026-10-10).
 	--   어디로 가는지의 글(↑ 마을 어귀로)은 그 앞에 섰을 때만 보인다(tagList)
 	self.doorMarks = {}
 	self.portals = {}
 	for i, p in scene.portals do
 		local sc = p.scale or 1 -- 큰 문(던전의 문 — 2026-10-21)은 빛을 크게 · 계단 위로(lift점)
-		local gw, gh = round(PORTAL.w * sc), round(PORTAL.h * sc)
-		local glow = Stage.image(self.portalLayer, "Portal_" .. tostring(p.id or p.to), ASSETS[PORTAL.img] or "", gw, gh) -- 이름표(id)가 없는 문도 있다(새로 지은 맵의 문 — 가는 곳으로 부른다)
-		glow.ImageRectSize = Vector2.new(PORTAL.w, PORTAL.h)
-		glow.Position = UDim2.fromOffset(round(p.x - gw / 2), p.y - gh - (p.lift or 0))
-		self.portals[i] = { label = glow, phase = i * 0.37, frame = -1, def = p, open = true } -- open = 지나갈 수 있는가(그 퀘스트를 받아야 열리는 문 — setPortals)
+		local gw, gh = round(BEAM.w * sc), round(BEAM.h * sc)
+		local glow = Stage.image(self.portalLayer, "Portal_" .. tostring(p.id or p.to), ASSETS[BEAM.img] or "", gw, gh) -- 이름표(id)가 없는 문도 있다(새로 지은 맵의 문 — 가는 곳으로 부른다)
+		glow.ImageRectSize = Vector2.new(BEAM.w, BEAM.h)
+		glow.Position = UDim2.fromOffset(round(p.x - gw / 2), p.y - round(BEAM.foot * sc) - (p.lift or 0)) -- 땅 줄이 문의 발밑에(그 아래 몇 점은 땅에 번진 빛)
+		self.portals[i] = { label = glow, art = BEAM, phase = i * 0.37, frame = -1, def = p, open = true } -- open = 지나갈 수 있는가(그 퀘스트를 받아야 열리는 문 — setPortals)
 		tag(require(script.Parent.input).upLead(p.label), p.x, p.y - math.max(p.h or 60, PORTAL.h), -(Ui.TAG_H + 2), C.accent, p) -- (「위」 글쇠 — 방향키 타입 ↑ · WASD 타입 W: 2026-11-24 저녁)
 		local dest = SCENES.scenes[p.to]
 		if dest and dest.indoor and dest.npcs then
@@ -242,14 +243,14 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 		end
 	end
 
-	-- 간이 포탈(2026-10-15 — 사용자: "사냥터 안에서 끝에서 끝으로 이동하는 간이 포탈 거의 투명하게"): 문과 같은 그림을 거의 투명하게 · 앞에 서면 「↑ 오른쪽 끝으로」.
+	-- 간이 포탈(2026-10-15 — 사용자: "사냥터 안에서 끝에서 끝으로 이동하는 간이 포탈 거의 투명하게"): 빛의 타원을 거의 투명하게 · 앞에 서면 「↑ 오른쪽 끝으로」.
 	--  다른 맵으로 가는 문(scene.portals)과 따로다(scene.warps — 공방 maps.js의 warpsFor). 그림은 문과 함께 돌린다(self.portals에 warp = true로 넣는다)
 	for i, w in scene.warps or {} do
 		local glow = Stage.image(self.portalLayer, "Warp_" .. w.id, ASSETS[PORTAL.img] or "", PORTAL.w, PORTAL.h)
 		glow.ImageRectSize = Vector2.new(PORTAL.w, PORTAL.h)
 		glow.ImageTransparency = 1 - (scene.warpAlpha or 0.28)
 		glow.Position = UDim2.fromOffset(round(w.x - PORTAL.w / 2), w.y - PORTAL.h)
-		table.insert(self.portals, { label = glow, phase = i * 0.5, frame = -1, def = w, open = true, warp = true })
+		table.insert(self.portals, { label = glow, art = PORTAL, phase = i * 0.5, frame = -1, def = w, open = true, warp = true })
 		tag(require(script.Parent.input).upLead(w.label), w.x, w.y - PORTAL.h, -(Ui.TAG_H + 2), C.accent, w)
 	end
 
@@ -338,10 +339,11 @@ function SceneView:update(heroX: number, heroY: number, clock: number, grounded:
 	self.heroX, self.heroY = heroX, heroY
 	-- 포탈의 그림을 돌린다
 	for _, pt in self.portals do
-		local frame = math.floor((clock + pt.phase) * PORTAL.fps) % PORTAL.frames
+		local art = pt.art
+		local frame = math.floor((clock + pt.phase) * art.fps) % art.frames
 		if frame ~= pt.frame then
 			pt.frame = frame
-			pt.label.ImageRectOffset = Vector2.new(frame * PORTAL.w, 0)
+			pt.label.ImageRectOffset = Vector2.new(frame * art.w, 0)
 		end
 	end
 	self.world.Position = UDim2.fromOffset(-cx + self.shakeX, -cy + self.shakeY)

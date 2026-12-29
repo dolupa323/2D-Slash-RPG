@@ -1,8 +1,8 @@
 -- 「달의 계승자」 — 빛 효과(2026-12-29 S890 — 공방 design/light.js · client/lune/lightView.luau)
 --  사용자: "현재랑 똑같은 플레이감각이어야해 갑자기 느려지거나 하면안되거든?" · "그리고 pixelcore 빛작업하던거 로블록스에서 구현하는거 마저 작업해보자 / 그리고 on, off 할수있게"
 --  보는 것: ① 자료(모든 맵 · 판 · 조각이 판 안에 · 움직이는 빛의 네모가 조각을 벗어나지 않는다) ② 켬 / 끔(PC는 켬 · 폰은 끔으로 시작 · 설정 창의 단추 · 저장)
---   (S892) 땅과 뜬 발판 = 다시 찍은 그림: 땅 그림 아래의 띠가 켜면 새 땅의 색 · 끄면 본디 색
---   ③ 끄면 아무것도 남지 않는다 ④ 막이 닫힌 동안은 그림을 걸지 않는다 ⑤ 몸 · 스킬 · 등을 단 몬스터 ⑥ 느려지면 낮춘다 ⑦ 맵을 옮겨 다녀도 쌓이지 않는다 · 오류 없음
+--   (S892 · S896) 땅과 뜬 발판의 새 그림은 장면의 그림 그 자체 — 빛은 얹기만 한다: 땅 그림 아래의 띠가 켜면 빛 받은 색 · 끄면 본디 색
+--   ③ 끄면 아무것도 남지 않는다 ④ 맵을 옮기면 막 뒤에서 이미 다 켜져 있다 — 막이 걷힌 뒤에 바뀌는 것이 없다(S896 사용자 "포탈타서 이동하면 래거시가 나오고 … 빛이 갑자기 켜져") ⑤ 몸 · 스킬 · 등을 단 몬스터 ⑥ 느려지면 낮춘다 ⑦ 맵을 옮겨 다녀도 쌓이지 않는다 · 오류 없음
 local LIGHT = req("ReplicatedStorage/shared/lune/data/light.generated")
 local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
@@ -195,12 +195,39 @@ for _, mode in { "PC", "폰" } do
 	local _, lit = count()
 	expect(state.sprite.lit ~= nil and lit >= 5, mode .. ": 나와 몬스터가 빛을 받는다 " .. lit)
 	expect(now.n >= 1, mode .. ": 여우의 꼬리불이 둘레를 비춘다 " .. now.n)
-	-- 막이 닫힌 동안에는 그림을 걸지 않는다
+	-- 새 장면: 놓는 그 순간 이미 그림이 걸리고 밝다(막이 이 그림들을 기다린다) · 막이 닫혀 있든 걷히든 달라지는 것이 없다
 	LV.enter(state.view, "r2b1")
+	local function shape(): string
+		local out = {}
+		for _, list in { LV.now().pieces.base, LV.now().pieces.lamp } do
+			for _, e in list do
+				table.insert(out, e.o.Image .. (if list == LV.now().pieces.base then tostring(e.o.ImageTransparency) else ""))
+			end
+		end
+		return table.concat(out, " ")
+	end
+	local before = shape()
+	for _, e in LV.now().pieces.base do
+		expect(e.o.Image ~= "" and e.o.ImageTransparency == 0, mode .. ": 막 뒤에서 이미 켜져 있다")
+	end
 	LV.update(0.03, state.sprite, "riven", 1, false, state.mobs, state.others, true)
-	eq(LV.now().pieces.base[1].o.Image, "", mode .. ": 문을 지나는 동안은 빛 그림을 받지 않는다(막이 기다리지 않게)")
 	LV.update(0.03, state.sprite, "riven", 1, false, state.mobs, state.others, false)
-	expect(LV.now().pieces.base[1].o.Image ~= "", mode .. ": 막이 걷히면 건다")
+	eq(shape(), before, mode .. ": 막이 걷힌 뒤에 바뀌는 것이 없다")
+	-- 막이 기다리는 그림에 빛의 판이 모두 들어 있다(움직이는 빛 · 몬스터의 몸까지)
+	do
+		local have = {}
+		for _, id in g.creq("Client/lune/curtain").images({ g.creq("Client/lune/stage").gui }) do
+			have[id] = true
+		end
+		local need, miss2 = LV.pagesOf("r2b1"), 0
+		for _, id in need do
+			if not have[id] then
+				miss2 += 1
+			end
+		end
+		expect(#need >= 2, mode .. ": 이 맵의 빛 판 " .. #need)
+		eq(miss2, 0, mode .. ": 막이 빛 그림도 다 기다린다")
+	end
 	-- 스킬: 내 자리가 밝아졌다 꺼진다
 	rig.run(1)
 	for _ = 1, 16 do

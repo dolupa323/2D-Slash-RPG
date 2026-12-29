@@ -5,14 +5,18 @@
 --   1단계 = 구운 맵 빛(base 달빛과 그늘 · lamp 등불과 문의 빛) · 2단계 = + 캐릭터 · 몬스터가 곁의 빛을 받는다(몸 위에 흰 시트 셋 — 화면 왼쪽 · 오른쪽 · 위에서 온 빛)
 --   3단계 = + 움직이는 빛이 땅을 비춘다(스킬 · 몸에 등을 단 몬스터 — rev 그림의 한 조각에 UIGradient 원형)
 --  움직임 · 판정 · 서버는 이 파일을 모른다. 여기서 오류가 나면 빛만 꺼진다(LightView.update의 pcall). 「게임 설정」의 「빛 효과」를 끄면 아무것도 놓지 않고 그림도 받지 않는다(끈 화면 = 이 파일이 없던 때와 같다)
---  땅과 뜬 발판은 다시 찍은 그림(S892 — 공방 tools/mappx): base 그림이 그 자리를 통째로 갈음한다(겉모양은 같다 · 건물과 소품은 원래 그림에 빛만). 켜고 끄는 것은 똑같다
---  맵을 여는 막(curtain.luau)은 빛 그림을 기다리지 않는다: 막이 걷힌 뒤에 받아서 rule.appear초에 걸쳐 밝아진다(옮겨 다니는 시간이 늘지 않게). 이웃 맵의 것은 미리 받아 둔다(preload.luau)
+--  땅과 뜬 발판의 새 그림은 장면의 그림 그 자체다(2026-12-29 S896 — 공방 design/skin.js). 빛은 그 위에 얹기만 한다: 켜고 끄는 것은 빛뿐
+--  맵을 여는 막(curtain.luau)이 빛 그림까지 다 기다린다(2026-12-29 S896 — 사용자 "지금 포탈타서 이동하면  래거시가 나오고, 에셋전면교체 되고 빛이 갑자기 켜져  이게 딜레이 있는게 첫번째 문제"):
+--   막이 걷힐 때 빛은 이미 다 켜져 있다. S890에서는 막이 걷힌 뒤에 받아 rule.appear초에 걸쳐 밝아졌다. 이웃 맵의 것은 미리 받아 둔다(preload.luau) — 다음 문에서 기다리는 것이 거의 없게.
+--   rule.appear는 이제 맵 안에 선 채로 설정에서 켰을 때만 쓴다
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local lune = ReplicatedStorage.shared.lune
 local G = require(lune.config.game)
 local ASSETS = require(lune.data["assets.generated"])
 local CHARS = require(lune.data["chars.generated"])
+local SCENES = require(lune.data["scenes.generated"])
+local COMBAT = require(lune.data["combat.generated"])
 local LIGHT = require(lune.data["light.generated"])
 local Stage = require(script.Parent.stage)
 local Warm = require(script.Parent.warm)
@@ -147,32 +151,34 @@ local function mapOf(key: string): any
 	return LIGHT.maps[k] or LIGHT.maps[LIGHT.like[k] or ""]
 end
 
--- 구운 맵 빛의 조각들을 놓는다(그림은 아직 걸지 않는다 — 막이 걷힌 뒤 start가 건다)
-local function place(group: Frame, list: any, name: string, z: number): { any }
+-- 구운 맵 빛의 조각들을 놓는다. on = 처음부터 켠 채로(막 뒤에서 놓는 것 — 막이 이 그림들을 기다린다) · 아니면 그림을 받고 나서 start가 밝힌다
+local function place(group: Frame, list: any, name: string, z: number, on: boolean): { any }
 	local out = {}
 	for i, p in list do
-		local o = Stage.image(group, name .. i, "", p[4], p[5])
+		local img = ASSETS[LIGHT.pages[p[1]]] or ""
+		local o = Stage.image(group, name .. i, if on then img else "", p[4], p[5])
 		o.ImageRectOffset, o.ImageRectSize = Vector2.new(p[2], p[3]), Vector2.new(p[4], p[5])
 		o.Position = UDim2.fromOffset(p[6], p[7])
-		o.ImageTransparency = 1
+		o.ImageTransparency = if on and name == "Base" then 0 else 1 -- (등불의 진하기는 숨쉬기가 적는다)
 		o.ZIndex = z
-		out[i] = { o = o, img = ASSETS[LIGHT.pages[p[1]]] or "" }
+		out[i] = { o = o, img = img }
 	end
 	return out
 end
 
-local function build(level: number)
+local function build(level: number, first: boolean?)
 	local map = now.map
 	LightView.level = level
 	now.group.Visible = level >= 1
 	if level >= 1 and not now.pieces then -- (끈 채 들어온 맵에서 켰다 — 그때 놓는다)
-		now.pieces = { base = place(now.group, map.base, "Base", 1), lamp = place(now.group, map.lamp, "Lamp", 2) }
-		now.seen, now.started = 0, false
+		now.pieces = { base = place(now.group, map.base, "Base", 1, first == true), lamp = place(now.group, map.lamp, "Lamp", 2, first == true) }
+		now.seen, now.started = if first then 1 else 0, first == true
 	end
 	if level >= 3 and not now.spots then
 		now.spots = {}
 		for i = 1, SPOT.n do
-			local o = Stage.image(now.group, "Spot" .. i, "", SPOT.r * 2, SPOT.r * 2)
+			local rev = map.rev[1] -- (첫 조각의 판을 미리 걸어 둔다 — 막이 기다린다)
+			local o = Stage.image(now.group, "Spot" .. i, rev and ASSETS[LIGHT.pages[rev[1]]] or "", SPOT.r * 2, SPOT.r * 2)
 			o.ImageRectSize = Vector2.new(SPOT.r * 2, SPOT.r * 2)
 			o.ZIndex = 3
 			o.Visible = false
@@ -180,7 +186,7 @@ local function build(level: number)
 			g.Type = Enum.GradientType.Radial
 			g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.5), NumberSequenceKeypoint.new(1, 1) })
 			g.Parent = o
-			now.spots[i] = { o = o, a = 0, key = nil, x = -1, y = -1, t = -1, c = nil, page = 0 }
+			now.spots[i] = { o = o, a = 0, key = nil, x = -1, y = -1, t = -1, c = nil, page = if rev then rev[1] else 0 }
 		end
 	end
 	if level < 3 and now.spots then
@@ -206,6 +212,7 @@ function LightView.enter(view, key: string)
 	LightView.leave()
 	local map = mapOf(key)
 	if not map or not view or not LightView.allowed() then
+		Warm.group("light", {})
 		return
 	end
 	local group = Stage.group(view.world, "Light", 20)
@@ -216,29 +223,56 @@ function LightView.enter(view, key: string)
 	local ground = view.world:FindFirstChild("Ground")
 	now.deep = ground and ground:FindFirstChild("Deep") or nil
 	now.deepC = now.deep and now.deep.BackgroundColor3
-	build(LightView.wanted())
+	build(LightView.wanted(), true)
+	Warm.group("light", if LightView.level >= 1 then LightView.pagesOf(key) else {}) -- 이 맵의 빛 판 모두(움직이는 빛 · 몬스터의 몸까지) — 막이 기다리고, 있는 동안 쥔다
+	if LightView.level >= 1 then
+		deepen(1)
+	end
 end
 
 -- 설정이 바뀌었다 · 단계가 낮아졌다
 function LightView.refresh()
 	if now then
+		local was = LightView.level
 		build(LightView.wanted())
+		if was < 1 or LightView.level < 1 then
+			Warm.group("light", if LightView.level >= 1 then LightView.pagesOf(now.key) else {})
+		end
 		deepen(if LightView.level >= 1 then now.seen else 0)
 	end
 end
 
--- 이 맵이 쓰는 빛 그림들(preload.luau가 이웃 맵의 것을 미리 받는다 — 꺼 두었으면 없다)
+-- 이 맵이 쓰는 빛 그림들: 맵의 빛 + 그 맵 몬스터의 몸 빛(preload.luau가 이웃 맵의 것을 미리 받는다 — 꺼 두었으면 없다)
 function LightView.pagesOf(key: string): { string }
 	local map, out, seen = mapOf(key), {}, {}
 	if not map or LightView.wanted() < 1 then
 		return out
 	end
-	for _, list in { map.base, map.lamp, map.rev } do
+	local function add(id: string?)
+		if id and id ~= "" and not seen[id] then
+			seen[id] = true
+			table.insert(out, id)
+		end
+	end
+	local level = LightView.wanted()
+	for _, list in if level >= 3 then { map.base, map.lamp, map.rev } else { map.base, map.lamp } do
 		for _, p in list do
-			local id = ASSETS[LIGHT.pages[p[1]]]
-			if id and id ~= "" and not seen[id] then
-				seen[id] = true
-				table.insert(out, id)
+			add(ASSETS[LIGHT.pages[p[1]]])
+		end
+	end
+	local sc = SCENES.scenes[string.match(key, "^[^#]+") or key]
+	if level >= 2 and sc then
+		for who in SKILLTONE do -- 영웅의 몸 빛(나와 곁의 사람들 — 한두 판에 모여 있다). 숨김 직업의 것은 그 직업이 화면에 있을 때 받는다(attach)
+			if who ~= "bow" then
+				for _, id in know(who) or {} do
+					add(id)
+				end
+			end
+		end
+		for _, m in sc.mobs or {} do
+			local def = COMBAT.mobs[m.kind]
+			for _, id in know(def and def.sprite or m.kind) or {} do
+				add(id)
 			end
 		end
 	end
@@ -246,7 +280,7 @@ function LightView.pagesOf(key: string): { string }
 end
 
 -- ---------- 매 장면 ----------
--- 막이 걷혔다: 그림을 걸고, 다 오면(또는 WAIT초가 지나면) 서서히 밝힌다
+-- 맵 안에 선 채로 설정에서 켰다: 그림을 걸고, 다 오면(또는 WAIT초가 지나면) 서서히 밝힌다. 맵을 옮길 때는 막 뒤에서 이미 다 켜져 있다(seen = 1)
 local WAIT = 6
 local function start(dt: number, busy: boolean)
 	local P = now.pieces
