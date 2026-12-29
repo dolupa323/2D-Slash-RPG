@@ -228,9 +228,9 @@ function Ops.bind(Net, d)
 			state.tagTitle = me.title or false
 			Others.setTitle(state.tag, state.tagTitle) -- 내 이름표 아래의 칭호(2026-10-26)
 		end
-		if state.tag and state.tagGuild ~= (me.gname or false) then
-			state.tagGuild = me.gname or false
-			Others.setGuild(state.tag, state.tagGuild) -- 내 이름표 아래의 길드 이름(2026-11-24)
+		if state.tag and (state.tagGuild ~= (me.gname or false) or state.tagMark ~= (me.gmark or false)) then
+			state.tagGuild, state.tagMark = me.gname or false, me.gmark or false
+			Others.setGuild(state.tag, state.tagGuild, state.tagMark) -- 내 이름표 아래의 길드 이름(2026-11-24)
 			Chat.setGuild(state.tagGuild ~= false)
 		end
 		if state.afterSelf then

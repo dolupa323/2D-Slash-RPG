@@ -96,7 +96,7 @@ local function moneyKind(name: string, action: any, gain: boolean): (string, str
 	elseif name == "Trade" then -- 1대1 교환(2026-12-24 S853 — 준 것 · 받은 것(수수료를 뗀 것) · 이루어지지 않아 돌려받은 것)
 		return "Trade", if action == "back" then "TradeBack" elseif gain then "TradeGet" else "TradeGive"
 	elseif name == "Guild" then
-		return "Gameplay", if action == "house" then "GuildHouse" else "GuildCreate" -- 길드 만들기 · 길드 하우스(2026-11-24)
+		return "Gameplay", if action == "house" then "GuildHouse" elseif action == "mark" then "GuildMark" else "GuildCreate" -- 길드 만들기 · 길드 하우스(2026-11-24)
 	elseif name == "Quest" then
 		return "Gameplay", "QuestReward"
 	elseif name == "Daily" then

@@ -6,6 +6,7 @@ local lune = ReplicatedStorage.shared.lune
 local CLASSES = require(lune.data["classes.generated"])
 local Rank = require(lune.sim.rank)
 local Ui = require(script.Parent.ui)
+local MarkView = require(script.Parent.markView) -- 길드 마크(길드의 판 — 2026-12-30 S908)
 
 local C = Ui.COLOR
 local ROW = 20 -- 한 줄의 높이
@@ -48,6 +49,8 @@ function HallWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		rows[i] = {
 			no = Ui.text(body, tostring(i), 0, y, 26, { align = "right", color = if i <= 3 then C.gold else C.dim }),
 			name = Ui.text(body, "", 34, y, 96, { font = "small" }),
+			mark = MarkView.new(body, nil, 34, y), -- 길드의 판: 이름 왼쪽의 길드 마크(S908)
+			y = y,
 			class = Ui.text(body, "", 134, y, 106, { color = C.dim }), -- 직업 칸 82 → 106점(S666 사용자 "칸을 넓히고"): 82점에는 가장 긴 「Pequeño Reaper」(81) · 「リトルアクシオン」(80)이 겨우 들었다. 창도 300 → 324라 오른쪽 값 칸 84점은 그대로. 다섯 직업 × 다섯 언어가 드는지 = 시험 174
 			value = Ui.text(body, "", 0, y, w, { align = "right", color = C.accent }),
 		}
@@ -68,9 +71,14 @@ function HallWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		note:set(if list ~= nil then "아직 기록이 없습니다" elseif failed then "불러오지 못했습니다 · 다시 불러오는 중" else "불러오는 중 …")
 		headName:show(list ~= nil and #list > 0)
 		headValue:show(list ~= nil and #list > 0)
+		local mw = MarkView.column(list) -- (길드의 판만 마크가 있다)
 		for i, row in rows do
 			local it = if list then list[i] else nil
 			row.no:show(it ~= nil)
+			row.mark:set(if it then it.mark or nil else nil)
+			row.mark:center(34 + (MarkView.SLOT - 3) / 2, row.y + Ui.M.small / 2)
+			row.name:limit((if board == "guild" then 200 else 96) - mw) -- (길드의 판에는 직업 칸이 비어 있다)
+			row.name:move(34 + mw, row.y)
 			row.name:set(if it then it.name else "")
 			row.class:set(if it and it.class and CLASSES.classes[it.class] then CLASSES.classes[it.class].name else "")
 			row.value:set(if it then it.value else "")

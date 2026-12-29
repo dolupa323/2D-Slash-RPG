@@ -13,6 +13,8 @@ local UI = require(lune.data["ui.generated"])
 local Format = require(lune.ui.format)
 local Lang = require(lune.lang)
 local Ui = require(script.Parent.ui)
+local MarkView = require(script.Parent.markView) -- 길드 마크(2026-12-30 S908)
+local MARK = require(lune.data["guildmark.generated"])
 local WarTabs = require(script.Parent.guildWarTabs) -- 탭 「보스」 「스킬」 「직급」(2026-11-24 저녁 — 길드 보스 · 랭킹 · 스킬 · 직급)
 local WAR = require(lune.data["guildwar.generated"])
 local CLASSES = require(lune.data["classes.generated"]) -- 받은 가입 신청의 직업 이름(2026-11-30)
@@ -84,6 +86,7 @@ end
 local GRADE_FIELD = { x = 0, y = WAR.layout.top + 14 + WAR.layout.gradeRows * WAR.layout.row + 4, w = 92, h = 20 }
 GuildWindow.GRADE_FIELD = GRADE_FIELD
 
+GuildWindow.MARK_W = 48 -- 「마크」 단추의 폭
 function GuildWindow.size(): (number, number)
 	return W, Y.why + 14
 end
@@ -208,10 +211,12 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 					scroll.CanvasPosition = Vector2.new(0, math.min(listPos, math.max(0, (#gl.rows - rowsN) * ROW)))
 				end)
 				local mine = got.apply and got.apply.gid
+				local mw = MarkView.column(gl.rows) -- (길드 마크의 칸 — S908)
 				for i, r in gl.rows do
 					local y = (i - 1) * ROW
 					local full = r.n >= r.max
-					Ui.text(scroll, tostring(r.name), LIST.name[1], y + 3, LIST.name[2], { raw = true, color = if r.gid == mine then C.gold else C.text })
+					MarkView.inColumn(scroll, r.mark, LIST.name[1], y + ROW / 2 - 1)
+					Ui.text(scroll, tostring(r.name), LIST.name[1] + mw, y + 3, LIST.name[2] - mw, { raw = true, color = if r.gid == mine then C.gold else C.text })
 					Ui.text(scroll, GuildWindow.fill(WORDS.listCount, { "n", "max" }, { r.n, r.max }), LIST.count[1], y + 3, LIST.count[2], { raw = true, align = "right", color = if full then C.red else C.dim })
 					if r.rank then
 						Ui.text(scroll, GuildWindow.fill(WORDS.listRank, { "r" }, { r.rank }), LIST.rank[1], y + 3, LIST.rank[2], { raw = true, align = "right", color = if r.rank <= 3 then C.gold else C.dim })
@@ -266,7 +271,8 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		local f = got.found
 		if f then
 			local ry = fy + 14 + BTN + 6
-			Ui.text(p, tostring(f.name), 0, ry + 2, w - 96, { font = "body", color = C.gold, raw = true })
+			local mw = MarkView.at(p, f.mark, 0, ry + 8)
+			Ui.text(p, tostring(f.name), mw, ry + 2, w - 96 - mw, { font = "body", color = C.gold, raw = true })
 			local line = GuildWindow.fill(WORDS.card, { "m", "n", "max" }, { f.master, f.n, f.max })
 			Ui.text(p, line, 0, ry + 18, w - 96, { color = C.dim, raw = true })
 			if f.rank then -- 길드 보스 순위(2026-11-30 — 이번 주의 판에 든 길드만)
@@ -376,8 +382,16 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 
 	local function guild(p: Frame, got)
 		local g = got.guild
-		Ui.text(p, g.name, 0, Y.head, w - 100, { font = "body", color = C.gold, raw = true })
-		Ui.text(p, (string.gsub(string.gsub(WORDS.members, "{n}", tostring(g.count)), "{max}", tostring(g.max))), w - 100, Y.head + 2, 100, { align = "right", color = C.dim })
+		-- 길드 마크(S908): 이름 왼쪽 · 만들고 바꿀 수 있는 사람(길드장 · 부길드장)에게는 사람 수 왼쪽에 「마크」 단추 → 「길드 마크」 창(ui/markWindow.luau)
+		local mw = MarkView.at(p, g.mark, 0, Y.head + 6)
+		local canMark = g.can.mark == true and ctx.openMark ~= nil
+		Ui.text(p, g.name, mw, Y.head, w - 84 - mw - (if canMark then GuildWindow.MARK_W + 4 else 0), { font = "body", color = C.gold, raw = true })
+		if canMark then
+			Ui.button(p, MARK.words.open, w - 84 - GuildWindow.MARK_W, Y.head - 2, GuildWindow.MARK_W, function()
+				ctx.openMark()
+			end, { h = 18, font = "small" }).frame.Name = "MarkOpen"
+		end
+		Ui.text(p, (string.gsub(string.gsub(WORDS.members, "{n}", tostring(g.count)), "{max}", tostring(g.max))), w - 80, Y.head + 2, 80, { align = "right", color = C.dim })
 		-- 공지
 		Ui.text(p, WORDS.notice, 0, Y.notice, 60, { color = C.accent })
 		if editing and g.can.notice then

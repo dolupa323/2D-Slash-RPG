@@ -14,6 +14,7 @@ local Tutorial = require(script.Parent.tutorial)
 local Cash = require(script.Parent.cash) -- 유료 상품(경험치 쿠폰의 배율 · 2026-10-20)
 local Dye = require(script.Parent.dye) -- 무기 · 로브 색(염색 — 2026-10-22)
 local Titles = require(script.Parent.titles) -- 칭호(2026-10-26)
+local GuildMark = require(script.Parent.guildMark) -- 길드 마크(저장된 글을 거른다 — 2026-12-30 S908)
 local Kit = require(script.Parent.kit) -- 1차의 온오프 사출기 · 핵심 장치 · 패시브
 local Buffs = require(script.Parent.buffs) -- 2~4차의 버프
 local Passives = require(script.Parent.passives) -- 2~4차의 패시브
@@ -1242,6 +1243,7 @@ function Hero.pack(h)
 		title = h.title or false, -- 단 칭호
 		guild = h.guild or false, -- 든 길드의 번호 · 이름(2026-11-24 — 기준은 길드의 문서: server/lune/modules/guild.luau가 들어올 때 맞춰 본다)
 		gname = h.gname or false,
+		gmark = h.gmark, -- 그 길드의 마크(2026-12-30 S908 — sim/guildMark.luau의 글 · 이름표에 그린다)
 		gout = h.gout, -- 길드를 나오거나 내보내진 때(2026-11-24 밤 — 그 뒤 하루는 다시 가입하지 못한다: server/lune/modules/guild.luau)
 		gbw = h.gbw, -- 길드 보스에 들어간 주(2026-11-24 저녁 — 길드를 옮겨도 한 주에 한 번: server/lune/modules/guildWar.luau)
 		gbg = h.gbg, -- 그 주에 기록을 낸 길드(2026-12-04 S614 — 같은 길드로는 몇 번이든 · 다른 길드로는 그 주에 못 든다: guildWar.luau War.otherGuild)
@@ -1314,6 +1316,7 @@ function Hero.unpack(id: any, data: any)
 	-- 길드(2026-11-24): 저장된 번호 · 이름이 글일 때만(이것이 생기기 전의 저장 = 없음)
 	if typeof(data.guild) == "string" and #data.guild <= 40 and typeof(data.gname) == "string" and #data.gname <= 40 then
 		h.guild, h.gname = data.guild, data.gname
+		h.gmark = GuildMark.clean(data.gmark) -- (길드 마크 — S908)
 	end
 	if typeof(data.gapply) == "table" and typeof(data.gapply.g) == "string" and #data.gapply.g <= 40 and typeof(data.gapply.n) == "string" and #data.gapply.n <= 40 and typeof(data.gapply.at) == "number" then
 		h.gapply = { g = data.gapply.g, n = data.gapply.n, at = data.gapply.at } -- (가입 신청 — 2026-11-25)

@@ -5,6 +5,7 @@
 --  tx…(지금의 문서, …) → 새 문서 | nil, 됐는가, 까닭: 저장소의 UpdateAsync 안에서 불린다 — 여러 번 불릴 수 있으므로 받은 문서만 보고 답한다(받은 표를 고치지 않고 새 표를 돌려준다).
 --  수(공방 js/lune/design/ui.js GUILD.rule → data/ui.generated.luau의 guild.rule): from 레벨 · cost 만드는 값 · max 사람 수 · notice 공지의 글자 수 · house 하우스의 값 · askLife 초대가 살아 있는 초
 local UI = require(script.Parent.Parent.data["ui.generated"])
+local GuildMark = require(script.Parent.guildMark) -- 길드 마크(2026-12-30 S908)
 
 local Guild = {}
 Guild.DATA = UI.guild
@@ -139,7 +140,7 @@ function Guild.can(doc, key: string, what: string, target: string?): boolean
 	if not r then
 		return false
 	end
-	if what == "invite" or what == "notice" or what == "wall" then -- (wall = 하우스의 벽지 — S848)
+	if what == "invite" or what == "notice" or what == "wall" or what == "mark" then -- (wall = 하우스의 벽지 — S848 · mark = 길드 마크 — S908)
 		return r == "master" or r == "officer"
 	elseif what == "kick" then
 		local tr = target and Guild.roleOf(doc, target)
@@ -447,6 +448,30 @@ function Guild.txWall(old, by: string, id: any)
 	return doc, true, nil
 end
 
+-- ---------- 길드 마크(2026-12-30 S908 사용자 "달돈 받자 처음 만들때랑 바꿀때 5000만달돈") ----------
+--  문서의 mark = 마크의 글(sim/guildMark.luau — 없으면 마크가 없는 길드). 길드장 · 부길드장이 만들고 바꾼다. 값은 서버(modules/guild.luau markSet)가 고른 사람에게서 받는다.
+--  까닭 "same" = 지금 마크와 같다(문서를 쓰지 않는다 — 값도 받지 않는다)
+function Guild.markOf(doc): string?
+	return if typeof(doc) == "table" then GuildMark.clean(doc.mark) else nil
+end
+function Guild.txMark(old, by: string, code: any)
+	local doc = Guild.clean(old)
+	if not doc or not doc.members[by] then
+		return nil, false, W.gone
+	elseif not Guild.can(doc, by, "mark") then
+		return nil, false, GuildMark.DATA.words.who
+	end
+	local mark = GuildMark.clean(code)
+	if not mark then
+		return nil, false, W.fail
+	elseif Guild.markOf(doc) == mark then
+		return nil, false, GuildMark.DATA.words.same
+	end
+	doc = copy(doc)
+	doc.mark = mark
+	return doc, true, nil
+end
+
 -- 길드 하우스를 연다(길드장 · 한 번)
 function Guild.txHouse(old, by: string, at: number)
 	local doc = Guild.clean(old)
@@ -509,6 +534,7 @@ function Guild.view(doc, key: string, online)
 		chairs = chairs,
 		wall = Guild.wallOf(doc), -- 하우스의 벽지(S848) · wallCan = 내가 바꿀 수 있는가
 		wallCan = Guild.can(doc, key, "wall"),
+		mark = Guild.markOf(doc) or false, -- 길드 마크(S908) · can.mark = 내가 만들고 바꿀 수 있는가
 		chairMax = Guild.RULE.chairMax or 12,
 		chairPer = Guild.RULE.chairPer or 1,
 		id = doc.id,
@@ -520,7 +546,7 @@ function Guild.view(doc, key: string, online)
 		members = list,
 		me = key,
 		role = me or false,
-		can = { invite = Guild.can(doc, key, "invite"), notice = Guild.can(doc, key, "notice"), house = Guild.can(doc, key, "house"), master = me == "master" },
+		can = { invite = Guild.can(doc, key, "invite"), notice = Guild.can(doc, key, "notice"), mark = Guild.can(doc, key, "mark"), house = Guild.can(doc, key, "house"), master = me == "master" },
 	}
 end
 

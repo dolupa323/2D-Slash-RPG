@@ -823,12 +823,13 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.tagTitle = if state.me then state.me.title or false else false
 	Others.setTitle(state.tag, state.tagTitle) -- 내 이름표 아래의 칭호(2026-10-26)
 	state.tagGuild = if state.me then state.me.gname or false else false
-	Others.setGuild(state.tag, state.tagGuild) -- 내 이름표 아래의 길드 이름(2026-11-24)
+	state.tagMark = if state.me then state.me.gmark or false else false -- (길드 마크 — S908)
+	Others.setGuild(state.tag, state.tagGuild, state.tagMark) -- 내 이름표 아래의 길드 이름(2026-11-24)
 	Chat.setGuild(state.tagGuild ~= false) -- 채팅 창의 「길드」 탭 · 보낼 곳(길드가 있을 때만 — 2026-11-24)
 	ViewOpts.onTags = function() -- 설정의 「이름표 — 칭호 · 길드」를 바꾸면: 내 이름표 · 다른 사람들의 이름표를 다시(2026-11-25)
 		if state.tag then
 			Others.setTitle(state.tag, state.tagTitle)
-			Others.setGuild(state.tag, state.tagGuild)
+			Others.setGuild(state.tag, state.tagGuild, state.tagMark)
 		end
 		state.others:retag()
 	end
@@ -4599,6 +4600,7 @@ function Boot.start()
 	Windows.register("forge", ForgeWindow)
 	Windows.register("party", PartyWindow)
 	Windows.register("friend", require(script.Parent.ui.friendWindow)) -- 친구 · 귓속말(메뉴 「함께」 — 2026-11-27)
+	Windows.register("gmark", require(script.Parent.ui.markWindow)) -- 길드 마크(2026-12-30 S908 — 길드 창의 「마크」)
 	Windows.register("decor", require(script.Parent.ui.decorWindow)) -- 하우스 꾸미기(2026-12-22 S842 — 길드 하우스 안에서 길드 창의 「하우스 꾸미기」)
 	Windows.register("guild", require(script.Parent.ui.guildWindow)) -- 길드(L · Lv.30부터 — 2026-11-24 · 다솜 앞에서 ↑로 열면 만들기 · 길드 하우스)
 	Windows.register("quest", QuestWindow)

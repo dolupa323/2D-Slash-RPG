@@ -77,11 +77,14 @@ function Tabs.rank(p: Frame, _ctx, w: number, env)
 		Ui.text(scroll, W.rankEmpty, 0, 2, w - 5, { color = C.dim })
 		return
 	end
+	local MarkView = require(script.Parent.markView) -- 길드 마크(2026-12-30 S908)
+	local mw = MarkView.column(rows)
 	for i, r in rows do
 		local ry = (i - 1) * RANK_ROW
 		local color = if r.mine then C.accent else C.text
 		Ui.text(scroll, tostring(r.r), 0, ry + 2, 38, { color = if r.r <= 3 then C.gold else color, raw = true })
-		Ui.text(scroll, tostring(r.name), 40, ry + 2, nameW, { color = color, raw = true })
+		MarkView.inColumn(scroll, r.mark, 40, ry + RANK_ROW / 2 - 1)
+		Ui.text(scroll, tostring(r.name), 40 + mw, ry + 2, nameW - mw, { color = color, raw = true })
 		Ui.text(scroll, Format.short(r.score), 40 + nameW + 4, ry + 2, 64, { color = color, align = "right", raw = true })
 		Ui.text(scroll, tostring(r.pts), w - 5 - 52, ry + 2, 52, { color = if r.pts > 0 then C.gold else C.dim, align = "right", raw = true })
 	end

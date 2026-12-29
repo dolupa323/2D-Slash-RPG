@@ -33,6 +33,7 @@ function Ops.view(s, t)
 		class = h.class,
 		job = h.job,
 		guild = h.gname or false,
+		gmark = h.gmark or false, -- 길드 마크(S908)
 		title = h.title or false,
 		power = Hero.power(h, sp),
 		maxHp = h.maxHp,

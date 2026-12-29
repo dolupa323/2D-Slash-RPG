@@ -96,6 +96,7 @@ return {
 		{ id = "coinshop", name = "숯돌의 화로", key = false, from = 1, menu = false, need = false },
 		{ id = "finder", name = "파티 찾기", key = false, from = 1, menu = false, need = false },
 		{ id = "decor", name = "하우스 꾸미기", key = false, from = 1, menu = false, need = false },
+		{ id = "gmark", name = "길드 마크", key = false, from = 1, menu = false, need = false },
 		{ id = "channel", name = "채널", key = false, from = 1, menu = true, need = false },
 		{ id = "schedule", name = "스케줄러", key = false, from = 1, menu = true, need = false },
 		{ id = "event", name = "이벤트", key = false, from = 1, menu = true, need = false },

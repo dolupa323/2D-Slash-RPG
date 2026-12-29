@@ -705,6 +705,13 @@ function Ops.bind(d)
 			Windows.close("guild")
 			Windows.open("decor", nil, true)
 		end,
+		-- 길드 마크(2026-12-30 S908 — ui/markWindow.luau): 창을 연다 · 서버에 부탁하는 길은 decorDo와 같다("mark")
+		myName = function() -- 내 캐릭터의 이름(「길드 마크」 창의 이름표 — S908)
+			return state.myName
+		end,
+		openMark = function()
+			Windows.open("gmark", nil, true)
+		end,
 		decorHold = function()
 			return state.decorHold
 		end,

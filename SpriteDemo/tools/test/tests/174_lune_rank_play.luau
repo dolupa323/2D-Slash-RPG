@@ -211,6 +211,7 @@ MOCK("Client/lune/ui/ui", {
 		function it.set(_, v) it.text = v end
 		function it.color() end
 		function it.move() end
+		function it.limit() end -- (길드의 판에서 이름 칸이 넓어진다 — S908)
 		function it.show(_, on) it.shown = on end
 		function it.size() return 40, 12 end
 		table.insert(texts, it)

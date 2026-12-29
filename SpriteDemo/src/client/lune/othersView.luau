@@ -37,15 +37,15 @@ function Others.setTitle(tag, id: any)
 	Ui.tagTitle(tag, if t then t.name else "", if t then Titles.tint(t, Ui.COLOR) else nil)
 end
 -- 이름표 아래의 길드 이름(2026-11-24 — 서버의 Who · Self가 준다): 없으면 숨긴다
-function Others.setGuild(tag, name: any)
-	Ui.tagGuild(tag, if typeof(name) == "string" and ViewOpts.tagGuild then name else "")
+function Others.setGuild(tag, name: any, mark: any) -- mark = 그 길드의 마크(이름 왼쪽 — 2026-12-30 S908 · 설정에서 길드 이름을 끄면 같이 숨는다)
+	Ui.tagGuild(tag, if typeof(name) == "string" and ViewOpts.tagGuild then name else "", mark or nil)
 end
 -- 설정을 바꿨을 때: 지금 보이는 다른 사람들의 이름표를 다시 그린다
 function Others:retag()
 	for _, o in self.list do
 		if o.tag then
 			Others.setTitle(o.tag, o.title)
-			Others.setGuild(o.tag, o.guild)
+			Others.setGuild(o.tag, o.guild, o.gmark)
 		end
 	end
 end
@@ -148,9 +148,9 @@ function Others:setWho(roster)
 				o.title = w.title or false
 				Others.setTitle(o.tag, o.title) -- 그 사람이 단 칭호(2026-10-26)
 			end
-			if o.guild ~= (w.guild or false) then
-				o.guild = w.guild or false
-				Others.setGuild(o.tag, o.guild) -- 그 사람의 길드 이름(2026-11-24)
+			if o.guild ~= (w.guild or false) or o.gmark ~= (w.gmark or nil) then
+				o.guild, o.gmark = w.guild or false, w.gmark or nil
+				Others.setGuild(o.tag, o.guild, o.gmark) -- 그 사람의 길드 이름(2026-11-24)
 			end
 		end
 	end

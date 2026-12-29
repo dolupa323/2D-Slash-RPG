@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage.shared.lune
 local Sim = require(lune.sim.guild)
+local GuildMark = require(lune.sim.guildMark) -- 길드 마크(2026-12-30 S908)
 local Rank = require(lune.sim.rank)
 local Account = require(lune.sim.account)
 local Hero = require(lune.sim.hero)
@@ -73,7 +74,7 @@ local function dirClean(v)
 	if typeof(v) == "table" and typeof(v.list) == "table" then
 		for gid, e in v.list do
 			if typeof(gid) == "string" and #gid <= 40 and typeof(e) == "table" and typeof(e.n) == "string" and #e.n <= 48 and typeof(e.c) == "number" and typeof(e.at) == "number" then
-				out[gid] = { n = e.n, c = e.c, m = if typeof(e.m) == "string" then e.m else "", at = e.at }
+				out[gid] = { n = e.n, c = e.c, m = if typeof(e.m) == "string" then e.m else "", at = e.at, k = GuildMark.clean(e.k) } -- k = 길드 마크(S908)
 			end
 		end
 	end
@@ -90,7 +91,7 @@ local function dirLoad(fresh: boolean?)
 	return dir.list -- (못 읽었으면 있던 것 · 없으면 nil)
 end
 local function dirSame(e, want, at: number): boolean
-	return e ~= nil and e.n == want.n and e.c == want.c and e.m == want.m and at - e.at < DIR.keep
+	return e ~= nil and e.n == want.n and e.c == want.c and e.m == want.m and e.k == want.k and at - e.at < DIR.keep
 end
 -- 그 길드의 줄을 맞춘다(doc = 지금의 문서 · nil이면 그 길드는 없다 = 줄을 지운다). 기다리지 않는다(따로 돈다)
 local function dirNote(id: string, doc)
@@ -100,7 +101,7 @@ local function dirNote(id: string, doc)
 	local want = nil
 	if doc then
 		local m = doc.members[doc.master]
-		want = { n = doc.name, c = Sim.count(doc), m = if m then m.n else "" }
+		want = { n = doc.name, c = Sim.count(doc), m = if m then m.n else "", k = Sim.markOf(doc) }
 	end
 	local at = now()
 	if dir.list then
@@ -130,7 +131,7 @@ local function dirNote(id: string, doc)
 					if dirSame(d[id], want, at) then
 						return nil, true
 					end
-					d[id] = { n = want.n, c = want.c, m = want.m, at = at }
+					d[id] = { n = want.n, c = want.c, m = want.m, at = at, k = want.k }
 				end
 				-- 아주 오래 아무도 보지 않은 줄(live의 네 배 — 56일)은 이참에 지운다(문서가 끝없이 자라지 않게 · 길드원이 돌아오면 다시 적힌다 — 제가 정한 것)
 				for gid, e in d do
@@ -142,7 +143,7 @@ local function dirNote(id: string, doc)
 			end)
 			if wrote then
 				dir.list = dir.list or {}
-				dir.list[id] = if want then { n = want.n, c = want.c, m = want.m, at = at } else nil
+				dir.list[id] = if want then { n = want.n, c = want.c, m = want.m, at = at, k = want.k } else nil
 			end
 		end)
 		dirBusy[id] = nil
@@ -179,7 +180,7 @@ local function listFor(s)
 	local rows = {}
 	for gid, e in list do
 		if at - e.at <= DIR.live and e.c >= 1 and (not q or nameHas(e.n, q)) then
-			table.insert(rows, { gid = gid, name = e.n, n = e.c, max = RULE.max, rank = rank[gid] or false, mix = mixOf(gid, seed) })
+			table.insert(rows, { gid = gid, name = e.n, mark = e.k or false, n = e.c, max = RULE.max, rank = rank[gid] or false, mix = mixOf(gid, seed) })
 		end
 	end
 	table.sort(rows, function(a, c)
@@ -313,10 +314,11 @@ end
 local function setTag(s, doc)
 	local h = s.hero
 	local id, name = if doc then doc.id else nil, if doc then doc.name else nil
-	if h.guild == id and h.gname == name then
+	local mark = Sim.markOf(doc) -- (길드 마크 — 2026-12-30 S908)
+	if h.guild == id and h.gname == name and h.gmark == mark then
 		return
 	end
-	h.guild, h.gname = id, name
+	h.guild, h.gname, h.gmark = id, name, mark
 	s.dirty = true
 	s.guildSeen = os.clock()
 	hooks.sendSelf(s)
@@ -874,6 +876,47 @@ local function wallSet(s, id: any)
 	end
 	return true, (string.gsub(WORDS.wallNote, "{name}", name))
 end
+-- 길드 마크를 만든다 · 바꾼다(2026-12-30 S908 사용자 "달돈 받자 처음 만들때랑 바꿀때 5000만달돈" — 길드장 · 부길드장 · 어디서나): code = 마크의 글(sim/guildMark.luau).
+--  값은 고른 사람의 달돈에서 먼저 빼고(pay), 문서에 적히지 못했거나 그사이 자격이 없어졌으면 그대로 돌려준다. 지금과 같은 마크면 받지 않는다.
+--  적히면 이 서버의 길드원들의 이름표를 바로 고치고, 다른 서버는 소식(publish)을 받아 다음 걸음에 고친다(Guild.tick)
+local function markSet(s, code: any)
+	local id = s.hero.guild
+	if not id then
+		return false, WHY.none
+	end
+	local mark = GuildMark.clean(code)
+	if not mark then
+		return false, WHY.fail
+	end
+	local okRead, doc = fetch(id, true)
+	if not okRead or not doc then
+		return false, WHY.fail
+	elseif not Sim.can(doc, keyOf(s), "mark") then
+		return false, GuildMark.DATA.words.who
+	elseif Sim.markOf(doc) == mark then
+		return false, GuildMark.DATA.words.same
+	end
+	local first = Sim.markOf(doc) == nil
+	local key, new = keyOf(s), nil
+	local ok, why = pay(s, GuildMark.COST, "GuildMark", function()
+		local done, w, d = change(s, function(old)
+			return Sim.txMark(old, key, mark)
+		end)
+		new = d
+		return done, w
+	end)
+	if not ok then
+		return false, why
+	end
+	local now2 = Sim.clean(new)
+	for _, o in if now2 then membersHere(id) else {} do
+		if now2.members[keyOf(o)] then
+			setTag(o, now2)
+		end
+	end
+	ping(id)
+	return true, if first then GuildMark.DATA.words.made else GuildMark.DATA.words.changed
+end
 -- 그 길드의 놓인 의자들(하우스에 들어갈 때 guildOps가 읽는다 — 둔 문서에서)
 function Guild.chairsFor(id: string): { any }
 	local ok, doc = fetch(id)
@@ -982,7 +1025,7 @@ local function find(s, name: any)
 				local ran, map = pcall(Guild.rankMap)
 				rank = (ran and typeof(map) == "table" and map[doc.id]) or false
 			end
-			s.gfound = { gid = doc.id, name = doc.name, master = if m then m.n else "", n = Sim.count(doc), max = RULE.max, notice = doc.notice or "", rank = rank }
+			s.gfound = { gid = doc.id, name = doc.name, mark = Sim.markOf(doc) or false, master = if m then m.n else "", n = Sim.count(doc), max = RULE.max, notice = doc.notice or "", rank = rank }
 		end
 	end
 	-- 토막이 든 길드들(목록에서)
@@ -1210,6 +1253,9 @@ local ACTIONS = {
 	wall = function(s, a) -- 벽지(S848)
 		return wallSet(s, a)
 	end,
+	mark = function(s, a) -- 길드 마크를 만든다 · 바꾼다(달돈 5,000만 — S908)
+		return markSet(s, a)
+	end,
 	enter = enter,
 	-- 2026-11-25: 이름 중복 확인 · 길드 찾기 · 가입 신청 · 신청 취소 · 받기 · 거절
 	check = function(s, a)
@@ -1301,7 +1347,7 @@ function Guild.tick(s)
 				if not m then
 					drop(s, WORDS.kicked, doc)
 				else
-					if s.hero.gname ~= doc.name then
+					if s.hero.gname ~= doc.name or s.hero.gmark ~= Sim.markOf(doc) then -- (길드 마크도 — S908)
 						setTag(s, doc)
 					end
 					-- 놓아 둔 내 의자를 더는 갖고 있지 않으면 치운다(경매장에 팔았다 — S831)
@@ -1481,6 +1527,7 @@ function Guild.start(h)
 end
 
 -- 길드 보스 · 랭킹 · 스킬 · 직급의 모듈(modules/guildWar.luau — 2026-11-24 저녁)이 쓰는 것: 장부를 읽고 쓰기 · 길드의 문서 · 열쇠 · 이 서버의 길드원 · 알림
+Guild.markOf = Sim.markOf -- 길드 마크(길드 보스 · 랭킹의 줄이 읽는다 — S908)
 Guild.raw = {
 	read = read,
 	update = update,

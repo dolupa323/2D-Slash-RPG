@@ -1116,6 +1116,7 @@
   "cine_mural_salamander.png",
   "cine_mural_bow.png",
   "shop_bg.png",
+  "guild_marks.png",
   "bossbar.png"
  ],
  "need": [],
@@ -2236,6 +2237,7 @@
   "cine_mural_salamander.png": "6d12afc9a1b6354774c6dbade743581d",
   "cine_mural_bow.png": "f1fce5297858a9a7e38f830a7fa92624",
   "shop_bg.png": "967296300d765673a6bb7efb12280f73",
+  "guild_marks.png": "bf95d621330f174900dd918ba5f7aa63",
   "bossbar.png": "00bdec567c1531eb62d6e871399a26db"
  }
 }

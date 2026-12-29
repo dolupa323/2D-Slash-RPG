@@ -556,16 +556,35 @@ function Ui.tagTitle(label, text: string, color: Color3?)
 end
 
 -- 이름표 아래의 길드 이름(2026-11-24): 작은 글 한 줄(민트) — 칭호 줄이 있으면 그 아래 · 없으면 칭호의 자리에. ""이면 숨긴다. 길드 이름은 사람이 지은 글이라 영문으로 바꾸지 않는다
+--  mark = 그 길드의 마크(2026-12-30 S908 — sim/guildMark.luau의 글 · 없으면 이름만): 이름 바로 왼쪽에 글씨와 같은 높이로 · 마크와 이름을 한 덩어리로 보고 가운데에
 Ui.TAG_GUILD_GAP = 2
-function Ui.tagGuild(label, text: string)
+Ui.TAG_MARK_GAP = 2 -- 마크와 길드 이름 사이
+function Ui.tagGuild(label, text: string, mark: any)
 	local P = Layout.TAG.plate
+	if not label.guildMark and mark then
+		label.guildMark = require(script.Parent.markView).new(label.Frame, nil, 0, 0)
+		label.guildMark.onFit = function()
+			if label.guildCenter then
+				label.guildCenter()
+			end
+		end
+	end
+	if label.guildMark then
+		label.guildMark:set(if text ~= "" then mark else nil)
+	end
 	if not label.guild then
 		label.guild = pixelText.new(label.Frame, { Text = text, Font = "small_o", Color = C.accent, MaxWidth = 160, MaxLines = 1, Raw = true })
 		label.guild.Frame.Name = "Guild"
 		local function center()
 			local titled = label.title ~= nil and label.title.Frame.Visible
 			local y = M.small + P.padY + Ui.TAG_TITLE_GAP + (if titled then M.small + Ui.TAG_GUILD_GAP else 0)
-			label.guild.Frame.Position = UDim2.fromOffset(math.floor((label.Width - label.guild.Width) / 2), y)
+			local m = label.guildMark
+			local mw = if m and m.code then math.ceil(m.Width) + Ui.TAG_MARK_GAP else 0
+			local x = math.floor((label.Width - label.guild.Width - mw) / 2)
+			label.guild.Frame.Position = UDim2.fromOffset(x + mw, y)
+			if m and m.code then
+				m:place(x, y + label.guild.Height / 2)
+			end
 		end
 		label.guildCenter = center
 		label.Frame:GetPropertyChangedSignal("Size"):Connect(center)

@@ -184,7 +184,7 @@ local function frame(name)
 end
 local stageUi = frame("Ui")
 stageUi.AbsolutePosition = Vector2.new(10, 20)
-MOCK("Client/lune/stage", { ratio = 2, uiScale = 2, scale = 4, ui = stageUi, uiW = 960, uiH = 540 })
+MOCK("Client/lune/stage", { ratio = 2, uiScale = 2, scale = 4, ui = stageUi, uiW = 960, uiH = 540, onResize = function() end })
 local any = setmetatable({}, { __index = function() return Color3.fromRGB(1, 2, 3) end })
 local texts = {}
 local function text(_, value, x, y, width, opts)
@@ -202,6 +202,7 @@ end
 MOCK("Client/lune/ui/ui", {
 	COLOR = any,
 	TAG_H = 13,
+	M = { small = 10 }, -- (길드 마크의 가운데 — S908)
 	measure = function(s) return #s * 4 end,
 	text = text,
 	line = function() return frame("Line") end,

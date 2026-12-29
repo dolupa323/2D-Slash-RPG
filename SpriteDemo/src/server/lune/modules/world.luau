@@ -218,7 +218,7 @@ local function roster(key: string)
 		-- pet = 꺼내 둔 펫 · ride = 탄 탈것(2026-10-20 — 다른 사람의 화면도 같이 그린다)
 		local bm = s.acct and s.acct.bm
 		table.insert(list, { id = s.hero.id, field = if s.field ~= s.scene then s.field else nil, name = s.name, class = s.hero.class, art = if s.hero.class == "bow" then Quests.bodyOf(s.hero.quests, s.hero.class) else nil, level = s.hero.level, pet = bm and bm.petOut or false, pets = if bm then Cash.petsOut(bm) else {}, ride = if s.riding and bm then bm.mount else false, look = require(lune.sim.dye).shown(s.hero.look, s.hero.class, s.hero.job), wskin = Cash.heroWskin(s.acct, s.hero), -- wskin = 그 캐릭터가 낀 캐시 무기(2026-11-03 — 전에는 계정의 것)
-			 dskin = bm and bm.dskin or false, bubble = bm and bm.bubble or false, ntag = bm and bm.ntag or false, title = s.hero.title or false, guild = s.hero.gname or false, chair = require(script.Parent.chairOps).whoOf(s) }) -- chair = 펴 둔 의자 · 같이 앉은 자리(2026-12-18 S799 — sim/chair.luau Chair.whoOf) -- ntag = 장착한 이름표 테두리(2026-11-10) -- bubble = 장착한 말풍선 꾸밈(2026-11-07) -- dskin = 장착한 데미지 스킨(2026-10-29 — 그 사람이 때린 숫자의 모습) -- look = 무기 · 로브 색(염색 — 2026-10-22) · wskin = 장착한 캐시 무기(2026-10-23) · title = 단 칭호(2026-10-26)
+			 dskin = bm and bm.dskin or false, bubble = bm and bm.bubble or false, ntag = bm and bm.ntag or false, title = s.hero.title or false, guild = s.hero.gname or false, gmark = s.hero.gmark, chair = require(script.Parent.chairOps).whoOf(s) }) -- chair = 펴 둔 의자 · 같이 앉은 자리(2026-12-18 S799 — sim/chair.luau Chair.whoOf) -- ntag = 장착한 이름표 테두리(2026-11-10) -- bubble = 장착한 말풍선 꾸밈(2026-11-07) -- dskin = 장착한 데미지 스킨(2026-10-29 — 그 사람이 때린 숫자의 모습) -- look = 무기 · 로브 색(염색 — 2026-10-22) · wskin = 장착한 캐시 무기(2026-10-23) · title = 단 칭호(2026-10-26)
 	end
 	return list
 end
@@ -267,7 +267,7 @@ local function selfView(s)
 	s.guardKey = World.guardKey(view.shield, view.cut)
 	view.surge = if here and s.hero.pass then math.max(0, s.hero.pass.surge - here.time) else 0 -- 넘치는 힘의 남은 초(화면이 2단계에서 모으기 시작한다 — 2026-10-28)
 	view.rekindle = if here and s.hero.pass then math.max(0, s.hero.pass.rekindle - here.time) else 0 -- 재점화가 다시 버틸 수 있을 때까지의 초(살라맨더 — 버프 줄에 · 2026-11-03 사용자 "재사용 쿨 알수가 없어서 버프처럼 위에 보여야하고")
-	view.guild, view.gname = s.hero.guild or false, s.hero.gname or false -- 든 길드(2026-11-24 — 길드 창 · 내 이름표)
+	view.guild, view.gname, view.gmark = s.hero.guild or false, s.hero.gname or false, s.hero.gmark or false -- 든 길드(gmark = 그 마크 — S908)(2026-11-24 — 길드 창 · 내 이름표)
 	view.titles, view.title = require(lune.sim.titles).owned(s.hero), s.hero.title or false -- 가진 칭호 · 단 칭호(능력치 창 · 내 이름표 — 2026-10-26)
 	view.titleBox = require(lune.sim.titles).listOf(s.hero.titleBox) -- 창고에 맡긴 칭호 · 이 계정의 다른 캐릭터가 가진 칭호(가방 · 창고의 「칭호」 탭 · 이벤트 상점의 「가졌다」 — 2026-12-05)
 	view.titleOther = require(lune.sim.titles).listOf(s.hero.titleOther)
