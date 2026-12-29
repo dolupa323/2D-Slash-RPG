@@ -5,6 +5,7 @@
 --   1단계 = 구운 맵 빛(base 달빛과 그늘 · lamp 등불과 문의 빛) · 2단계 = + 캐릭터 · 몬스터가 곁의 빛을 받는다(몸 위에 흰 시트 셋 — 화면 왼쪽 · 오른쪽 · 위에서 온 빛)
 --   3단계 = + 움직이는 빛이 땅을 비춘다(스킬 · 몸에 등을 단 몬스터 — rev 그림의 한 조각에 UIGradient 원형)
 --  움직임 · 판정 · 서버는 이 파일을 모른다. 여기서 오류가 나면 빛만 꺼진다(LightView.update의 pcall). 「게임 설정」의 「빛 효과」를 끄면 아무것도 놓지 않고 그림도 받지 않는다(끈 화면 = 이 파일이 없던 때와 같다)
+--  땅과 뜬 발판은 다시 찍은 그림(S892 — 공방 tools/mappx): base 그림이 그 자리를 통째로 갈음한다(겉모양은 같다 · 건물과 소품은 원래 그림에 빛만). 켜고 끄는 것은 똑같다
 --  맵을 여는 막(curtain.luau)은 빛 그림을 기다리지 않는다: 막이 걷힌 뒤에 받아서 rule.appear초에 걸쳐 밝아진다(옮겨 다니는 시간이 늘지 않게). 이웃 맵의 것은 미리 받아 둔다(preload.luau)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -130,6 +131,9 @@ end
 -- ---------- 장면 ----------
 function LightView.leave()
 	if now then
+		if now.deep then
+			now.deep.BackgroundColor3 = now.deepC
+		end
 		detachAll()
 		now.group:Destroy()
 		now = nil
@@ -189,6 +193,14 @@ local function build(level: number)
 	end
 end
 
+-- 땅 그림 아래로 이어지는 띠(sceneView의 Deep): 다시 찍은 땅의 맨 아랫줄 색으로(빛 효과를 끄면 본디 색) — 2026-12-29 S892
+local function deepen(k: number)
+	local d = now.deep
+	if d and now.map.deep then
+		d.BackgroundColor3 = now.deepC:Lerp(rgb(now.map.deep), k)
+	end
+end
+
 -- 장면에 들어섰다: 빛을 구운 맵이면 겹을 놓는다(땅 바로 위 · 사다리 · 문 · 주민 · 캐릭터보다 뒤)
 function LightView.enter(view, key: string)
 	LightView.leave()
@@ -201,6 +213,9 @@ function LightView.enter(view, key: string)
 	for i = 1, 16 do
 		now.dyn[i] = {}
 	end
+	local ground = view.world:FindFirstChild("Ground")
+	now.deep = ground and ground:FindFirstChild("Deep") or nil
+	now.deepC = now.deep and now.deep.BackgroundColor3
 	build(LightView.wanted())
 end
 
@@ -208,6 +223,7 @@ end
 function LightView.refresh()
 	if now then
 		build(LightView.wanted())
+		deepen(if LightView.level >= 1 then now.seen else 0)
 	end
 end
 
@@ -262,6 +278,7 @@ local function start(dt: number, busy: boolean)
 	for _, e in P.base do
 		e.o.ImageTransparency = 1 - now.seen
 	end
+	deepen(now.seen)
 	now.flickAt = -1 -- (등불도 같은 만큼 — 아래 숨쉬기가 다시 적는다)
 end
 

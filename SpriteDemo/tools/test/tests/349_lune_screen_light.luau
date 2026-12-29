@@ -1,6 +1,7 @@
 -- 「달의 계승자」 — 빛 효과(2026-12-29 S890 — 공방 design/light.js · client/lune/lightView.luau)
 --  사용자: "현재랑 똑같은 플레이감각이어야해 갑자기 느려지거나 하면안되거든?" · "그리고 pixelcore 빛작업하던거 로블록스에서 구현하는거 마저 작업해보자 / 그리고 on, off 할수있게"
 --  보는 것: ① 자료(모든 맵 · 판 · 조각이 판 안에 · 움직이는 빛의 네모가 조각을 벗어나지 않는다) ② 켬 / 끔(PC는 켬 · 폰은 끔으로 시작 · 설정 창의 단추 · 저장)
+--   (S892) 땅과 뜬 발판 = 다시 찍은 그림: 땅 그림 아래의 띠가 켜면 새 땅의 색 · 끄면 본디 색
 --   ③ 끄면 아무것도 남지 않는다 ④ 막이 닫힌 동안은 그림을 걸지 않는다 ⑤ 몸 · 스킬 · 등을 단 몬스터 ⑥ 느려지면 낮춘다 ⑦ 맵을 옮겨 다녀도 쌓이지 않는다 · 오류 없음
 local LIGHT = req("ReplicatedStorage/shared/lune/data/light.generated")
 local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
@@ -26,6 +27,16 @@ do
 	local bad = 0
 	for key, m in LIGHT.maps do
 		local sc = SCENES.scenes[key]
+		-- 다시 찍은 땅(S892): base의 조각들이 맵의 맨 아랫줄까지 가로로 빈틈없이 닿는다 · 그 아래로 이어지는 색이 있다
+		local wide = 0
+		for _, p in m.base do
+			if p[7] + p[5] == m.h then
+				wide += p[4]
+			end
+		end
+		if wide ~= m.w or not m.deep or #m.deep ~= 3 then
+			bad += 1
+		end
 		if sc.w * 16 ~= m.w or sc.h * 16 ~= m.h then
 			bad += 1
 		end
@@ -108,6 +119,19 @@ for _, mode in { "PC", "폰" } do
 		eq(VO.lightOn(), true, "PC: 처음에는 켬")
 		eq(LV.level, 3, "PC: 모두 켠 채로 시작")
 	end
+	-- 땅 그림 아래의 띠: 켜면 다시 찍은 땅의 색 · 끄면 본디 색(S892)
+	local function deep(): (Color3, Color3)
+		local n = LV.now()
+		return state.view.world:FindFirstChild("Ground"):FindFirstChild("Deep").BackgroundColor3, Color3.fromRGB(n.map.deep[1], n.map.deep[2], n.map.deep[3])
+	end
+	local function same(a: Color3, b: Color3): boolean
+		return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < 0.01
+	end
+	local base0 = LV.now().deepC
+	do
+		local a, b = deep()
+		expect(same(a, if mode == "PC" then b else base0) and not same(b, base0), mode .. ": 땅 아래의 띠")
+	end
 	-- 설정 창의 단추(「빛 효과」 줄의 오른쪽 끝): 오른쪽 줄에 선 켜짐 / 꺼짐 단추를 위에서부터 — 다른 사람의 스킬 효과 · 내 피해 숫자 · 빛 효과 · 이름표의 길드
 	local PT = g.creq("Client/modules/ui/pixelText")
 	local function press(): boolean
@@ -146,6 +170,7 @@ for _, mode in { "PC", "폰" } do
 		eq(LV.level, 0, "PC: 단계 0")
 		local a, b = count()
 		eq(b, 0, "PC: 몸의 시트도 걷혔다")
+		expect(same((deep()), base0), "PC: 끄면 땅 아래의 띠도 본디 색")
 		eq(state.view.world:FindFirstChild("Light").Visible, false, "PC: 맵의 빛이 안 보인다")
 		rig.run(1)
 		eq(World.session(ME).acct.sound.light, false, "PC: 저장됐다")
@@ -160,6 +185,10 @@ for _, mode in { "PC", "폰" } do
 	eq(LV.level, RULE.levels[if mode == "PC" then "pc" else "touch"], mode .. ": 단계")
 	local now = LV.now()
 	eq(now.seen, 1, mode .. ": 다 밝아졌다")
+	do
+		local a, b = deep()
+		expect(same(a, b), mode .. ": 켜면 땅 아래의 띠가 새 땅의 색")
+	end
 	for _, e in now.pieces.base do
 		expect(e.o.ImageTransparency == 0 and e.o.Image ~= "", mode .. ": 달빛의 조각이 보인다")
 	end
