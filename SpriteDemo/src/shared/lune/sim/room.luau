@@ -2653,19 +2653,16 @@ end
 -- 소환 리퍼의 소환수가 맡을 적(2026-12-01 사용자 "얘네가 플레이어 주변을떠도는게 아니라 훨씬 넓은영역을 커버하는거야 메이플스토리에 레테라는 직업과 같아"):
 --  「지목」(사출기)을 켜 두었으면 리퍼가 마지막으로 친 적을 모두가 먼저 · 아니면 맡은 적을 쓰러질 때까지 · 새로 고를 때는 sight 안의 가까운 적(높이의 차이는 반만 센다 — 발판의 층을 가리지 않는다) ·
 --  같은 주인의 다른 소환수가 맡은 적은 뒤로 미룬다(한 적에 몰리지 않고 흩어진다)
---  (S752 2026-12-14 사용자 S751 「A좋다」 — 소환수는 리퍼 둘레에서만 사냥: 리퍼에게서 leash(240) 밖의 적은 맡지 않는다 · 넓은 사냥터는 빠르기만)
---   그 전: 찾는 거리 420 ~ 520점 · 돌아오는 거리 520 ~ 620점(넓은 사냥터 마스터면 둘 다 +30%) — 화면(384점) 밖까지 맵 전체를 넷이 나눠 잡았다
-local function nearHero(def, hero, m): boolean
-	return math.abs(aimOf(m) - hero.x) <= def.leash and math.abs(m.y - hero.y) <= def.leash
-end
+--  찾는 거리 420 ~ 520점 · 돌아오는 거리 520 ~ 620점(넓은 사냥터 마스터면 둘 다 +30%) — 화면(384점) 밖까지 넷이 나눠 잡는다.
+--   (12-14 S752에 리퍼 둘레 240점으로 줄였던 것을 2026-12-29 S905에 되돌림 — 사용자 "이제 랭킹권 확정됬으니까 리퍼 소환수범위너프했던것도 롤백해버려")
 function Room:roamPick(p, hero, sight: number, fuse: any?)
 	local def = p.def
 	local mark = hero.kit and hero.kit.mark
-	if mark and Kit.firing(hero) and alive(mark) and nearHero(def, hero, mark) then
+	if mark and Kit.firing(hero) and alive(mark) and math.abs(aimOf(mark) - hero.x) <= def.leash * 1.3 then
 		return mark
 	end
 	local tg = p.tg
-	if tg and alive(tg) and math.abs(aimOf(tg) - p.x) <= sight * 1.2 and nearHero(def, hero, tg) then
+	if tg and alive(tg) and math.abs(aimOf(tg) - p.x) <= sight * 1.2 then
 		return tg
 	end
 	local taken = {}
@@ -2678,7 +2675,7 @@ function Room:roamPick(p, hero, sight: number, fuse: any?)
 	for _, mob in self.mobs do
 		if alive(mob) then
 			local d0 = math.abs(aimOf(mob) - p.x) + math.abs(mob.y - p.y) * 0.5
-			if d0 <= sight and nearHero(def, hero, mob) then
+			if d0 <= sight then
 				local d = d0 + (if taken[mob] then sight else 0) -- (sight 안의 빈 적이 있으면 늘 그쪽으로)
 				if d < bestD then
 					best, bestD = mob, d
@@ -2703,11 +2700,11 @@ function Room:roam(p, hero, dt: number, fuse: any?)
 		if fuse then
 			speed, reach = fuse.speed, fuse.reach
 		end
-		local k = Kit.sumRoam(hero) -- (넓은 사냥터: 빠르기만 — S752)
-		if math.abs(p.x - hero.x) > def.leash or math.abs(p.y - hero.y) > def.leash then
+		local k = Kit.sumRoam(hero) -- (넓은 사냥터: 빠르기 · 찾는 거리 · 돌아오는 거리)
+		if math.abs(p.x - hero.x) > def.leash * k or math.abs(p.y - hero.y) > def.leash then
 			tx, ty, p.tg = hero.x - hero.dir * def.back, hero.y, nil
 		else
-			local m = self:roamPick(p, hero, def.sight, fuse)
+			local m = self:roamPick(p, hero, def.sight * k, fuse)
 			p.tg = m
 			if m then
 				tx, ty = aimOf(m) - (if aimOf(m) >= p.x then 1 else -1) * reach * 0.7, m.y

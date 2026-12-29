@@ -4,8 +4,8 @@
 --  보는 것(서버 sim/kit.luau · sim/room.luau · sim/passives.luau · 공방 design/combat.js PLACED · PASSIVE · KIT1.reaper):
 --  ① 게이지 · 사신화가 없다 ② 소환수 넷을 저마다 따로 부른다 · 지속(넋의 그릇) ③ 서로 다른 적을 맡아 흩어진다 ④ 「지목」을 켜 두면 리퍼가 마지막으로 친 적을 모두가 먼저
 --  ⑤ 저마다의 공격(눈빛 탄 한 적 · 관통 줄 위 모두 · 십자 베기 앞 · 달빛 기둥 둘레) ⑥ 군주의 호령 ⑦ 주인이 쓰러져도 남는다(그동안은 치지 않는다) ⑧ 맵을 옮겨도 따라온다 ⑨ 망령의 맹세 · 군단 각성
---  ⑬ 리퍼 둘레에서만 사냥(S752 2026-12-14 사용자 S751 「A좋다」 — 그 전의 「훨씬 넓은 영역」 · 「sight 400 이상」은 이것으로 바뀌었다)
---  (적은 이 방에서 스스로 걸어 다닌다 — 리퍼 둘레 240점 밖으로 걸어 나가면 소환수가 놓아준다. 그래서 치는 것을 보는 곳은 적을 제자리에 세워 둔다: run의 pin)
+--  ⑬ 화면 밖까지 넓게 사냥(12-01의 「훨씬 넓은 영역」 — 12-14 S752에 리퍼 둘레 240점으로 줄였다가 2026-12-29 S905에 되돌림: 사용자 "이제 랭킹권 확정됬으니까 리퍼 소환수범위너프했던것도 롤백해버려")
+--  (적은 이 방에서 스스로 걸어 다닌다. 그래서 치는 것을 보는 곳은 적을 제자리에 세워 둔다: run의 pin)
 local COMBAT = req("ReplicatedStorage/shared/lune/data/combat.generated")
 COMBAT.rules.critChance = 0
 local SCENES = req("ReplicatedStorage/shared/lune/data/scenes.generated")
@@ -100,10 +100,11 @@ do
 	for _, id in SUMS do
 		local d = COMBAT.placed[id]
 		expect(d ~= nil and d.kind == "roam" and d.atk ~= nil and d.cast == "instant" and d.who == "reaper", id .. " = 스스로 떠도는 소환수(누르면 바로)")
-		-- (S752 2026-12-14: 리퍼 둘레에서만 — 찾는 거리 200 · 돌아오는 거리 240 · 떠도는 곳 ±120점. 그 전: 420 ~ 520 · 520 ~ 620 · 200 ~ 300점 = 화면 384점 밖까지)
-		eq(d.sight, 200, id .. ": 적을 찾는 거리 200점")
-		eq(d.leash, 240, id .. ": 리퍼에게서 240점 넘게 멀어지면 돌아온다")
-		eq(d.wander, 120, id .. ": 할 일이 없으면 리퍼 ±120점 안을 떠돈다")
+		-- (2026-12-29 S905: 12-14 S752 전의 값으로 되돌림 — 그동안은 넷 다 200 · 240 · 120점)
+		local want = ({ rp_form = { 420, 520, 220 }, rp_wisp2 = { 520, 620, 300 }, rp_ghost = { 460, 560, 240 }, rp_ghost2 = { 520, 560, 200 } })[id]
+		eq(d.sight, want[1], id .. ": 적을 찾는 거리")
+		eq(d.leash, want[2], id .. ": 리퍼에게서 이만큼 멀어지면 돌아온다")
+		eq(d.wander, want[3], id .. ": 할 일이 없으면 리퍼 둘레를 떠도는 폭")
 		expect((d.cost or 0) == 0 and d.cd == 0, id .. ": 드는 것 · 다시 쓰기가 없다(그냥 부른다)")
 	end
 	eq(COMBAT.placed.rp_form.job, 1, "두건 쓴 눈 = 1차")
@@ -404,9 +405,8 @@ do
 	eq(COMBAT.placed.rp_ghost2.rate, 2.3987, "망령 군주 rate 1.39 → 1.46 → 2.0542(S622) → 2.3987(S728 x1.1677)")
 end
 
--- ⑬ 리퍼 둘레에서만 사냥(S752 2026-12-14 사용자 "리퍼 사냥효율이 너무 압도적" → "소환수의 자동사냥 매커니즘이 타직업과 효율차이가나는거라고" → S751 물음의 A 「A좋다」):
---   찾는 거리 200 · 돌아오는 거리 240 · 떠도는 곳 ±120점 · 리퍼에게서 240점 밖의 적은 맡지 않는다(지목해 둔 적도) · 넓은 사냥터는 빠르기만
---   그 전: 찾는 거리 420 ~ 520 · 돌아오는 거리 520 ~ 620점(넓은 사냥터 마스터면 둘 다 +30%) — 화면(384점) 밖까지 맵 전체를 넷이 나눠 잡았다
+-- ⑬ 화면(384점) 밖까지 넓게 사냥(2026-12-29 S905 — 12-14 S752의 「리퍼 둘레 240점에서만」을 되돌림):
+--   찾는 거리 420 ~ 520 · 돌아오는 거리 520 ~ 620점 · 넓은 사냥터 마스터면 둘 다 +30%
 do
 	local skills = table.clone(ALL)
 	skills.rp_pact, skills.rp_wisp = 10, 10
@@ -434,27 +434,50 @@ do
 		end
 		return hits, took, off
 	end
-	-- 300점(240 밖)에 세워 둔 적: 넷 다 맡지 않고 치지 않는다 — 넓은 사냥터 마스터 · 지목을 켜 두고 그 적을 지목해도
-	local room, h = arena(skills)
-	summonAll(room, h)
-	h.kit.on = true
-	h.kit.mark = room.mobs[1]
-	local hits, took, off = watch(room, h, 10, X + 300)
-	eq(hits, 0, "리퍼에게서 300점의 적은 소환수가 치지 않는다(넓은 사냥터 마스터 · 지목해 두어도)")
-	expect(not took, "그 적을 맡지도 않는다")
-	expect(off <= 240, "할 일이 없으면 리퍼 둘레에 머문다(가장 멀리 " .. math.floor(off) .. "점)")
-	-- 200점(안)의 적은 친다
-	local room2, h2 = arena(skills)
-	summonAll(room2, h2)
-	local hits2 = watch(room2, h2, 10, X + 200)
-	expect(hits2 > 0, "리퍼에게서 200점의 적은 친다(" .. hits2 .. "타)")
+	-- 제자리에 선 리퍼에게서 300 · 400점의 적도 찾아가 친다 · 500점은 넓은 사냥터(마스터)여야 닿는 소환수가 있다
+	local plain = table.clone(ALL)
+	plain.rp_pact = 0
+	local function far(sk, d: number, mark: boolean?): (number, boolean, number)
+		local room, h = arena(sk)
+		summonAll(room, h)
+		if mark then
+			h.kit.on = true
+			h.kit.mark = room.mobs[1]
+		end
+		return watch(room, h, 10, X + d)
+	end
+	for _, d in { 200, 300, 400 } do
+		local hits, took = far(plain, d)
+		expect(hits > 0 and took, ("리퍼에게서 %d점의 적을 찾아가 친다(%d타)"):format(d, hits))
+	end
+	local h300 = far(skills, 300, true)
+	expect(h300 > 0, "지목해 둔 300점의 적을 친다(" .. h300 .. "타)")
+	local only = { rp_soul = 10, rp_form = 10, rp_pact = 0 } -- (두건 쓴 눈 하나: 찾는 거리 420점)
+	local function eye(lv: number): boolean
+		local sk = table.clone(only)
+		sk.rp_pact = lv
+		local room, h = arena(sk)
+		room:place(h, "rp_form", 1, { hits = {}, kills = {} })
+		local m = room.mobs[1]
+		for _ = 1, 30 do
+			m.x, m.y, m.state = X + 500, Y, "idle"
+			mine(room, h).rp_form.x = h.x
+			room:step({ h }, SUB)
+			if mine(room, h).rp_form.tg == m then
+				return true
+			end
+		end
+		return false
+	end
+	eq(eye(0), false, "넓은 사냥터가 없으면 곁의 두건 쓴 눈은 500점의 적을 못 찾는다(420점)")
+	eq(eye(10), true, "넓은 사냥터(마스터)면 찾는다(420 x 1.3 = 546점)")
 	-- 리퍼가 옮겨 가면 따라가서 그 둘레의 적을 친다
 	local room3, h3 = arena(skills)
 	summonAll(room3, h3)
 	h3.x = X + 600
 	local hits3 = watch(room3, h3, 10, X + 700)
 	expect(hits3 > 0, "리퍼가 600점 옮겨 가면 따라가서 그 둘레(100점)의 적을 친다(" .. hits3 .. "타)")
-	-- 넓은 사냥터 = 빠르기만(마스터 +30%): 같은 곳에서 0.5초 동안 더 멀리 간다 · 찾는 거리 · 돌아오는 거리는 그대로(위 300점)
+	-- 넓은 사냥터(마스터 +30%): 같은 곳에서 0.5초 동안 더 멀리 간다
 	local _, hp = arena(skills)
 	expect(math.abs(Kit.sumRoam(hp) - (1 + COMBAT.passive.rp_pact.fx.roam)) < 1e-6, "넓은 사냥터(마스터): 소환수의 빠르기 x1.3")
 	local function moved(lv: number): number
@@ -462,7 +485,7 @@ do
 		local r, hh = arena(sk)
 		r:place(hh, "rp_ghost", 1, { hits = {}, kills = {} })
 		local p = mine(r, hh).rp_ghost
-		p.x = hh.x + 400 -- (240 밖 — 리퍼에게 돌아오는 길: 0.5초 안에 다 오지 못한다)
+		p.x = hh.x + 900 -- (돌아오는 거리 560 x 1.3 밖 — 리퍼에게 돌아오는 길: 0.5초 안에 다 오지 못한다)
 		local x0 = p.x
 		for _ = 1, 15 do
 			r:step({ hh }, SUB)
@@ -473,7 +496,7 @@ do
 	expect(slow > 0 and fast > slow * 1.2, "넓은 사냥터를 배우면 소환수가 더 빨리 돌아온다(0.5초에 " .. math.floor(slow) .. " → " .. math.floor(fast) .. "점)")
 end
 
--- ⑬-2 화면이 그리는 소환수(kits/reaper.luau roamSummon — 서버와 같은 셈)도 리퍼 둘레에서만: 300점의 적(지목해 두어도)은 맡지 않고 · 150점의 적은 맡는다
+-- ⑬-2 화면이 그리는 소환수(kits/reaper.luau roamSummon — 서버와 같은 셈)도 같은 거리: 300점의 적도 맡는다 · 너무 먼 1,200점은 맡지 않는다
 do
 	local KIT = req("ReplicatedStorage/shared/lune/kits/reaper")
 	local function client(mobX: number, toggle: boolean): boolean
@@ -516,8 +539,9 @@ do
 		end
 		return took
 	end
-	eq(client(100 + 300, false), false, "화면: 리퍼에게서 300점의 적은 맡지 않는다(넓은 사냥터 마스터)")
-	eq(client(100 + 300, true), false, "화면: 지목해 두어도 300점의 적은 맡지 않는다")
+	eq(client(100 + 300, false), true, "화면: 리퍼에게서 300점의 적도 맡는다")
+	eq(client(100 + 300, true), true, "화면: 지목한 300점의 적도 맡는다")
+	eq(client(100 + 1200, false), false, "화면: 1,200점은 너무 멀다")
 	eq(client(100 + 150, false), true, "화면: 150점의 적은 맡는다")
 	eq(client(100 + 150, true), true, "화면: 지목해 둔 150점의 적을 맡는다")
 end

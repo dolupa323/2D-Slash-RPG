@@ -540,18 +540,16 @@ local function roamSummon(g, p, dt: number, f: any?)
 		p.dashT -= dt
 		return
 	end
-	local k = 1 + passK(g, "rp_pact", "roam") -- 넓은 사냥터(빠르기만 — S752)
-	local function near(q) -- (S752 2026-12-14 사용자 S751 「A좋다」 — 소환수는 리퍼 둘레에서만 사냥: 리퍼에게서 leash(240) 밖의 적은 맡지 않는다 · 넓은 사냥터는 빠르기만)
-		return abs(q.x - g.x) <= S.leash and abs(q.y - g.y) <= S.leash
-	end
+	local k = 1 + passK(g, "rp_pact", "roam") -- 넓은 사냥터(빠르기 · 찾는 거리 · 돌아오는 거리 — 서버 Room:roam과 같은 셈 · 12-29 S905에 되돌림)
+	local sight = S.sight * k
 	local tx, ty
-	if abs(p.x - g.x) > S.leash or abs(p.y - g.y) > S.leash then -- 너무 멀어졌다: 리퍼에게 돌아온다
+	if abs(p.x - g.x) > S.leash * k or abs(p.y - g.y) > S.leash then -- 너무 멀어졌다: 리퍼에게 돌아온다
 		tx, ty, p.tg = g.x - g.dir * S.back, g.y, nil
 	else
 		local m, mark = p.tg, g.s.mark
-		if g.toggle and mark and mark.dead < 0 and near(mark) then
+		if g.toggle and mark and mark.dead < 0 and abs((mark.aimX or mark.x) - g.x) <= S.leash * 1.3 then
 			m = mark -- 지목(켜 둠): 리퍼가 마지막으로 친 적을 모두가 먼저
-		elseif not (m and m.dead < 0 and abs((m.aimX or m.x) - p.x) <= S.sight * 1.2 and near(m)) then
+		elseif not (m and m.dead < 0 and abs((m.aimX or m.x) - p.x) <= sight * 1.2) then
 			m = nil
 			local taken = {}
 			for _, q in g.s.ghosts or {} do
@@ -559,11 +557,11 @@ local function roamSummon(g, p, dt: number, f: any?)
 					taken[q.tg] = true
 				end
 			end
-			local bd = S.sight * 2.5
+			local bd = sight * 2.5
 			for _, q in g.mobs() do
 				local d0 = abs(q.x - p.x) + abs(q.y - p.y) * 0.5
-				if d0 <= S.sight and near(q) then
-					local d = d0 + (if taken[q] then S.sight else 0) -- (다른 소환수가 맡은 적은 뒤로 미룬다)
+				if d0 <= sight then
+					local d = d0 + (if taken[q] then sight else 0) -- (다른 소환수가 맡은 적은 뒤로 미룬다)
 					if d < bd then
 						m, bd = q, d
 					end
