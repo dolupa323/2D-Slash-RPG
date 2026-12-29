@@ -15,7 +15,7 @@ local function studio(): boolean
 	return ok and yes == true
 end
 
-local NAME = { account = "LuneAccount_v1", names = "LuneNames_v1", old = "LuneHero_v1", rankInfo = "LuneRankInfo_v1", market = "LuneMarket_v2", world = "LuneWorld_v1", guild = "LuneGuild_v1", friend = "LuneFriend_v1", raceName = "LuneRaceName_v1" } -- world = 세계의 기록(만렙 최초 달성 — 2026-10-24) · friend = 친구 신청함(2026-11-28) · raceName = 눈길 질주 전체 순위의 이름(2026-12-09 S695 — 열쇠 UserId)
+local NAME = { account = "LuneAccount_v1", names = "LuneNames_v1", old = "LuneHero_v1", rankInfo = "LuneRankInfo_v1", market = "LuneMarket_v2", world = "LuneWorld_v1", guild = "LuneGuild_v1", friend = "LuneFriend_v1", raceName = "LuneRaceName_v1", link = "LuneDiscord_v1" } -- world = 세계의 기록(만렙 최초 달성 — 2026-10-24) · friend = 친구 신청함(2026-11-28) · raceName = 눈길 질주 전체 순위의 이름(2026-12-09 S695 — 열쇠 UserId)
 local RANK = { level = "LuneRankLevel_v1", power = "LuneRankPower_v1", robux = "LuneRankRobux_v1", macro = "LuneRankMacro_v1", play = "LuneRankPlay_v1" } -- 순위판(OrderedDataStore): 열쇠 → 점수 · play = 플레이 시간(초 — 2026-11-21 · 캐릭터마다) · macro = 매크로 종합 점수(열쇠 UserId — 2026-11-09 관리 창 「위험 순위」)
 local RETRIES = 3
 local WAIT = 1
@@ -23,7 +23,7 @@ local WAIT = 1
 local Store = {}
 
 local stores = {}
-local memory = { account = {}, names = {}, market = {}, world = {}, guild = {}, friend = {} } -- DataStore를 못 쓸 때의 임시 저장
+local memory = { account = {}, names = {}, market = {}, world = {}, guild = {}, friend = {}, link = {} } -- DataStore를 못 쓸 때의 임시 저장
 local offline = false
 
 local function getStore(which: string)
@@ -1251,6 +1251,63 @@ function Store.bmGiftRemove(userId: number, rids): boolean?
 		return #list ~= n, true
 	end, "bmgift_", bmGiftClean))
 end
+
+-- ---------- 계정 확인 번호(LuneDiscord_v1 — 2026-12-29 S899 · modules/cash.luau의 쿠폰 창) ----------
+--  열쇠 code_<여섯 글자> = { u = 사람 번호, at = 적은 때(os.time) } — 바깥의 봇이 읽기 전용 키로 읽는다(봇이 번호를 준 때부터 10분 안의 것만 받는다)
+--      u_<사람 번호> = { c = 마지막에 적은 번호 } — 새로 적으면 앞의 code_ 를 지운다(쓰레기가 쌓이지 않게)
+--  → "ok" · "used"(다른 사람이 10분 안에 적은 번호) · nil(저장소에 닿지 못했다)
+Store.LINK_TTL = 600
+function Store.linkPut(userId: number, code: string, now: number): string?
+	local key, mine = "code_" .. code, "u_" .. userId
+	local function taken(old): boolean
+		return typeof(old) == "table" and old.u ~= userId and now - (tonumber(old.at) or 0) < Store.LINK_TTL
+	end
+	local ds = getStore("link")
+	if offline then
+		if taken(memory.link[key]) then
+			return "used"
+		end
+		local last = memory.link[mine]
+		if last and last.c ~= code then
+			memory.link["code_" .. last.c] = nil
+		end
+		memory.link[key], memory.link[mine] = { u = userId, at = now }, { c = code }
+		return "ok"
+	end
+	if not ds then
+		return nil
+	end
+	local used = false
+	local ok, err = try(function()
+		ds:UpdateAsync(key, function(old)
+			used = taken(old)
+			if used then
+				return nil
+			end
+			return { u = userId, at = now }, { userId } -- (둘째 = 이 값이 누구의 것인가 — 개인 정보 삭제 요청 때 로블록스가 찾는다)
+		end)
+	end)
+	if not ok then
+		warn(("[lune] 계정 확인 번호를 적지 못했다(%d): %s"):format(userId, tostring(err)))
+		return nil
+	elseif used then
+		return "used"
+	end
+	task.spawn(function() -- 앞의 번호를 지운다(실패해도 괜찮다 — 10분이 지나면 봇이 받지 않는다)
+		pcall(function()
+			local before = nil
+			ds:UpdateAsync(mine, function(old)
+				before = if typeof(old) == "table" then old.c else nil
+				return { c = code }, { userId }
+			end)
+			if typeof(before) == "string" and before ~= code then
+				ds:RemoveAsync("code_" .. before)
+			end
+		end)
+	end)
+	return "ok"
+end
+Store.linkMemory = memory.link -- (시험용)
 
 -- ---------- 길드(LuneGuild_v1 — 2026-11-24 · server/lune/modules/guild.luau) ----------
 --  열쇠 g_<길드 번호> = 길드의 문서 · n_<이름> = 길드 이름 장부({ g = 길드 번호 | false }) — 캐릭터 이름 장부(LuneNames_v1)와 따로다(같은 이름의 캐릭터와 길드가 서로 막지 않는다).

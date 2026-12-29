@@ -12367,5 +12367,8 @@ return {
 		["달빛을 딛고 앞으로 빠르게 미끄러진다. 이동만 한다."] = "Se desliza rápido hacia delante sobre la luz de luna. Solo movimiento.",
 		["저승의 기운이 사슬처럼 휘감아 양옆 #도트 안의 적에게 피해를 주고 #초 동안 꼼짝 못 하게 묶는다(우두머리도 묶인다). 쿨타임 #초."] = "La energía del inframundo se enrosca como cadenas, daña a los enemigos a menos de # puntos a cada lado y los ata durante # s (también funciona con jefes). Reutilización: # s.",
 		["양옆 #도트 안의 적을 수정 속에 가둬 피해를 주고 #초 동안 꼼짝 못 하게 한다(우두머리도 묶인다). 쿨타임 #초."] = "Atrapa en cristal a los enemigos a menos de # puntos a cada lado, los daña y los inmoviliza durante # s (también funciona con jefes). Reutilización: # s.",
+		["내 계정을 확인하는 번호입니다. 내가 직접 받은 번호가 맞으면 「사용」을 한 번 더 누르세요."] = "Este código verifica tu cuenta. Si lo obtuviste tú mismo, pulsa \"Usar\" una vez más.",
+		["이미 쓰인 번호입니다. 새 번호를 받아 주세요."] = "Este código ya fue usado. Pide uno nuevo.",
+		["계정 확인이 끝났습니다."] = "Tu cuenta quedó verificada.",
 	},
 }
