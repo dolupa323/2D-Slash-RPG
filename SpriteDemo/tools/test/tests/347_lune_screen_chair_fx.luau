@@ -1,6 +1,6 @@
--- 「달의 계승자」 — 레전드리 의자 다섯의 이펙트 · 열기구의 오르내림(2026-12-29 S888 — 자료 공방 design/chair.js의 fx · lift · 화면 client/lune/chairView.luau)
---  사용자: "지금 우리 레전더리 의자들 좀더 멋진효과가 많았으면하네 좀 밋밋한느낌?" · "열기구 좀 위아래 고저차 좀더 높게 왔다갔다하는 재미있는느낌으로"
---  보는 것: ① 레전드리는 모두 이펙트가 있고 그 밖의 의자에는 없다 ② 오르내림의 셈(땅속으로 안 내려감 · 천장 · 뚝 끊기지 않음 · 되풀이 이음매)
+-- 「달의 계승자」 — 레전드리 의자 다섯 · 유니크 의자 셋의 이펙트 · 열기구의 오르내림(2026-12-29 S888 · S903 — 자료 공방 design/chair.js의 fx · lift · 화면 client/lune/chairView.luau)
+--  사용자: "지금 우리 레전더리 의자들 좀더 멋진효과가 많았으면하네 좀 밋밋한느낌?" · "열기구 좀 위아래 고저차 좀더 높게 왔다갔다하는 재미있는느낌으로" · "유니크 의자들도 너무 밋밋해 작업해야할듯"(S903)
+--  보는 것: ① 레전드리 · 유니크(전광판 빼고 — 사용자 "그 전투력 표기되는 의자는 그냥 그대로 둬도된다")는 이펙트가 있고 그 밖의 의자에는 없다 ② 오르내림의 셈(땅속으로 안 내려감 · 천장 · 뚝 끊기지 않음 · 되풀이 이음매)
 --   ③ 진짜로 앉으면 보이고 일어나면 사라진다 ④ 열기구 · 앉은 사람이 같은 만큼 오르내린다 · 이름표의 가로는 흔들리지 않는다
 --   ⑤ 남이 앉은 의자: 「다른 사람의 스킬 효과」를 끄면 이펙트만 사라진다(내 것은 그대로) · 흐리게면 함께 비친다 ⑥ 화면 오류가 없다
 local g = SCREEN_GAME({ seed = 347, who = "riven", levels = { riven = 200, mooni = 200 } })
@@ -25,7 +25,7 @@ closeAll()
 -- ---------- ① 자료 ----------
 local LEG, LIFT = {}, nil
 for _, q in CH.list do
-	if q.grade == "legendary" then
+	if q.grade == "legendary" or (q.grade == "unique" and not q.board) then
 		table.insert(LEG, q)
 		expect(q.fx ~= nil, q.name .. ": 이펙트가 있다")
 		local char = CHARS[q.fx or ""]
@@ -34,14 +34,14 @@ for _, q in CH.list do
 			expect(#clip.frames >= 4, ("%s: %s의 장 수 %d"):format(q.name, name, #clip.frames))
 		end
 	else
-		eq(q.fx, nil, q.name .. ": 레전드리가 아닌 의자에는 이펙트가 없다")
+		eq(q.fx, nil, q.name .. ": 레어 · 에픽 의자와 전광판에는 이펙트가 없다")
 	end
 	if q.lift then
 		expect(LIFT == nil, "떠오르는 의자는 하나")
 		LIFT = q
 	end
 end
-eq(#LEG, 5, "레전드리 의자의 수")
+eq(#LEG, 8, "이펙트가 있는 의자의 수(레전드리 다섯 · 유니크 셋)")
 expect(LIFT ~= nil and LIFT.id == "chair_balloon", "떠오르는 의자 = 열기구")
 
 -- ---------- ② 오르내림의 셈 ----------
@@ -104,6 +104,17 @@ for _, q in LEG do
 	local v = state.chairs.views[meId]
 	local b, f = seen(v)
 	expect(b and f, q.name .. ": 앉으면 이펙트가 보인다")
+	-- 천문대(S903): 밤하늘이 열린 동안에는 별 점을 뺀 건물 그림이 의자 그림을 갈음한다(두 벌이 겹쳐 보이지 않는다)
+	eq(v.fxBare ~= nil, q.id == "chair_observatory", q.name .. ": 건물만의 그림이 있는가")
+	expect(v.sprite.label.Visible == (v.fxBare == nil) and (v.fxBare == nil or v.fxBare.label.Visible), q.name .. ": 의자 그림은 언제나 한 벌만 보인다")
+	-- 뒤 겹의 층(S903): 주민(30) · 몬스터(40)를 덮지 않는다 · 천문대의 밤하늘은 건물과 발판(10)보다도 뒤
+	local holder = v.fxBack.label.Parent
+	eq(holder.Name, if q.sky then "ChairSky" else "ChairBack", q.name .. ": 뒤 겹이 놓인 층")
+	expect(holder.ZIndex < state.view.npcLayer.ZIndex and (not q.sky or holder.ZIndex < 10), q.name .. ": 주민 뒤")
+	eq(q.sky == true, q.id == "chair_observatory", "하늘이 열리는 의자는 천문대뿐")
+	if v.fxBare then
+		expect(v.fxBare.label.ZIndex == v.sprite.label.ZIndex and v.fxBare.label.ZIndex < state.sprite.label.ZIndex, "건물은 앉은 사람 뒤")
+	end
 	expect(v and v.fxBack.label.ZIndex <= v.sprite.label.ZIndex and v.fx.front.label.ZIndex > state.sprite.label.ZIndex, q.name .. ": 뒤 겹은 의자 뒤 · 앞 겹은 사람 앞")
 	if q.lift then
 		local lo, hi, tagLo, tagHi = math.huge, -math.huge, math.huge, -math.huge
@@ -158,6 +169,7 @@ for _, q in LEG do
 	rig.run(0.1)
 	b, f = seen(v)
 	expect(not b and not f and v.sprite.label.Visible, q.name .. ": 「다른 사람의 스킬 효과」를 끄면 이펙트만 사라진다")
+	expect(v.fxBare == nil or not v.fxBare.label.Visible, q.name .. ": 끈 동안 원래 의자 그림으로")
 	for name, sp in v.fx do
 		expect(not sp.label.Visible, q.name .. ": 끈 동안 " .. name .. "도 안 보인다")
 	end

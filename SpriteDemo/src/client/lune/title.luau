@@ -880,13 +880,15 @@ function Title.run(select, io)
 				busy = true
 				local WS = require(ReplicatedStorage.shared.lune.sim.winter)
 				local CA = WS.WORDS.createAsk
-				local BW, BH = 380, 132
+				local BW, BH = 380, 148
 				local bpanel, bdim = modal(b, BW, BH)
 				bpanel.Name = "BurnAsk"
 				Ui.text(bpanel, CA.title, 0, 12, BW, { font = "body", align = "center", color = C.gold })
 				for k, line in CA.lines do
 					Ui.text(bpanel, (string.gsub(line, "{to}", tostring(WS.DATA.burn.to))), 16, 34 + (k - 1) * 16, BW - 32, { align = "center", color = if k == #CA.lines then GRAY else WHITE })
 				end
+				-- 버닝이 끝나는 날(2026-12-29 S903 사용자 "버닝이벤트 기간좀 늘리자 설날이벤트 끝날때까지")
+				Ui.text(bpanel, require(ReplicatedStorage.shared.lune.ui.format).fill(WS.WORDS.burnUntil, { m = WS.DATA.to[2], d = WS.DATA.to[3] }), 16, 34 + #CA.lines * 16, BW - 32, { align = "center", color = C.gold })
 				local answer: string? = nil
 				Ui.button(bpanel, CA.yes, 16, BH - 36, 170, function()
 					answer = answer or "yes"

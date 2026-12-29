@@ -12727,5 +12727,7 @@ return {
 		["빛 효과"] = "Light Effects",
 		["걸음 · 뛰는 높이 +."] = "Move Speed +, Jump Power +.",
 		["걸음 +#% · 뛰는 힘 +#%"] = "Move Speed +#% · Jump Power +#%",
+		["{from} ~ {to} · {pass} · 달빛 버닝은 {until}까지 — 메뉴 「이벤트」"] = "{1} ~ {2} · {3} · Moonlight Burning until {4} - Menu \"Events\"",
+		["첫눈 패스 · 크리스마스 · 눈꽃 상점 · 버닝은 #월 #일까지"] = "First Snow Pass · Christmas · Shop · Burning until #/#",
 	},
 }

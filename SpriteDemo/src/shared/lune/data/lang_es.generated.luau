@@ -12369,5 +12369,7 @@ return {
 		["양옆 #도트 안의 적을 수정 속에 가둬 피해를 주고 #초 동안 꼼짝 못 하게 한다(우두머리도 묶인다). 쿨타임 #초."] = "Atrapa en cristal a los enemigos a menos de # puntos a cada lado, los daña y los inmoviliza durante # s (también funciona con jefes). Reutilización: # s.",
 		["걸음 · 뛰는 높이 +."] = "Vel. mov. +, Salto +.",
 		["걸음 +#% · 뛰는 힘 +#%"] = "Vel. mov. +#% · Salto +#%",
+		["{from} ~ {to} · {pass} · 달빛 버닝은 {until}까지 — 메뉴 「이벤트」"] = "{1} ~ {2} · {3} · Burning de Luz Lunar hasta el {4} - Menú \"Eventos\"",
+		["첫눈 패스 · 크리스마스 · 눈꽃 상점 · 버닝은 #월 #일까지"] = "Pase Primera Nevada · Navidad · Tienda · Burning hasta #/#",
 	},
 }

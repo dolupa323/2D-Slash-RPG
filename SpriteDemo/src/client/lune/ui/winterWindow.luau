@@ -463,7 +463,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		-- (위 칸 = 제목 · 지금의 상태(넓은 줄 — 「새 캐릭터를 만들 때 정한다」 · 남의 긴 이름이 든다) · 규칙 / 오른쪽 「받기」 — 2026-11-28 크게 보고: 제목 곁의 좁은 칸에서 상태 글이 넘쳤다)
 		local top = card(f, 0, 0, w, 54)
-		Ui.text(top, W.burnName, 8, 5, w - 16 - S.btnW, { font = "body", color = hex(L.burn) })
+		Ui.text(top, W.burnName, 8, 5, w - 24 - S.btnW - 90, { font = "body", color = hex(L.burn) })
 		if asking == "burn" then
 			askRow(f, Format.fill(W.burnAsk, { name = v.name or "", lv = level }), W.burnYes, W.burnNo, 58, function()
 				act("burn")
@@ -472,6 +472,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		local status = if not v.burn then W.burnNewOnly elseif mine then Format.fill(W.burnMine, { name = v.burnName or v.name or "", lv = level }) else Format.fill(W.burnOther, { name = v.burnName or "" })
 		Ui.text(top, status, 8, 22, w - 16 - S.btnW - 8, { color = if mine then hex(L.burn) else C.text })
 		Ui.text(top, Format.fill(W.burnHead, { to = B.to }), 8, 37, w - 16 - S.btnW - 8, { color = C.dim })
+		Ui.text(top, Format.fill(W.burnUntil, { m = D.to[2], d = D.to[3] }), (if mine and ready > 0 then w - S.btnW - 12 else w - 6) - 90, 7, 90, { align = "right", color = hex(L.gold) }) -- (2026-12-29 S903 — 버닝이 끝나는 날)
 		-- (2026-11-30: 모두 받는 「받기」 단추를 없앴다 — 길 위의 받을 수 있는 마디를 눌러 그것 하나만)
 		if mine and ready > 0 then
 			Ui.text(top, Format.fill(W.readyN, { n = ready }), w - S.btnW - 6, 5, S.btnW, { align = "right", color = C.accent })

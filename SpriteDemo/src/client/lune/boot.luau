@@ -793,7 +793,7 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.others.graveLayer = state.view.graveLayer
 	state.others:setWho(if state.whoNext and state.whoNext.key == key then state.whoNext.roster else room.who or {})
 	-- 의자(2026-12-18 S799 — chairView.luau): 이 맵에 펴 둔 의자들 · 앉은 사람의 자리(다른 사람은 othersView가 그 자리에 그린다)
-	state.chairs = require(script.Parent.chairView).new(state.view.heroLayer, state.over, state.myId)
+	state.chairs = require(script.Parent.chairView).new(state.view.heroLayer, state.over, state.myId, state.view.chairLayer, state.view.skyLayer)
 	state.chairs:setWho(if state.whoNext and state.whoNext.key == key then state.whoNext.roster else room.who or {})
 	state.chairs.headroom = function(x: number, y: number): number -- 그 땅 위로 막힌 칸까지의 점(열기구가 천장을 뚫지 않게 — 2026-12-29 S888)
 		local tx = math.floor(x / 16)
@@ -5150,7 +5150,7 @@ function Boot.start()
 				local WW, WD = Winter.WORDS, Winter.DATA
 				-- (2026-12-01 밤 2: 지금 축제 — 「첫눈 축제」 12/3 ~ 12/30 · 「오로라 새해」 12/31 ~ 1/27 — 의 이름 · 기간 · 패스)
 				local PD = WD.pass.phases and WD.pass.phases[Winter.phaseOf(Winter.clock())] or { fest = WW.banner, from = WD.from, to = WD.to, name = "" }
-				local sub = Format.fill(WW.bannerSub, { from = Format.fill(WW.date, { m = PD.from[2], d = PD.from[3] }), to = Format.fill(WW.date, { m = PD.to[2], d = PD.to[3] }), pass = PD.name })
+				local sub = Format.fill(WW.bannerSub, { from = Format.fill(WW.date, { m = PD.from[2], d = PD.from[3] }), to = Format.fill(WW.date, { m = PD.to[2], d = PD.to[3] }), pass = PD.name, ["until"] = Format.fill(WW.date, { m = WD.to[2], d = WD.to[3] }) })
 				pcall(Guide.banner, PD.fest, sub, 8)
 				Chat.note(("[%s] %s"):format(PD.fest, sub))
 			end

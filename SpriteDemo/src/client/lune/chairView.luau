@@ -78,8 +78,10 @@ local function spanX(c: any, q: any, x0: number, x1: number): (number, number)
 	return c.x + (x0 - q.foot[1]), c.x + (x1 - q.foot[1]) + 1
 end
 
-function ChairView.new(layer: Instance, over: Instance, myId: any)
+function ChairView.new(layer: Instance, over: Instance, myId: any, under: Instance?, sky: Instance?)
 	local self = setmetatable({}, ChairView)
+	self.under = under or layer -- 이펙트의 뒤 겹이 놓이는 층(sceneView의 ChairBack — 발판 앞 · 주민 뒤: 2026-12-29 S903)
+	self.sky = sky or self.under -- 하늘이 열리는 의자(자료의 sky — 천문대)의 뒤 겹: 건물과 발판보다도 뒤
 	self.layer = layer -- 영웅의 층(scene의 heroLayer — 사람 · 탈것과 같은 층에서 ZIndex로 겹친다)
 	self.over = over -- 화면 글의 층(이름표와 같은 층 — 전광판 · 만화 액자의 글 · 「↑ 같이 앉기」)
 	self.myId = myId
@@ -214,11 +216,14 @@ function ChairView:lift(owner: any, now: number): (number, number, string?, numb
 	return if c.d == -1 then -x else x, y, mode, math.max(0, now - s.t0)
 end
 
--- 레전드리 의자의 이펙트(2026-12-29 S888 — 자료의 fx = chars의 그림 이름): 뒤 겹은 의자 그림보다 먼저 만든다(같은 층에서 뒤에 놓인다)
+-- 레전드리 · 유니크 의자의 이펙트(2026-12-29 S888 · S903 — 자료의 fx = chars의 그림 이름): 뒤 겹은 의자 그림보다 먼저 만든다(같은 층에서 뒤에 놓인다)
 local FX_FRONT = { "front", "ride", "land" }
 local function hideFx(v)
 	if v.fxBack then
 		v.fxBack.label.Visible = false
+	end
+	if v.fxBare then
+		v.fxBare.label.Visible = false
 	end
 	for _, sp in v.fx or {} do
 		sp.label.Visible = false
@@ -229,6 +234,9 @@ local function dropView(v)
 	v.sprite:destroy()
 	if v.fxBack then
 		v.fxBack:destroy()
+	end
+	if v.fxBare then
+		v.fxBare:destroy()
 	end
 	for _, sp in v.fx or {} do
 		sp:destroy()
@@ -459,7 +467,7 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 		local q = BY[c.id]
 		local v = self.views[owner]
 		if not v then
-			local fxBack = if q.fx and Sprite.has(q.fx) then Sprite.new(self.layer, q.fx, 1) else nil -- (의자 그림보다 먼저)
+			local fxBack = if q.fx and Sprite.has(q.fx) then Sprite.new(if q.sky then self.sky else self.under, q.fx, 1) else nil -- (의자 그림보다 먼저)
 			v = { id = c.id, t = c.t, sprite = Sprite.new(self.layer, c.id, 1), front = nil, lines = nil, fxBack = fxBack, fx = nil }
 			if q.front then
 				v.front = Sprite.new(self.layer, c.id, 1)
@@ -470,6 +478,9 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 					if fxBack.char.clips[name] then
 						v.fx[name] = Sprite.new(self.layer, q.fx, 1)
 					end
+				end
+				if fxBack.char.clips.bare then -- 천문대(2026-12-29 S903): 그림에 그려진 별 점 · 분홍 별똥별을 뺀 건물 — 진짜 밤하늘이 열린 동안 의자 그림 대신
+					v.fxBare = Sprite.new(self.layer, q.fx, 1)
 				end
 			end
 			self.views[owner] = v
@@ -514,6 +525,9 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 			if v.fxBack then
 				v.fxBack.label.ImageTransparency = t
 			end
+			if v.fxBare then
+				v.fxBare.label.ImageTransparency = t
+			end
 			for _, sp in v.fx or {} do
 				sp.label.ImageTransparency = t
 			end
@@ -539,6 +553,13 @@ function ChairView:update(now: number, zOf: (any) -> number?, hideText: boolean?
 					v.fxBack.label.ZIndex = back
 				end
 				v.fxBack:set("back", Sprite.frameAt(char, "back", now, false), c.x, c.y, d)
+				if v.fxBare then
+					if v.fxBare.label.ZIndex ~= back then
+						v.fxBare.label.ZIndex = back
+					end
+					v.fxBare:set("bare", f, c.x, c.y, d)
+					v.sprite.label.Visible = false
+				end
 				for name, sp in v.fx do
 					if sp.label.ZIndex ~= hi + 1 then
 						sp.label.ZIndex = hi + 1

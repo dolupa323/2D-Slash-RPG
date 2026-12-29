@@ -238,6 +238,16 @@ do
 	Hero.setLevel(h, 10)
 	eq(Hero.gainXp(h, N.xpNeed(10)), 1, "버닝이 아니면 한 레벨")
 	eq(h.level, 11, "Lv.11")
+	-- 버닝은 설날 대축제가 끝나는 날까지(2026-12-29 S903 사용자 "버닝이벤트 기간좀 늘리자 설날이벤트 끝날때까지 아직 못한사람들 많으니까"): 첫눈 축제가 끝난 뒤에도 · 마지막 날 밤에도 새로 정하고 · 덤 레벨 · 보상이 이어진다
+	do
+		local _, seolEnd = Winter.phaseSpan(2)
+		eq(END, seolEnd, "버닝이 끝나는 때 = 설날 대축제가 끝나는 때")
+		for _, when in { at(2026, 12, 31), at(2027, 1, 28), END - 60 } do
+			local a9 = { wn = Winter.new() }
+			eq(Winter.burnPick(a9.wn, 77, 1, when, "riven"), true, "그날에도 새 캐릭터를 버닝으로 정한다")
+			expect(Winter.burnOf(a9.wn, 77, when) ~= nil and Winter.burnReady(a9.wn, 77, 60, when) == 6, "덤 레벨과 보상이 이어진다")
+		end
+	end
 	-- 정하기
 	eq(select(2, Winter.burnPick(t, cid, 10, FROM - 10)), "off", "이벤트 전에는 정하지 못한다")
 	eq(select(2, Winter.burnPick(t, cid, D.burn.pickMax + 1, now)), "high", "Lv.148부터는 정하지 못한다")
@@ -1379,7 +1389,7 @@ do
 			end
 		end
 		-- 화면 위의 알림
-		local sub = Format.fill(D.words.bannerSub, { from = Format.fill(D.words.date, { m = 12, d = 3 }), to = Format.fill(D.words.date, { m = 1, d = 27 }) })
+		local sub = Format.fill(D.words.bannerSub, { from = Format.fill(D.words.date, { m = 12, d = 3 }), to = Format.fill(D.words.date, { m = 12, d = 30 }), pass = D.pass.phases[1].name, ["until"] = Format.fill(D.words.date, { m = D.to[2], d = D.to[3] }) }) -- (버닝이 끝나는 날을 따로 적는다 — 2026-12-29 S903)
 		expect(pixelText.Measure(sub, "small") <= 2 * 480 - 40, code .. ": 시작 알림의 둘째 줄이 두 줄 안에 든다")
 		expect(not (code == "en" and Lang.hasHangul(Lang.t(sub))), code .. ": 시작 알림에 영문이 있다")
 		for _, b in D.hunt.buffs do

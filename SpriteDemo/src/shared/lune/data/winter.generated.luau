@@ -1488,6 +1488,7 @@ return {
 			pet = "펫 「{name}」",
 			dustBox = "달가루 상자 {n}",
 			moneyBag = "달돈 주머니 {n}",
+			burnUntil = "{m}월 {d}일까지",
 			burnHead = "Lv.10부터 레벨이 오를 때마다 1레벨을 더 — Lv.{to}까지",
 			burnNone = "계정에 캐릭터 하나만 버닝 캐릭터가 된다(바꾸지 못한다)",
 			burnPick = "이 캐릭터로 정하기",
@@ -1589,7 +1590,7 @@ return {
 			missions = "이번 주의 미션",
 			passNone = "받을 보상이 없다",
 			banner = "눈꽃 달밤",
-			bannerSub = "{from} ~ {to} · {pass} · 달빛 버닝 · 눈꽃 상점 — 메뉴 「이벤트」",
+			bannerSub = "{from} ~ {to} · {pass} · 달빛 버닝은 {until}까지 — 메뉴 「이벤트」",
 			date = "{m}월 {d}일",
 		},
 	},
@@ -1859,7 +1860,7 @@ return {
 				faces = {
 					{
 						name = "첫눈 축제",
-						line = "첫눈 패스 · 크리스마스 · 달빛 버닝 · 눈꽃 상점",
+						line = "첫눈 패스 · 크리스마스 · 눈꽃 상점 · 버닝은 2월 10일까지",
 						tone = "snow",
 						pets = { "pet_star_snow", "pet_fox_snow" },
 					},

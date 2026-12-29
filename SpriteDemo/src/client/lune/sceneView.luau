@@ -123,6 +123,11 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 	world.Size = UDim2.fromOffset(self.width, self.height)
 	self.world = world
 	local back = Stage.group(world, "Back", 10)
+	-- 의자 이펙트의 뒤 겹(2026-12-29 S903): 발판 · 포탈 앞, 주민 · 몬스터 뒤(스킬의 뒤 이펙트와 같은 자리) — 전에는 캐릭터의 층에 있어 곁의 주민을 덮었다
+	self.chairLayer = Stage.group(world, "ChairBack", 24)
+	--  천문대의 밤하늘(ChairSky 9): 먼 배경 바로 앞 · 건물과 발판의 뒤. 마을의 큰 나무처럼 배경 노릇을 하는 아주 넓은 소품(목록의 맨 앞에 이어진 것만 — 그리는 차례는 그대로)은 그보다도 뒤(Far 8)
+	local far = Stage.group(world, "Far", 8)
+	self.skyLayer = Stage.group(world, "ChairSky", 9)
 	local ground = Stage.group(world, "Ground", 20)
 	self.portalLayer = Stage.group(world, "Portals", 22) -- 포탈의 그림(땅 위 · 주민과 캐릭터 뒤)
 	self.npcLayer = Stage.group(world, "Npcs", 30)
@@ -137,12 +142,15 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 	local front = Stage.group(world, "Front", 60)
 	self.topLayer = Stage.group(world, "Top", 70) -- 이름표 · 피해 숫자처럼 모든 것 위에 뜨는 것
 
+	local FAR_W = 200 -- 이보다 넓은 소품 = 배경(점)
 	local function put(holder: Frame, list)
 		local sheet = ASSETS[scene.props] or ""
+		local lead = holder == back
 		for i, p in list do
 			local r = scene.rects[p.id]
+			lead = lead and r ~= nil and r.w > FAR_W
 			if r then
-				local label = Stage.image(holder, p.id .. i, sheet, r.w, r.h)
+				local label = Stage.image(if lead then far else holder, p.id .. i, sheet, r.w, r.h)
 				label.ImageRectOffset = Vector2.new(r.x, r.y)
 				label.ImageRectSize = Vector2.new(r.w, r.h)
 				label.Position = UDim2.fromOffset(round(p.x - r.w / 2), p.y - r.h)
