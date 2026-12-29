@@ -222,23 +222,6 @@ function CashServer.coupon(s, text: any)
 	end
 	local code = Cash.couponCode(text)
 	local def = Coupons.find(code)
-	-- 계정 확인 번호(ID-XXXXXX — 2026-12-29 S899 · Cash.linkCode): 처음 적으면 무엇인지 알려 주고(ask), 1분 안에 같은 번호로 한 번 더 누르면 적는다 —
-	--  남이 준 번호를 쿠폰인 줄 알고 적어 제 계정이 남에게 이어지지 않게. 적은 수는 틀린 쿠폰과 같이 센다(1분에 다섯 번)
-	local link = if def then nil else Cash.linkCode(code)
-	if link then
-		table.insert(tries, now)
-		local ask = s.linkAsk
-		if not (ask and ask.code == link and now - ask.at < Coupons.WINDOW) then
-			s.linkAsk = { code = link, at = now }
-			return { ok = false, ask = true, why = "내 계정을 확인하는 번호입니다. 내가 직접 받은 번호가 맞으면 「사용」을 한 번 더 누르세요." }
-		end
-		s.linkAsk = nil
-		local got = Store.linkPut(s.player.UserId, link, now)
-		if got == "ok" then
-			return { ok = true, link = true }
-		end
-		return { ok = false, why = if got == "used" then "이미 쓰인 번호입니다. 새 번호를 받아 주세요." else "저장하지 못했다 — 잠시 뒤에 다시 적어 주세요" }
-	end
 	if not def then
 		table.insert(tries, now)
 		return { ok = false, why = "없는 쿠폰 번호다" }

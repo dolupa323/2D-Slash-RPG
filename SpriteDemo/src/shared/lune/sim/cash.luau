@@ -1669,22 +1669,6 @@ function Cash.couponCode(text: any): string?
 	end
 	return code
 end
--- 계정 확인 번호(2026-12-29 S899 — 사용자 "인게임에서 본인이 가지고 있는 칭호라면 디스코드 내에서도 칭호처럼 낄수있게 할수있나"): 「ID」 + 여섯 글자(헷갈리는 0 · O · 1 · I 없음).
---  번호는 봇이 주고 게임은 받아 적기만 한다 — 게임 화면에서 바깥 서비스를 안내하면 로블록스 규정(외부로 이끄는 것 금지)에 걸리므로 화면의 글에 바깥 이름을 적지 않는다.
---  code = Cash.couponCode로 맞춘 꼴(줄표 없음) → 여섯 글자 · 아니면 nil
-Cash.LINK_SET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-function Cash.linkCode(code: any): string?
-	local six = if typeof(code) == "string" then string.match(code, "^ID(%w%w%w%w%w%w)$") else nil
-	if not six then
-		return nil
-	end
-	for i = 1, 6 do
-		if not string.find(Cash.LINK_SET, string.sub(six, i, i), 1, true) then
-			return nil
-		end
-	end
-	return six
-end
 -- 쿠폰을 쓴다: def = 서버의 쿠폰 { code, pet?, mount?, ntag?, bubble?, title?, from?, till? } · 됐으면 true와 받은 것({ pet, mount, ntag, bubble = 이름표 }), 아니면 false와 까닭
 --  ntag · bubble(2026-12-16 누적 접속 10만 기념 쿠폰 — 사용자 "10만달성 칭호랑, 이름표+말풍선이 좋겠다, 탈것도 좀 재밌는걸로"): 이름표 테두리 · 말풍선 꾸밈을 계정에(낀 것이 없으면 바로 낀다 — 상자에서 나온 것과 같다).
 --  title(칭호)은 캐릭터의 것이라 여기서 주지 않는다 — 서버(server/lune/modules/cash.luau CashServer.coupon)가 그 캐릭터에 준다

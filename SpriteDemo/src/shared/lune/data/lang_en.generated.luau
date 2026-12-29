@@ -12725,8 +12725,5 @@ return {
 		["내 것"] = "Mine",
 		["피해 숫자"] = "Damage",
 		["빛 효과"] = "Light Effects",
-		["내 계정을 확인하는 번호입니다. 내가 직접 받은 번호가 맞으면 「사용」을 한 번 더 누르세요."] = "This code verifies your account. If you got it yourself, press \"Use\" once more.",
-		["이미 쓰인 번호입니다. 새 번호를 받아 주세요."] = "This code was already used. Please get a new one.",
-		["계정 확인이 끝났습니다."] = "Your account is verified.",
 	},
 }

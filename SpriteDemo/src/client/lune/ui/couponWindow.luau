@@ -66,12 +66,7 @@ function CouponWindow.build(body: Frame, ctx, w: number, _h: number)
 			end
 			busy = false
 			use:setEnabled(true)
-			if ok and typeof(res) == "table" and res.ok and res.link then -- 계정 확인 번호(2026-12-29 S899)
-				field.Text = ""
-				say(W.linked, C.accent)
-			elseif ok and typeof(res) == "table" and res.ask and typeof(res.why) == "string" then -- 한 번 더 묻는다(적은 글은 그대로 둔다)
-				say(res.why, C.gold or C.text)
-			elseif ok and typeof(res) == "table" and res.ok then
+			if ok and typeof(res) == "table" and res.ok then
 				field.Text = ""
 				-- 하나만 주는 쿠폰 = 「이름」을 받았습니다 · 여럿을 주는 쿠폰(탈것 + 이름표 · 말풍선 · 칭호 · 물건 — 2026-12-16 S782 · S785 10만 기념) = 「첫 이름」 외 n개
 				--  물건을 가방이 가득 차 보관함에 넣었으면 = 「…」 외 n개 — 가방이 가득 차 「물건」은(는) 상점의 「보관함」에(gotManyBox)
