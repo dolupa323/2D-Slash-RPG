@@ -90,7 +90,7 @@ do
 			end
 		end
 	end
-	eq(seen, 43, "2~4차의 패시브 43개(2026-12-01 소환 리퍼: 망령 군단 → 망령 군주 소환(-1) · 붙는 불 → 망령 숙련 · 원혼 → 군주의 호령(+2) · 그 전 42개: 2026-11-04 살라맨더의 큰 한 방 셋 → 열기 폭발을 키우는 폭열 · 용광로 심장 · 백열 · 2026-10-31 리퍼 4차 「사신 각성」 · 2026-11-01 리퍼 3차 「깊은 흡수」 → 「넋 베기」 · 「죽음의 가호」(파티 버프) → 「사신의 낫날」)")
+	eq(seen, 42, "2~4차의 패시브 42개(2026-12-29 S902: 리븐의 흘리기 -1 · 그 전 43개: 2026-12-01 소환 리퍼: 망령 군단 → 망령 군주 소환(-1) · 붙는 불 → 망령 숙련 · 원혼 → 군주의 호령(+2) · 그 전 42개: 2026-11-04 살라맨더의 큰 한 방 셋 → 열기 폭발을 키우는 폭열 · 용광로 심장 · 백열 · 2026-10-31 리퍼 4차 「사신 각성」 · 2026-11-01 리퍼 3차 「깊은 흡수」 → 「넋 베기」 · 「죽음의 가호」(파티 버프) → 「사신의 낫날」)")
 	-- 남은 것은 둘뿐이다
 	local left = {}
 	for class, c in CLASSES.classes do
@@ -240,7 +240,7 @@ do
 	near(later / first, (1 + sf.atk + 0) / (1 + sf.atk) * (1 + sf.streak * 3), 0.03, "다섯 번째 주먹은 첫 주먹보다 12% 세다")
 end
 
--- ---- 4) 받는 피해: 굳센 자세 · 달궈진 몸 · 흘리기(받는 피해) · 재점화 ----
+-- ---- 4) 받는 피해: 굳센 자세 · 달궈진 몸 · 재점화 ----
 do
 	local a = hero("axion", { ax_stance = 10 })
 	local fx = PASS.ax_stance.fx
@@ -277,16 +277,28 @@ do
 		end
 		return sum
 	end)(), 1 - fx.cut, 0.02, "굳센 자세가 없을 때보다 8% 덜 아프다")
-	-- 흘리기: 받는 피해 -10%(2026-12-29 S901 — 그 전: 회피 · 피하면 다음 베기가 반드시 크리티컬) · 기술을 쓰는 동안에도 같다 · 날랜 몸과 겹친다
-	local r = hero("riven", { rv_feint = 10, rv_mark = 10 })
-	near(1 - Passives.cut(r), PASS.rv_feint.fx.cut, 1e-6, "흘리기: 받는 피해 -10%")
-	near(1 - Passives.cut(r, true), PASS.rv_feint.fx.cut, 1e-6, "기술을 쓰는 동안에도")
-	near(1 - Passives.cut(hero("riven", { rv_feint = 0 })), 0, 1e-6, "배우지 않으면 없다")
+	-- 흘리기(rv_feint)는 없다(2026-12-29 S902 — 회피가 전부인 스킬이었다 · 다른 효과로 갈음하지 않는다): 리븐은 스킬로 받는 피해가 줄지 않는다
+	eq(PASS.rv_feint, nil, "흘리기는 없다")
+	eq(Hero.skillJob("riven", "rv_feint"), nil, "스킬 창에도 없다")
+	local r = Hero.new(54, "riven")
+	r.level, r.job = 200, 4
+	Hero.maxSkills(r)
+	near(Passives.cut(r), 1, 1e-6, "모두 마스터해도 받는 피해 그대로")
+	near(arena(54, r):cutMul(r), 1, 1e-6, "맞을 때의 셈에서도")
 	expect(Passives.dodge == nil and Passives.dodged == nil and r.pass.sure == nil, "회피 · 확정 크리티컬이 없다")
 	eq(select("#", Passives.crit(r)), 2, "크리티컬의 셈은 확률과 배수뿐")
-	local both = hero("riven", { rv_feint = 10, rv_nimble = 10 })
-	local roomB = arena(54, both)
-	near(roomB:cutMul(both), 0.9 * 0.9, 1e-6, "둘을 배우면 받는 피해 -19%")
+	-- 찍어 둔 흘리기 10은 포인트로 돌아온다(저장을 다시 읽을 때)
+	do
+		local was = Hero.new(56, "riven")
+		was.level, was.job = 200, 4
+		Hero.recalc(was)
+		local data = Hero.pack(was)
+		local free = Hero.unpack(56, data).sp
+		data.skills.rv_feint = 10
+		local back = Hero.unpack(56, data)
+		eq(back.skills.rv_feint, nil, "없어진 스킬은 남지 않는다")
+		eq(back.sp, free, "그 포인트는 다시 쓸 수 있다")
+	end
 	-- 재점화: 쓰러질 피해를 받으면 열기를 모두 태워 최대 체력의 30%로 버틴다(300초에 한 번)
 	local k = hero("salamander", { sl_rekindle = 10, sl_heat = 10 })
 	local room3, mob3 = arena(55, k)

@@ -335,17 +335,18 @@ do
 	end
 	expect(self1 ~= nil and self1.mob == aS.id, "다른 적이 없으면 그 적에게 날아간다")
 
-	-- 날랜 몸: 걸음 +10% · 뛰는 힘 +5% · 받는 피해 -10%
+	-- 날랜 몸: 걸음 +10% · 뛰는 힘 +5%(그것뿐 — 2026-12-29 S902: 회피도 받는 피해 감소도 없다)
 	local hn = Hero.new(4, "riven")
 	hn.skills.rv_nimble = 10
 	local run, jump = Kit.move(hn)
 	near(run, 1 + pas.run / 100, 1e-9, "걸음 +10%")
 	near(jump, 1 + pas.jump / 100, 1e-9, "뛰는 힘 +5%")
-	near(1 - Kit.cut(hn), pas.cut / 100, 1e-9, "받는 피해 -10%")
+	eq(pas.cut, nil, "날랜 몸에 받는 피해 감소는 없다")
+	eq(Kit.cut(hn), 1, "받는 피해 그대로")
 	local view = Hero.view(hn)
 	near(view.run, 1 + pas.run / 100, 1e-9, "화면에 걸음의 배수가 간다")
 	near(view.jump, 1 + pas.jump / 100, 1e-9, "화면에 뛰는 힘의 배수가 간다")
-	-- 회피는 없다(2026-12-29 S901 사용자 "회피를 삭제해야해"): 천 번 맞으면 천 번 맞는다 · 그 자리의 받는 피해 감소만큼 덜 아프다
+	-- 회피는 없다(2026-12-29 S901 사용자 "회피를 삭제해야해"): 천 번 맞으면 천 번 맞는다 · 배우나 안 배우나 똑같이 아프다
 	local roomN = Room.new("hunt", SCENES.scenes.hunt, Random.new(5))
 	local bare = Hero.new(5, "riven")
 	local function pain(h)
@@ -364,8 +365,7 @@ do
 	local b, nb = pain(bare)
 	eq(na, 1000, "늘 맞는다(날랜 몸)")
 	eq(nb, 1000, "늘 맞는다")
-	near(a / b, 1 - pas.cut / 100, 0.12, "받는 피해 -10%")
-	expect(a < b, "날랜 몸을 배우면 덜 아프다")
+	near(a / b, 1, 0.05, "날랜 몸을 배워도 맞는 피해는 같다")
 end
 
 -- ---- 5) 리퍼: 사신 게이지 · 사신화 · 혼불 · 생기 흡수 ----

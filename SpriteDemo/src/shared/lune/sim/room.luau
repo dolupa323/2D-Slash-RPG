@@ -339,7 +339,7 @@ function Room:hurtHeroRaw(events, h, mob, mul: number, kill: boolean?, pierce: b
 		mul *= gimOf(mob).hitMul(self, mob) -- 갈고리로 털어 간 버프의 힘(불씨 도둑 두목)
 	end
 	local true_ = pierce == true or kill == true -- 기믹(트루 데미지 — 2026-11-05)
-	-- (리븐의 회피 — 확률로 피하고 다음 베기가 반드시 크리티컬 — 는 없앴다: 2026-12-29 S901 사용자 "회피를 삭제해야해" · 그 자리는 받는 피해 감소 Kit.cut · Passives.cut)
+	-- (리븐의 회피 — 확률로 피하고 다음 베기가 반드시 크리티컬 — 는 없앴다: 2026-12-29 S901 사용자 "회피를 삭제해야해" · 그 자리에 다른 효과는 없다)
 	-- 생존기(버티기 · 그림자 숨기 · 저승 걸음 · 맞불): 그동안은 피해를 받지 않는다 — 기믹(트루 데미지)은 그래도 들어온다
 	if Buffs.guard(h) and not true_ then
 		local c = Buffs.counter(h) -- 맞불: 친 적에게 되받아친다(2026-12-03 — 아래 Room:crossCounter)

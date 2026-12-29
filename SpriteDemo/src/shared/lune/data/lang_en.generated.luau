@@ -12725,8 +12725,7 @@ return {
 		["내 것"] = "Mine",
 		["피해 숫자"] = "Damage",
 		["빛 효과"] = "Light Effects",
-		["걸음 · 뛰는 높이 +, 받는 피해 -."] = "Move Speed +, Jump Power +, DMG taken -.",
-		["공격을 흘려 받는 피해를 줄인다."] = "Deflects attacks to reduce the damage you take.",
-		["걸음 +#% · 뛰는 힘 +#% · 받는 피해 -#%"] = "Move Speed +#% · Jump Power +#% · DMG taken -#%",
+		["걸음 · 뛰는 높이 +."] = "Move Speed +, Jump Power +.",
+		["걸음 +#% · 뛰는 힘 +#%"] = "Move Speed +#% · Jump Power +#%",
 	},
 }

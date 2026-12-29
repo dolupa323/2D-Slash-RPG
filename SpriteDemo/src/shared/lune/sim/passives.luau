@@ -221,7 +221,7 @@ function Passives.onHit(h, mob, now: number)
 end
 
 -- 치명타(사용자 2026-10-08: "치명타 확률과 치명타 터지는건 만들겁니다"): 모든 직업의 기술 타가 확률로 치명타가 된다.
---  돌려주는 것: 확률(%) · 피해의 배수(반드시 치명타 — 리븐의 흘리기 — 는 회피와 함께 없앴다: 2026-12-29 S901). marked = 그 적이 내 독에 중독되었는가(리븐 — 2026-12-15 S774 · 그 전: 내 표식이 있는가)
+--  돌려주는 것: 확률(%) · 피해의 배수(반드시 치명타인 것은 없다 — 리븐의 흘리기는 2026-12-29에 없앴다). marked = 그 적이 내 독에 중독되었는가(리븐 — 2026-12-15 S774 · 그 전: 내 표식이 있는가)
 --   확률 = 기본(RULES.critChance) + 패시브(창 숙련) + 표식이 있는 적이면 표식의 것 · 배수 = 기본(RULES.critMul) + 패시브(달인) + 표식이 있는 적이면 급소
 --   now = 방의 시간(있으면 — 리븐의 연계: 순간이동한 뒤 그 시간 안이면 크리티컬 데미지 + · 2026-10-30 그림자 일격)
 --  noBuff = 버프의 크리티컬 확률은 빼고(전투력 — sim/hero.luau Hero.power: 2026-11-29 사용자 "전투력 랭킹에 길드스킬쓰면 반영되서 올라가버려" —
@@ -266,7 +266,7 @@ function Passives.cut(h, casting: boolean?): number
 	if class.cut then
 		local fx, s = Passives.get(h, "cut")
 		if fx then
-			mul *= 1 - (if casting then fx.cutCast or fx.cut else fx.cut) * s -- (cutCast가 없으면 늘 같다 — 리븐의 흘리기)
+			mul *= 1 - (if casting then fx.cutCast else fx.cut) * s
 		end
 	end
 	if class.cutHot and Kit.hot(h) then
