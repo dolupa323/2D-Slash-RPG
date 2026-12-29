@@ -33,7 +33,7 @@ Effects.BIG = { mint = C.dmgBig, pink = C.dmgBigPink }
 local NUM_JITTER = 4 -- dino-workshop/js/lune/fx.js의 num과 같은 값(솟는 점 · 초는 sim/lines.luau — 숫자 줄의 자리가 같은 값으로 센다)
 -- 사는 초(0.7) · 다 오르는 점(16) · 흐린 색이 되는 몫(0.8)은 sim/lines.luau의 Lines.NUM에 — 피해 숫자의 자리(Lines.placeAt)가 떠 있는 숫자들의 높이를 같은 값으로 센다(2026-12-15 S775)
 local NUM = Lines.NUM
--- 굵은 숫자(설정 「피해 숫자 모양」의 「크게 하나」 — 2026-12-29 S906): 흰 숫자의 색 · 비쳐 사라지는 단계의 수(장마다 그림을 다시 적지 않게)
+-- 솟는 숫자(설정 「피해 숫자 모양」의 둘째 — 2026-12-29 S906 · S907): 흰 숫자의 색 · 비쳐 사라지는 단계의 수(장마다 그림을 다시 적지 않게)
 Effects.BOLD_WHITE = Color3.fromRGB(242, 248, 251)
 local CLEAR_STEPS = 5
 local NUM_SIDE = 6 -- 옆줄의 숫자(side)가 가운데의 숫자와 떨어지는 점(가운데의 숫자는 한 자리 더 길고 NUM_JITTER만큼 흔들린다)
@@ -103,15 +103,20 @@ end
 --  그 전(S775): 화면의 모든 숫자를 피해 숫자마다 가장 낮은 빈자리를 따로 골라 차례가 뒤섞였다(Lines.placeAt — 뺐다)
 function Effects:number(value: number, x: number, y: number, color: Color3, big: boolean?, skin: string?, side: number?, key: any?, dir: number?)
 	self.numPool = self.numPool or {} -- 쉬는 숫자 틀(이 층에 붙은 채 숨어 있다 — 층을 치울 때 같이 지운다)
-	local bold = ViewOpts.dnum == 1
-	Lines.use(bold)
+	local bold = ViewOpts.dnum == 1 -- 「솟는 숫자」(sim/lines.luau Lines.POP — 2026-12-29 S907)
 	if bold and color == Effects.DEAL then
 		color = Effects.BOLD_WHITE
 	end
 	local num = Kit.dmgTake(self.layer, tostring(math.max(0, math.floor(value + 0.5))), color, skin, big, self.numPool, bold) -- (쉬는 틀을 돌려 쓴다 — ui/kit.luau · 2026-11-19)
 	num.frame.ZIndex = 11
 	local fx, fy, col = if side then x + side * (num.width * 1.15 + NUM_SIDE) else x + (if bold then 0 else (math.random() - 0.5) * NUM_JITTER * 2), y, nil
-	if key ~= nil then
+	if bold then -- 뜨는 자리 = 머리 바로 위(언제나 같은 자리) · 먼저 뜬 숫자는 위로 밀려 올라간다
+		y -= if key ~= nil then Lines.POP.up else Lines.POP.upSelf
+		fy = y
+		key = if key ~= nil then key else self -- (내가 맞은 숫자 · 알림 숫자도 한 줄)
+		self.pops = self.pops or setmetatable({}, { __mode = "k" }) -- 몬스터마다의 떠 있는 숫자들(뜬 차례)
+		fx = Lines.popX(self.pops, key, x, num.width, num.height, y, dir)
+	elseif key ~= nil then
 		self.cols = self.cols or setmetatable({}, { __mode = "k" }) -- 적마다의 숫자 줄(적이 사라지면 같이 잊는다)
 		local digits = #tostring(math.max(0, math.floor(value + 0.5)))
 		fx, fy, col = Lines.stack(self.cols, key, x, num.width, num.height, y, dir, math.ceil(num.width / (digits + 1))) -- (마지막 = 숫자 한 자리쯤의 폭)
@@ -125,11 +130,21 @@ function Effects:number(value: number, x: number, y: number, color: Color3, big:
 		x = fx,
 		y = fy,
 		t = 0,
-		life = NUM.life,
+		life = if bold then Lines.POP.life else NUM.life,
+		home = x, -- (솟는 숫자: 그 몬스터의 가운데 — 옮겨 가면 새 줄)
 		bold = bold,
 		col = col ~= nil, -- 적의 숫자 줄에 쌓인 숫자: 일정한 빠르기로 오른다(Lines.rise)
 	}
 	table.insert(self.floats, rec)
+	if bold then
+		rec.w, rec.h = num.width, num.height
+		local rows = self.pops[key]
+		if not rows then
+			rows = {}
+			self.pops[key] = rows
+		end
+		table.insert(rows, rec)
+	end
 	if col then
 		Lines.push(col, rec, num.width, num.height)
 	end
@@ -541,11 +556,13 @@ function Effects:update(now: number, dt: number)
 			local k = f.t / f.life
 			if f.num then
 				-- 시험 탭의 num과 같은 식: 16도트를 처음엔 빠르게 · 끝에선 느리게 오르고, 마지막 20%는 흐린 색
-				local rise = (if f.col then Lines.rise(f.t) else NUM.rise * (1 - (1 - k) * (1 - k))) + (if f.big and not f.col and k < NUM.popT then NUM.pop else 0) -- (적의 숫자 줄: 일정한 빠르기 · 크리티컬도 솟지 않는다 — 메이플 · sim/lines.luau Lines.topOf · 2026-12-15 S776)
-				f.frame.Position = UDim2.fromOffset(math.floor(f.x - f.width / 2 + 0.5) - 1, math.floor(f.y - rise + 0.5) - 1)
-				if f.bold then -- 굵은 숫자: 색은 그대로 · 마지막 30%에 비쳐서 사라진다(시험판의 alpha)
-					if k > Lines.BOLD.fade then
-						f.num:alpha(math.ceil((k - Lines.BOLD.fade) / (1 - Lines.BOLD.fade) * CLEAR_STEPS) / (CLEAR_STEPS + 1))
+				if not f.bold then
+					local rise = (if f.col then Lines.rise(f.t) else NUM.rise * (1 - (1 - k) * (1 - k))) + (if f.big and not f.col and k < NUM.popT then NUM.pop else 0) -- (적의 숫자 줄: 일정한 빠르기 · 크리티컬도 솟지 않는다 — 메이플 · sim/lines.luau Lines.topOf · 2026-12-15 S776)
+					f.frame.Position = UDim2.fromOffset(math.floor(f.x - f.width / 2 + 0.5) - 1, math.floor(f.y - rise + 0.5) - 1)
+				end
+				if f.bold then -- 솟는 숫자(자리는 아래에서 한꺼번에 — Lines.popAll): 색은 그대로 · 마지막 30%에 비쳐서 사라진다(시험판의 alpha)
+					if k > Lines.POP.fade then
+						f.num:alpha(math.ceil((k - Lines.POP.fade) / (1 - Lines.POP.fade) * CLEAR_STEPS) / (CLEAR_STEPS + 1))
 					end
 				elseif k > NUM.fade and not f.faded then
 					f.faded = true
@@ -555,6 +572,25 @@ function Effects:update(now: number, dt: number)
 				-- 알림 글: 게임의 도트로 6쯤 떠오른다(화면 틀의 점으로 자리를 잡는다)
 				local rise = 6 * (1 - (1 - k) * (1 - k))
 				f.frame.Position = UDim2.fromOffset(Overlay.x(f.x) - math.floor(f.width / 2), Overlay.y(f.y - rise))
+			end
+		end
+	end
+	-- 솟는 숫자의 자리(몬스터마다 새 숫자부터 · 아래에 선 몬스터부터 — sim/lines.luau Lines.popAll)
+	for key, rows in self.pops or {} do
+		for i = #rows, 1, -1 do
+			if rows[i].t >= rows[i].life or rows[i].cut then
+				table.remove(rows, i)
+			end
+		end
+		if #rows == 0 then
+			self.pops[key] = nil
+		end
+	end
+	if self.pops and next(self.pops) ~= nil then
+		Lines.popAll(self.pops)
+		for _, rows in self.pops do
+			for _, f in rows do
+				f.frame.Position = UDim2.fromOffset(math.floor(f.x - f.width / 2 + 0.5) - 1, math.floor(f.top + 0.5) - 1)
 			end
 		end
 	end
@@ -743,7 +779,7 @@ function Effects:destroy()
 		item.frame:Destroy()
 	end
 	self.numPool = nil
-	self.cols, self.numQ = nil, nil -- 적마다의 숫자 줄 · 차례(2026-12-15 S776)
+	self.cols, self.numQ, self.pops = nil, nil, nil -- 적마다의 숫자 줄 · 차례(2026-12-15 S776)
 	-- 날아가는 것: 흰 줄(frame)이거나 제 그림으로 나는 것(sprite — 빈 투구의 덩어리)이다. 둘 다 지운다
 	--  (2026-10-13 — 전에는 모두 frame이라고 보고 지워서, 그림으로 나는 것이 떠 있는 동안 문을 지나면 여기서 오류가 났고 새 장면이 그려지지 않았다)
 	for _, s in self.shots do

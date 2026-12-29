@@ -189,7 +189,7 @@ end
 --  모습(자리 · 크기 · 그림의 칸 · 색 · 폭)은 Kit.dmg가 새로 만든 것과 같다 — 자동 검사 172가 숫자 · 스킨 · 크리티컬을 바꿔 가며 하나씩 견준다. Kit.dmg는 그대로 둔다(뽑기 연출의 본보기 숫자).
 Kit.DMG_POOL = 96
 local WHITE = Color3.new(1, 1, 1)
--- bold = 굵은 숫자판(dmg_bold — 설정 「피해 숫자 모양」의 「크게 하나」 · 2026-12-29 S906). 데미지 스킨이 있으면 그 스킨의 숫자판 그대로
+-- bold = 굵은 숫자판(dmg_bold — 설정 「피해 숫자 모양」의 「솟는 숫자」 · 2026-12-29 S906). 데미지 스킨이 있으면 그 스킨의 숫자판 그대로
 -- item:alpha(a) = 비치는 정도(0 또렷 ~ 1 안 보임) — 다시 꺼낼 때 또렷하게 돌아온다
 function Kit.dmgTake(parent: Instance, text: string, color: Color3, skin: string?, crit: boolean?, pool: { any }, bold: boolean?)
 	local item = table.remove(pool)

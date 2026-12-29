@@ -12730,7 +12730,7 @@ return {
 		["{from} ~ {to} · {pass} · 달빛 버닝은 {until}까지 — 메뉴 「이벤트」"] = "{1} ~ {2} · {3} · Moonlight Burning until {4} - Menu \"Events\"",
 		["첫눈 패스 · 크리스마스 · 눈꽃 상점 · 버닝은 #월 #일까지"] = "First Snow Pass · Christmas · Shop · Burning until #/#",
 		["피해 숫자 모양"] = "Damage Number Style",
-		["여러 줄"] = "Stacked",
-		["크게 하나"] = "Big One",
+		["쌓이게"] = "Stacked",
+		["솟아오르게"] = "Rising",
 	},
 }

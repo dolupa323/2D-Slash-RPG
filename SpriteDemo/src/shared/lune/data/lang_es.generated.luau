@@ -12372,7 +12372,7 @@ return {
 		["{from} ~ {to} · {pass} · 달빛 버닝은 {until}까지 — 메뉴 「이벤트」"] = "{1} ~ {2} · {3} · Burning de Luz Lunar hasta el {4} - Menú \"Eventos\"",
 		["첫눈 패스 · 크리스마스 · 눈꽃 상점 · 버닝은 #월 #일까지"] = "Pase Primera Nevada · Navidad · Tienda · Burning hasta #/#",
 		["피해 숫자 모양"] = "Estilo de daño",
-		["여러 줄"] = "En fila",
-		["크게 하나"] = "Uno solo",
+		["쌓이게"] = "En pila",
+		["솟아오르게"] = "Al vuelo",
 	},
 }

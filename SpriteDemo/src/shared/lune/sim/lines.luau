@@ -92,44 +92,122 @@ end
 --      다른 적의 숫자 사이에 끼었고, 105점이 차면 숫자 하나씩 옆으로 갔다 · 숫자마다 좌우 ±4점 흔들렸다.
 --  [제가 정한 것: pause 0.06초 · fresh 0.25초 · 모인 몬스터의 줄을 옆으로 · lag]
 Lines.NUM = { life = 0.7, rise = 16, fade = 0.8, pop = 2, popT = 0.15 } -- 숫자가 사는 초 · 다 오르는 점 · 흐린 색이 되는 몫 · 크리티컬이 처음(사는 초의 popT 몫) 더 솟는 점 — 줄 밖의 숫자만(client/lune/effects.luau · 공방 fx.js num)
--- 「크게 하나」(설정 「피해 숫자 모양」 — 2026-12-29 S906 사용자 "데미지 출력방식  너가  pixelcore 웹에서 테스트 만들어줄때 거기서 보여주는 데미지 출력방식으로 만들어줄래? 그래서 설정창에서 지금데미지출력이랑  그방식이랑  선택할수있게"):
---  공방 pixelcore 시험판(dino-workshop/pixelcore/main.js의 num · drawUi)과 같은 셈 — 0.8초 산다 · 16점을 처음엔 빠르게, 끝에선 느리게 오른다 · 마지막 30%는 비쳐서 사라진다 · 크리티컬도 더 솟지 않는다
-Lines.BOLD = { life = 0.8, rise = 16, fade = 0.7, pop = 0, popT = 0, ease = true }
-local PLAIN = table.clone(Lines.NUM)
--- 지금 화면이 쓰는 모양(client/lune/effects.luau가 숫자를 띄울 때 고른다): 값만 갈아 끼운다(Lines.NUM을 쥔 쪽이 그대로 읽는다)
-function Lines.use(bold: boolean)
-	local want = if bold then Lines.BOLD else PLAIN
-	if Lines.NUM.life == want.life and (Lines.NUM.ease == true) == bold then
-		return
+-- 「솟는 숫자」(설정 「피해 숫자 모양」의 둘째 — 2026-12-29 S906 · S907 사용자 "타수=데미지 출력값이야 이게 변하면 안되는거야 … 애니메이션 방식을보라는거지 어디서 출력되고 이런걸 보라는거지"):
+--  숫자의 수 = 타수 그대로(줄을 합치지 않는다). 바뀌는 것은 뜨는 자리와 움직임뿐 — 공방 pixelcore 시험판(dino-workshop/pixelcore/main.js의 num · drawUi)에서 잰 것:
+--   ① 새 숫자는 언제나 그 몬스터의 머리 바로 위 같은 자리에서 뜬다(머리 위 14점) ② 0.8초 동안 16점을 처음엔 빠르게, 끝에선 느리게 오른다 ③ 마지막 30%는 비쳐서 사라진다
+--   ④ 먼저 뜬 숫자는 그 위에 있다 — 줄이 빠르게 이어지면(다다다다) 새 숫자가 앞 숫자를 위로 밀어 올린다(겹쳐서 안 보이지 않게 · 미는 데 push초)
+--  (지금까지의 모양은 반대다: 새 숫자가 탑의 꼭대기에 얹힌다 — 아래 Lines.stack)
+Lines.POP = { life = 0.8, rise = 16, fade = 0.7, up = 12, upSelf = 4, push = 0.05, lap = 1, high = 121, side = 3, margin = 2 }
+-- 뜬 지 age초에 오른 점(시험판의 식)
+function Lines.popRise(age: number): number
+	local k = math.clamp(age / Lines.POP.life, 0, 1)
+	return Lines.POP.rise * (1 - (1 - k) * (1 - k))
+end
+-- 새 숫자가 뜰 가로 자리: rows = 그 몬스터의 떠 있는 숫자들(뜬 차례) · all = 다른 몬스터들의 것 { [열쇠] = rows } · x · base = 머리 위 · w · h = 숫자의 크기 · dir = 때린 쪽의 반대
+--  이어지는 줄이면 앞 숫자와 같은 줄에. 새로 시작하는 줄은 같은 높이에 모여 있는 다른 몬스터의 숫자를 피해 가장 가까운 옆으로(숫자 폭의 side배까지 · 없으면 제자리)
+--  (위아래 발판에 따로 선 몬스터는 옆으로 옮기지 않는다 — 아래의 숫자들이 위의 숫자들을 밀어 올린다: Lines.popAll)
+function Lines.popX(all, key: any, x: number, w: number, h: number, base: number, dir: number?): number
+	local P = Lines.POP
+	local rows = all[key]
+	local last = rows and rows[#rows]
+	if last and last.t < Lines.COL.fresh and math.abs(last.home - x) < w then
+		return last.x
 	end
-	table.clear(Lines.NUM)
-	for k, v in want do
-		Lines.NUM[k] = v
+	local function free(cx: number): boolean
+		for k, list in all do
+			if k ~= key then
+				for _, r in list do
+					if r.t < P.life * P.fade and math.abs(r.x - cx) < (r.w + w) / 2 + P.margin and math.abs(r.y - base) < 3 * h then
+						return false
+					end
+				end
+			end
+		end
+		return true
+	end
+	if free(x) then
+		return x
+	end
+	local s = if dir and dir < 0 then -1 else 1
+	for d = 2, P.side * w, 2 do
+		if free(x + s * d) then
+			return x + s * d
+		elseif free(x - s * d) then
+			return x - s * d
+		end
+	end
+	return x
+end
+-- 한 몬스터의 숫자들(뜬 차례)의 지금 위 끝(r.top)을 정한다: 가장 새 숫자부터 — 제 몫만큼 오른 자리와 「아래 숫자의 바로 위」 가운데 더 높은 쪽.
+function Lines.popStep(rows: { any })
+	local P = Lines.POP
+	local floor = nil
+	for i = #rows, 1, -1 do
+		local r = rows[i]
+		local top = r.y - Lines.popRise(r.t)
+		if floor and floor < top then
+			top = floor
+		end
+		r.top = top
+		floor = top - (r.h - P.lap) * math.min(1, r.t / P.push) -- (갓 뜬 숫자는 push초에 걸쳐 앞 숫자를 밀어 올린다)
+	end
+end
+-- 모든 몬스터의 숫자(all = { [열쇠] = rows })의 자리: 저마다 popStep → 아래에 선 몬스터의 것부터 놓고, 위아래로 겹치는 다른 몬스터의 숫자는 그 위로 밀어 올린다(글자가 뭉개지지 않게).
+--  제 머리 위에서 high점 넘게 밀려난 옛 숫자는 치운다(r.cut)
+function Lines.popAll(all)
+	local P = Lines.POP
+	local cols = {}
+	for _, rows in all do
+		if #rows > 0 then
+			Lines.popStep(rows)
+			table.insert(cols, rows)
+		end
+	end
+	table.sort(cols, function(a, b)
+		local ya, yb = a[#a].y, b[#b].y
+		if ya ~= yb then
+			return ya > yb
+		end
+		return a[#a].x < b[#b].x
+	end)
+	local placed = {}
+	for ci, rows in cols do
+		local floor = nil
+		local n0 = #placed
+		for i = #rows, 1, -1 do
+			local r = rows[i]
+			if floor and floor < r.top then
+				r.top = floor
+			end
+			if ci > 1 then
+				for _ = 1, n0 do -- (한 번에 한 숫자 위로 — 빈 곳까지)
+					local hit = nil
+					for k = 1, n0 do
+						local q = placed[k]
+						if math.abs(q.x - r.x) < (q.w + r.w) / 2 - P.lap and r.top < q.top + q.h - P.lap - 1e-6 and q.top < r.top + r.h - P.lap - 1e-6 then
+							hit = if hit == nil or q.top < hit then q.top else hit
+						end
+					end
+					if hit == nil then
+						break
+					end
+					r.top = hit - (r.h - P.lap)
+				end
+			end
+			r.top = math.min(r.top, r.was or r.top) -- (한 번 올라간 숫자는 아래 숫자가 사라져도 다시 내려오지 않는다)
+			r.was = r.top
+			if r.y - r.top > P.high then
+				r.cut = true
+			end
+			floor = r.top - (r.h - P.lap) * math.min(1, r.t / P.push)
+			table.insert(placed, r)
+		end
 	end
 end
 Lines.COL = { gap = R.stagger, pause = 0.06, fresh = 0.25, lag = 0.35, side = 4, margin = 2 } -- 줄 사이 · 묶음 사이 더 · 이어 쌓는 초 · 밀림 · 옆으로 옮기는 끝(숫자 폭의 몇 배) · 옆 줄과의 틈(점)
--- 여러 줄을 한 번 맞을 때마다 숫자 하나로 모은다(「크게 하나」): per = 한 타의 줄 → 숫자들 · 크리티컬인가(그 타의 피해 가운데 크리티컬의 줄이 반 넘게 — 제가 정한 것)
-function Lines.merge(lines: { number }, crits: { boolean }, per: number): ({ number }, { boolean })
-	local out, big = {}, {}
-	per = math.max(1, per)
-	for i = 1, #lines, per do
-		local sum, hot = 0, 0
-		for j = i, math.min(#lines, i + per - 1) do
-			sum += lines[j]
-			hot += if crits[j] then lines[j] else 0
-		end
-		table.insert(out, sum)
-		table.insert(big, hot * 2 > sum)
-	end
-	return out, big
-end
 -- 줄에 쌓인 피해 숫자가 뜬 지 age초에 오른 점 — 메이플처럼 일정한 빠르기(HeavenClient DamageNumber: vspeed = -0.25 그대로)라 한 줄의 숫자들이 붙은 채 같이 오른다.
 --  (그 전: 처음엔 빠르게 · 끝에선 느리게 — 늦게 뜬 숫자가 더 빨리 올라 줄 사이가 아래쪽일수록 벌어졌다 · 2026-12-15 S776 Studio에서 그려 보고 바꿈)
 function Lines.rise(age: number): number
-	if Lines.NUM.ease then
-		local k = math.clamp(age / Lines.NUM.life, 0, 1)
-		return Lines.NUM.rise * (1 - (1 - k) * (1 - k)) -- (굵은 숫자 — 시험판의 식. 숫자들의 사이는 곧은 줄로 좁아지므로 Lines.stack이 처음과 끝만 보면 된다)
-	end
 	return Lines.NUM.rise * math.clamp(age / Lines.NUM.life, 0, 1)
 end
 -- 떠 있는 숫자 f = { y = 처음 뜬 위 끝(화면 위로 갈수록 작다), t = 뜬 지 몇 초, h = 높이(테두리까지) }의 지금 위 끝

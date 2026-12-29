@@ -86,12 +86,6 @@ function Ops.bind(Net, d)
 						crits[#crits + 1] = typeof(h.moreCrits) == "table" and h.moreCrits[i] == true
 					end
 				end
-				-- 「크게 하나」(설정 「피해 숫자 모양」 — 2026-12-29 S906): 한 번 맞을 때마다 그 타의 줄을 더한 굵은 숫자 하나(공방 pixelcore 시험판처럼)
-				local nper = per
-				if ViewOpts.dnum == 1 then
-					lines, crits = Lines.merge(lines, crits, per)
-					nper = 1
-				end
 				local mine = by == state.myId
 				local mobsNow = state.mobs
 				-- 숫자 하나(그 적의 차례가 왔을 때 — 그 사이에 장면이 바뀌었으면 띄우지 않는다)
@@ -139,7 +133,7 @@ function Ops.bind(Net, d)
 						state.holdAt, state.holdNow = state.now, state.now
 						state.holdT = if h.big or h.dead then H.holdBig else H.hold
 					end
-					for line, wait in state.fx:queue(m, by, #lines, nper) do
+					for line, wait in state.fx:queue(m, by, #lines, per) do
 						if wait <= 0 then
 							show(line, dir)
 						else
