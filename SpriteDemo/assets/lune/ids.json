@@ -56,8 +56,8 @@
   "id": "rbxassetid://105450659975716"
  },
  "ui_kit.png": {
-  "hash": "db10289ec0c535c486c6a6be567a9bfa",
-  "id": "rbxassetid://114123939748066"
+  "hash": "80fb7b5301050905f37f79899a1f80fc",
+  "id": "rbxassetid://73929458597720"
  },
  "font_small_2.png": {
   "hash": "a39c57d23acf7233f3419f3f15021ff7",
@@ -4792,16 +4792,16 @@
   "id": "rbxassetid://84649122593160"
  },
  "chars_mask_159.png": {
-  "hash": "5d796792792ebc198b51036805b8d74e",
-  "id": "rbxassetid://93041443441708"
+  "hash": "01795bd8c08f3301757762eef5023717",
+  "id": "rbxassetid://131855076788197"
  },
  "chars_158.png": {
   "hash": "c89a6e7f9bafe195bc3aa2952f5e7a21",
   "id": "rbxassetid://120111628438022"
  },
  "chars_159.png": {
-  "hash": "c8ffa19075231418aa13e3663091a922",
-  "id": "rbxassetid://121241534917002"
+  "hash": "f19708f4a4601205da58ba3df1f6687f",
+  "id": "rbxassetid://130774365655856"
  },
  "chars_mask_156.png": {
   "hash": "936d23aae43fb3001aabbbaae2820f48",
@@ -4850,5 +4850,81 @@
  "guild_marks.png": {
   "hash": "bf95d621330f174900dd918ba5f7aa63",
   "id": "rbxassetid://120118470544254"
+ },
+ "wskin_honor.png": {
+  "hash": "ad5c2e3f9b78752b9a7b9c0e8433a52e",
+  "id": "rbxassetid://132328144696317"
+ },
+ "wskin_oldwood.png": {
+  "hash": "3e08923bec0d2c4b62bd535c7a8bba31",
+  "id": "rbxassetid://82554246397356"
+ },
+ "wskin_crayred.png": {
+  "hash": "0b86759dc14348b30da55aa1395156fe",
+  "id": "rbxassetid://109430273274771"
+ },
+ "wskin_storm.png": {
+  "hash": "a062c7afa14524af26d7b2831c1d3275",
+  "id": "rbxassetid://82980341552594"
+ },
+ "wskin_crayblue.png": {
+  "hash": "6ab7013e400993ff124137e52e8ceb19",
+  "id": "rbxassetid://119876791022946"
+ },
+ "wskin_forge.png": {
+  "hash": "3f99e99ff612de69d11ac908f9fc2563",
+  "id": "rbxassetid://75873167269391"
+ },
+ "wskin_craywhite.png": {
+  "hash": "392b5a66586c7d7b690fc5e982d34ab7",
+  "id": "rbxassetid://113408150075934"
+ },
+ "wskin_craygreen.png": {
+  "hash": "88465d86ea3d774dad70fa72614ac808",
+  "id": "rbxassetid://135940200070525"
+ },
+ "wskin_crayyellow.png": {
+  "hash": "1c325b28c7c20352e72123de47d84533",
+  "id": "rbxassetid://101212632342168"
+ },
+ "wskin_comic.png": {
+  "hash": "26101c4643b095c001a47fb26d9947e1",
+  "id": "rbxassetid://100951715066676"
+ },
+ "wskin_story.png": {
+  "hash": "5c2fc99a0d1ede133d36c453277be6cb",
+  "id": "rbxassetid://123687777887112"
+ },
+ "wskin_night.png": {
+  "hash": "4d6fe1e2297b9a7fa022ac906e1826b3",
+  "id": "rbxassetid://95838233686466"
+ },
+ "wskin_moon.png": {
+  "hash": "8d2853e177ff58f4d5fe5dbb8360fdbb",
+  "id": "rbxassetid://122706329977991"
+ },
+ "wskin_error.png": {
+  "hash": "5b3f3b627d96fc368a1afaca9e802aad",
+  "id": "rbxassetid://140358889152646"
+ },
+ "wskin_soul.png": {
+  "hash": "b98d524f7d400cd7908b2bc6bcf847e0",
+  "id": "rbxassetid://133751364447280"
+ },
+ "wskin_heart.png": {
+  "hash": "914878e2c9dde12c44f5e9eeed8cddaa",
+  "id": "rbxassetid://72988378912655"
+ },
+ "horn_dye.png": {
+  "hash": "f838b6ff07ae9950cbe00320e47d373a",
+  "id": "rbxassetid://140027502590872"
+ },
+ "wskin_fx.png": {
+  "hash": "78dae51c4e90e04ed105bf8dbcd5b7ec",
+  "id": "rbxassetid://85635411197180"
+ },
+ "wskin_spray.png": {
+  "hash": "a032276ad5a93b9ef299ee079c81c273",
+  "id": "rbxassetid://96527333094091"
  }
 }

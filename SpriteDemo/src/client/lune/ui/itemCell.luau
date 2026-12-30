@@ -73,7 +73,7 @@ function ItemCell.icon(it): string
 			local q = require(game:GetService("ReplicatedStorage").shared.lune.sim.event).dskin(it.ride)
 			return if q then q.icon else it.ride -- 데미지 스킨(2026-10-29): 그 스킨의 아이콘
 		end
-		return if it.kind == "wskin" then it.ride else "ride_" .. it.ride -- 펫 · 탈것(가방의 캐시 탭 — 2026-10-21) · 캐시 무기는 제 이름의 아이콘(2026-10-23)
+		return if it.kind == "wskin" or it.kind == "horn" then it.ride else "ride_" .. it.ride -- 펫 · 탈것(가방의 캐시 탭 — 2026-10-21) · 캐시 무기는 제 이름의 아이콘(2026-10-23)
 	end
 	if it.item then
 		local g = Items.goods(it.item)

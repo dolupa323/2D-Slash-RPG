@@ -45,6 +45,12 @@ for _, q in require(lune.data["dye.generated"]).skins do
 	WSKIN[q.id] = q
 end
 Cash.WSKIN = WSKIN
+local HORND = require(lune.data["dye.generated"]).horns -- 뿔 염색(2026-12-30 S914 — 염색 뽑기 상자 · 공방 design/skinbox.js): 가진 것 = 계정의 c.horns · 낀 것 = 캐릭터의 hero.horn
+local HORN = {}
+for _, q in HORND.list do
+	HORN[q.id] = q
+end
+Cash.HORN = HORN
 local DSKIN = {} -- 데미지 스킨의 이름표(기간 이벤트의 것 — event.generated의 dskins · 2026-10-29)
 for _, e in require(lune.data["event.generated"]).list do
 	for _, q in e.dskins or {} do
@@ -230,7 +236,7 @@ local function owns(c, id: any): boolean
 	if typeof(c) ~= "table" or typeof(id) ~= "string" then
 		return false
 	end
-	for _, k in { "pets", "mounts", "wskins", "dskins", "bubbles", "ntags", "chairs" } do -- (chairs — 의자 2026-12-18 S799)
+	for _, k in { "pets", "mounts", "wskins", "dskins", "bubbles", "ntags", "chairs", "horns" } do -- (chairs — 의자 2026-12-18 S799)
 		if typeof(c[k]) == "table" and c[k][id] == true then
 			return true
 		end
@@ -288,7 +294,7 @@ function Cash.fixItemOf(key: any): (string?, number?)
 end
 -- 캐시 아이템의 이름(펫 · 탈것 · 캐시 무기 · 데미지 스킨 · 말풍선 · 이름표 테두리)
 function Cash.itemName(id: any): string
-	local q = PET[id] or MOUNT[id] or WSKIN[id] or DSKIN[id] or BUBBLE[id] or NTAG[id] or CHAIR[id] -- (의자 — 2026-12-18 S799)
+	local q = PET[id] or MOUNT[id] or WSKIN[id] or DSKIN[id] or BUBBLE[id] or NTAG[id] or CHAIR[id] or HORN[id] -- (의자 — 2026-12-18 S799)
 	return if q and typeof(q.name) == "string" then q.name else tostring(id)
 end
 -- 그 아이템이 나오는 상자들(뽑기 상자의 pool)
@@ -418,7 +424,7 @@ function Cash.dupfixAuto(c, buy, upTo: number, now: number, dry: boolean?)
 end
 
 function Cash.new()
-	return { box = {}, rec = {}, week = 0, wc = {}, once = {}, slots = 0, store = 0, pass = Pass.new(), pets = {}, mounts = {}, petsOut = {}, petOut = false, mount = false, coupons = {}, wskins = {}, wskin = false, dskins = {}, dskin = false, bubbles = {}, bubble = false, ntags = {}, ntag = false, chairs = {}, extra = {}, dupfix = {}, fixGiven = {}, boxReset = 0, log = {}, ev = {}, gift = false, lock = false, rlock = false, luna = 0, giftOut = false, given = {}, tele = 0 } -- (given = 관리자가 준 영구 패스 { [패스] = 준 때 } — 2026-12-06) · (luna · giftOut — 2026-11-11 루나 · rlock = 뽑기 제한 계정 — 상자 결과물의 선물) · coupons = 이 계정이 쓴 쿠폰 { [번호] = 쓴 때 }(2026-10-21) · extra = 더 받은 수(2026-11-10 — Cash.count) · dupfix · log = 아래
+	return { box = {}, rec = {}, week = 0, wc = {}, once = {}, slots = 0, store = 0, pass = Pass.new(), pets = {}, mounts = {}, petsOut = {}, petOut = false, mount = false, coupons = {}, wskins = {}, wskin = false, dskins = {}, dskin = false, bubbles = {}, bubble = false, ntags = {}, ntag = false, chairs = {}, horns = {}, extra = {}, dupfix = {}, fixGiven = {}, boxReset = 0, log = {}, ev = {}, gift = false, lock = false, rlock = false, luna = 0, giftOut = false, given = {}, tele = 0 } -- (given = 관리자가 준 영구 패스 { [패스] = 준 때 } — 2026-12-06) · (luna · giftOut — 2026-11-11 루나 · rlock = 뽑기 제한 계정 — 상자 결과물의 선물) · coupons = 이 계정이 쓴 쿠폰 { [번호] = 쓴 때 }(2026-10-21) · extra = 더 받은 수(2026-11-10 — Cash.count) · dupfix · log = 아래
 end
 
 function Cash.product(key: any)
@@ -557,6 +563,11 @@ local function giveBoxItem(c, bid: string, got: string): number?
 	elseif b.kind == "chair" then
 		c.chairs = c.chairs or {}
 		c.chairs[got] = true -- 의자(2026-12-18 S799): 낄 것이 없다 — 가방 「캐시」 탭에서 앉는다
+	elseif b.kind == "wskin" then
+		c.wskins[got] = true -- 무기 스킨(2026-12-30 S914 무기 스킨 뽑기 상자): 끼는 것은 캐릭터마다(Cash.wearGot — 서버가 이어서 부른다)
+	elseif b.kind == "horn" then
+		c.horns = c.horns or {}
+		c.horns[got] = true -- 뿔 염색(2026-12-30 S914 염색 뽑기 상자): 〃
 	else
 		c.mounts[got] = true
 		c.mount = c.mount or got
@@ -1019,7 +1030,7 @@ end
 -- 상자 결과물 하나를 경매장에 올리는 물건으로 꺼낸다(2026-11-11 사용자: "뽑기상자에서 나온 부산물을 그냥 경매장에서 거래가능하도록하게해"):
 --  가진 수 -1(더 받은 수가 있으면 그것부터 · 마지막 하나면 계정에서 뺀다) → 가방 소비 탭에 「bm_cos_<이름>」 하나(경매장 분류 「소비」) · 결제의 기록에 cosout
 --  꺼내 둔 펫(꺼낸 수가 가진 수와 같으면) · 끼고 있는 마지막 하나(탈것 · 말풍선 · 데미지 스킨 · 이름표 테두리)는 꺼내지 않는다(먼저 넣거나 뺀다) · 가방에 자리가 없으면 안 된다
-local CAT = { pet = "pets", mount = "mounts", bubble = "bubbles", dskin = "dskins", ntag = "ntags", chair = "chairs" } -- (의자 — 2026-12-18 S799: 펴 둔 의자를 꺼내면 서버가 접는다 · cashOps)
+local CAT = { pet = "pets", mount = "mounts", bubble = "bubbles", dskin = "dskins", ntag = "ntags", chair = "chairs", wskin = "wskins", horn = "horns" } -- (의자 — 2026-12-18 S799: 펴 둔 의자를 꺼내면 서버가 접는다 · cashOps)
 local WEAR = { mount = "mount", bubble = "bubble", dskin = "dskin", ntag = "ntag" }
 function Cash.cosOut(c, h, id: any): (boolean?, string?)
 	if typeof(c) ~= "table" or typeof(id) ~= "string" then
@@ -1035,7 +1046,7 @@ function Cash.cosOut(c, h, id: any): (boolean?, string?)
 		return nil, "가진 것이 없다"
 	elseif b.kind == "pet" and Cash.petOutCount(c, id) >= n then
 		return nil, "꺼내 둔 펫이다 — 먼저 넣는다"
-	elseif n == 1 and WEAR[b.kind] and c[WEAR[b.kind]] == id then
+	elseif n == 1 and ((WEAR[b.kind] and c[WEAR[b.kind]] == id) or (b.kind == "wskin" and h.wskin == id) or (b.kind == "horn" and h.horn == id)) then -- (무기 스킨 · 염색 = 이 캐릭터가 낀 것 — 다른 캐릭터가 낀 것은 그 캐릭터로 들어올 때 풀린다: Cash.heroWskin · heroHorn)
 		return nil, "끼고 있는 것이다 — 먼저 뺀다"
 	elseif Bag.room(h, def.id) < 1 then
 		return nil, "가방에 자리가 없다"
@@ -1276,6 +1287,16 @@ function Cash.chairList(set): { string }
 	end
 	return out
 end
+-- 가진 뿔 염색(설계의 차례 — 2026-12-30 S914)
+function Cash.hornList(set): { string }
+	local out = {}
+	for _, q in HORND.list do
+		if typeof(set) == "table" and set[q.id] then
+			table.insert(out, q.id)
+		end
+	end
+	return out
+end
 function Cash.ownList(set): { string }
 	local out = {}
 	for _, list in { RIDE.pets, RIDE.mounts } do
@@ -1396,6 +1417,49 @@ function Cash.heroWskin(acct, hero): string | false
 		hero.wskin = false
 	end
 	return hero.wskin
+end
+-- 뿔 염색을 그 캐릭터에 장착한다(이름표) · 해제한다(false) → true / nil · 까닭(2026-12-30 S914 — 캐시 무기와 같다: 가진 것은 계정 · 낀 것은 캐릭터마다)
+function Cash.setHorn(acct, id: any, hero: any): (boolean?, string?)
+	local c = acct.bm
+	if id ~= false and (typeof(id) ~= "string" or not (c.horns and c.horns[id])) then
+		return nil, HORND.words.notMine
+	elseif not hero then
+		return nil, "캐릭터로 들어간 뒤에 한다"
+	end
+	hero.horn = id
+	return true
+end
+-- 그 캐릭터가 낀 뿔 염색(없으면 false): 가진 것이 아니면 뺀다(다른 캐릭터가 꺼내 팔았다)
+function Cash.heroHorn(acct, hero): string | false
+	local c = acct and acct.bm
+	if not hero then
+		return false
+	end
+	if typeof(hero.horn) ~= "string" or not (c and c.horns and c.horns[hero.horn]) then
+		hero.horn = false
+	end
+	return hero.horn
+end
+-- 뽑기에서 나온 무기 스킨 · 염색을 바로 낀다(그 캐릭터가 낀 것이 없을 때만 — 말풍선 · 이름표 테두리의 「낀 것이 없으면 바로 낀다」와 같다 · 2026-12-30 S914). got = 이름표 또는 나온 것들 { { got } … } → 낀 것이 바뀌었나
+function Cash.wearGot(acct, hero, bid: any, got: any): boolean
+	local b = Gacha.box(bid)
+	if not hero or not b or (b.kind ~= "wskin" and b.kind ~= "horn") then
+		return false
+	end
+	local worn = if b.kind == "wskin" then Cash.heroWskin(acct, hero) else Cash.heroHorn(acct, hero)
+	if worn then
+		return false
+	end
+	for _, e in if typeof(got) == "table" then got else { { got = got } } do
+		local id = typeof(e) == "table" and e.got
+		if typeof(id) == "string" then
+			if b.kind == "wskin" then
+				return Cash.setWskin(acct, id, hero) == true
+			end
+			return Cash.setHorn(acct, id, hero) == true
+		end
+	end
+	return false
 end
 -- 말풍선 꾸밈을 장착한다 · 해제한다(false) → true / nil · 까닭(2026-11-07 — 데미지 스킨과 같다)
 function Cash.setBubble(acct, id: any): (boolean?, string?)
@@ -1518,7 +1582,7 @@ function Cash.pack(c)
 			fixGiven[k] = n
 		end
 	end
-	return { tele = c.tele or 0, given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, chairs = Cash.chairList(c.chairs), bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
+	return { tele = c.tele or 0, given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, chairs = Cash.chairList(c.chairs), horns = Cash.hornList(c.horns), bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
 end
 
 -- 꼴이 이상한 것은 버린다(없는 아이템 · 이상한 수). 생기기 전의 저장 = 빈 것
@@ -1555,7 +1619,7 @@ function Cash.unpack(data: any, baseChars: number?)
 	c.slots = if whole(data.slots, 0, D.rules.charCap - (baseChars or 6)) then data.slots else 0
 	c.store = if whole(data.store, 0, D.rules.storeSteps) then data.store else 0
 	c.pass = Pass.unpack(data.pass)
-	for _, pair in { { "pets", PET }, { "mounts", MOUNT }, { "wskins", WSKIN }, { "dskins", DSKIN }, { "bubbles", BUBBLE }, { "ntags", NTAG }, { "chairs", CHAIR } } do -- (chairs — 2026-12-18 S799)
+	for _, pair in { { "pets", PET }, { "mounts", MOUNT }, { "wskins", WSKIN }, { "dskins", DSKIN }, { "bubbles", BUBBLE }, { "ntags", NTAG }, { "chairs", CHAIR }, { "horns", HORN } } do -- (chairs — 2026-12-18 S799)
 		if typeof(data[pair[1]]) == "table" then
 			for _, k in data[pair[1]] do
 				if typeof(k) == "string" and pair[2][k] then
@@ -1740,7 +1804,7 @@ function Cash.view(acct, now: number, owned: any?, live: number?, prices: any?, 
 	for _, q in LUNA.packs do
 		table.insert(packs, { id = q.id, n = q.n, robux = if typeof(prices) == "table" and typeof(prices[q.id]) == "number" then prices[q.id] else q.robux, ready = Cash.packReady(q) })
 	end
-	return { tele = c.tele or 0, luna = c.luna or 0, packs = packs, giftOut = if c.giftOut then true else nil, list = list, box = box, band = Cash.bandOf(Cash.topLevel(acct, live)), slots = c.slots, store = c.store, pass = Pass.view(c.pass, now), pets = Cash.ownList(c.pets), mounts = Cash.ownList(c.mounts), petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, wskins = Cash.skinList(c.wskins), wskin = if hero then Cash.heroWskin(acct, hero) else c.wskin, dskins = Cash.dskinList(c.dskins), dskin = c.dskin, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, chairs = Cash.chairList(c.chairs), ev = table.clone(c.ev), extra = table.clone(c.extra or {}), dupfix = table.clone(c.dupfix or {}) } -- extra = 더 받은 수(가방 캐시 탭의 「×n」 — 2026-11-10)
+	return { tele = c.tele or 0, luna = c.luna or 0, packs = packs, giftOut = if c.giftOut then true else nil, list = list, box = box, band = Cash.bandOf(Cash.topLevel(acct, live)), slots = c.slots, store = c.store, pass = Pass.view(c.pass, now), pets = Cash.ownList(c.pets), mounts = Cash.ownList(c.mounts), petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, wskins = Cash.skinList(c.wskins), wskin = if hero then Cash.heroWskin(acct, hero) else c.wskin, dskins = Cash.dskinList(c.dskins), dskin = c.dskin, bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, chairs = Cash.chairList(c.chairs), horns = Cash.hornList(c.horns), horn = if hero then Cash.heroHorn(acct, hero) else false, ev = table.clone(c.ev), extra = table.clone(c.extra or {}), dupfix = table.clone(c.dupfix or {}) } -- extra = 더 받은 수(가방 캐시 탭의 「×n」 — 2026-11-10)
 end
 
 -- 확인용(테스트): 상품 표가 아이템 표와 맞는가

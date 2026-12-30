@@ -28,10 +28,11 @@ function Ops.bind(Net, d)
 		for _, w in roster do
 			if w.id == state.myId then
 				local pets = if typeof(w.pets) == "table" then w.pets elseif w.pet then { w.pet } else {} -- 꺼내 둔 펫들(셋까지 — 2026-10-30)
-				local changed = table.concat(state.myPets or {}, ",") ~= table.concat(pets, ",") or state.myRide ~= (w.ride or nil) or state.mySkin ~= (w.wskin or nil)
+				local changed = table.concat(state.myPets or {}, ",") ~= table.concat(pets, ",") or state.myRide ~= (w.ride or nil) or state.mySkin ~= (w.wskin or nil) or state.myHorn ~= (w.horn or nil)
 				state.myPet, state.myRide = w.pet or nil, w.ride or nil
 				state.myPets = pets
 				state.mySkin = w.wskin or nil -- 장착한 캐시 무기(2026-10-23)
+				state.myHorn = w.horn or nil -- 장착한 뿔 염색(2026-12-30 S914)
 				state.myDskin = w.dskin or nil -- 장착한 데미지 스킨(2026-10-29)
 				state.myBubble = w.bubble or nil -- 장착한 말풍선 꾸밈(2026-11-07)
 				state.myNtag = w.ntag or nil -- 장착한 이름표 테두리(2026-11-10)

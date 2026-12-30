@@ -233,6 +233,19 @@ local function onCash(player, a: any, b: any)
 		local view = Cash.view(s.acct, now, s.passes, s.hero and s.hero.level, CashServer.prices(), CashServer.stocks(), s.hero)
 		view.ok, view.why = ok == true, why
 		return view
+	elseif a == "horn" then
+		-- 뿔 염색을 장착한다(이름표) · 해제한다(false) — 지금 캐릭터의 뿔(살라맨더는 머리카락 · 2026-12-30 S914 염색 뽑기 상자) → 방 사람들의 화면에도(Who)
+		local ok, why = Cash.setHorn(s.acct, b, s.hero)
+		if ok then
+			s.dirty = true
+			saveSoon(s)
+			if s.scene and not s.shop then
+				sendWho(s.scene)
+			end
+		end
+		local view = Cash.view(s.acct, now, s.passes, s.hero and s.hero.level, CashServer.prices(), CashServer.stocks(), s.hero)
+		view.ok, view.why = ok == true, why
+		return view
 	elseif a == "bubble" then
 		-- 말풍선 꾸밈을 장착한다 · 해제한다(false) — 계정의 것(2026-11-07 — 데미지 스킨과 같다 · 같은 맵의 사람에게 이름표로 알린다)
 		local ok, why = Cash.setBubble(s.acct, b)

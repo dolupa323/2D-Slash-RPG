@@ -268,6 +268,17 @@ function GachaView.open(spec)
 			c.base = Sprite.sizeOn(sprite.char.size or 1) -- (Sprite:set이 곱하는 그 그림의 크기 — 나눠서 한 점의 크기를 맞춘다)
 			c.dot = dotSize(f1[4], f1[5])
 		end
+	elseif (spec.kind == "wskin" or spec.kind == "horn") and spec.got and spec.hero then
+		-- 무기 스킨 · 염색(2026-12-30 S914): 내 캐릭터가 그것을 걸치고 선다(없으면 아래의 아이콘)
+		local ok, sprite = pcall(Sprite.new, layer, spec.hero, 6)
+		if ok and sprite then
+			sprite:setLook(spec.look)
+			c.sprite = sprite
+			local f1 = sprite.char.clips.idle.frames[1]
+			c.f1 = f1
+			c.base = Sprite.sizeOf(sprite.char)
+			c.dot = dotSize(f1[4], f1[5])
+		end
 	elseif spec.kind == "bubble" and spec.got then
 		local g = Ui.group(layer, cx, cy, 1, 1, "Bubble")
 		g.ZIndex = 6
@@ -354,7 +365,7 @@ function GachaView.open(spec)
 		c.lineY0 = cy + half + MANY.lineGap
 		okY = cy + half + MANY.okGap
 	end
-	c.rareT = Ui.text(layer, if c.many then Format.fill(G.words.manyRare or G.words.rare, { n = spec.rareN or 0 }) else G.words.rare, 0, rareY, uiW, { align = "center", font = "body", outline = true, color = C.gold, z = 9 })
+	c.rareT = Ui.text(layer, if c.many then Format.fill((spec.graded and G.words.manyRareUp) or G.words.manyRare or G.words.rare, { n = spec.rareN or 0 }) else (if spec.grade == "legendary" then G.words.legend else nil) or G.words.rare, 0, rareY, uiW, { align = "center", font = "body", outline = true, color = C.gold, z = 9 })
 	c.nameT = Ui.text(layer, spec.name or "", 0, c.nameY0, uiW, { align = "center", font = "body", outline = true, color = if c.rare then C.gold else C.text, z = 9 })
 	c.lineW = math.floor(math.min(GachaView.LINE_W, uiW - 16) / 2) * 2
 	c.lineT = Ui.text(layer, spec.line or "", cx - c.lineW // 2, c.lineY0, c.lineW, { align = "center", outline = true, color = if spec.dup then C.accent else C.dim, z = 9 }) -- (가진 것이 나왔으면 민트로 「이미 가진 것 — 윤슬 조각 n개로」 · 가장 긴 한 줄 「윤슬 탈것 상자의 탈것 — …」이 본문 글씨로 362점)
@@ -394,7 +405,7 @@ end
 local Gacha = require(lune.sim.gacha)
 local RIDE = require(lune.data["ride.generated"])
 local NAMED = {} -- [이름표] = { name, line }
-for _, list in { RIDE.pets, RIDE.mounts, (BM.bubbles and BM.bubbles.list) or {}, (BM.dskins and BM.dskins.list) or {}, (BM.nametags and BM.nametags.list) or {}, require(lune.data["chair.generated"]).list } do -- (의자 — 2026-12-18 S799) -- (데미지 스킨 · 이름표 테두리 — 2026-11-10)
+for _, list in { RIDE.pets, RIDE.mounts, (BM.bubbles and BM.bubbles.list) or {}, (BM.dskins and BM.dskins.list) or {}, (BM.nametags and BM.nametags.list) or {}, require(lune.data["chair.generated"]).list, require(lune.data["dye.generated"]).skins, require(lune.data["dye.generated"]).horns.list } do -- (의자 — 2026-12-18 S799) -- (데미지 스킨 · 이름표 테두리 — 2026-11-10)
 	for _, q in list do
 		NAMED[q.id] = q
 	end
@@ -416,6 +427,12 @@ function GachaView.specOf(key: string, got: any, dup: any)
 		spec.name = (q and q.name) or got
 		spec.line = (q and q.line) or ""
 		spec.rare = table.find(b.rare or {}, got) ~= nil
+		if b.kind == "wskin" or b.kind == "horn" then -- 등급을 한 줄 앞에 · 연출을 못 띄운 때의 그림(2026-12-30 S914)
+			local g = q and q.grade and require(lune.data["dye.generated"]).horns.grades[q.grade]
+			spec.line = (if g then g.name .. " · " else "") .. spec.line
+			spec.icon = got
+		end
+		spec.grade = q and q.grade -- (의자 · 무기 스킨 · 염색 — 레전드리면 「레전드리!」)
 		spec.part = q and q.part -- (데미지 스킨의 숫자판 — UI 키트의 이름)
 		if typeof(dup) == "number" and dup > 1 then -- 가진 것이 나왔다(2026-11-10): 그것을 그대로 보이고 아래 줄에 「이미 가진 것 — 하나 더(가진 수 n)」 · dup = 받은 뒤의 가진 수
 			spec.dup = dup
@@ -473,7 +490,7 @@ function GachaView.specMany(key: string, list: any)
 		return a.order < c.order
 	end)
 	local boxName = (p and p.name) or key
-	return { kind = "many", box = (p and p.icon) or key, many = cells, n = #list, rareN = rareN, rare = rareN > 0, name = Format.fill(G.words.manyName or "{box}", { box = boxName, n = #list }), line = G.words.manyLine or "" }
+	return { graded = b.kind == "chair" or b.kind == "wskin" or b.kind == "horn", kind = "many", box = (p and p.icon) or key, many = cells, n = #list, rareN = rareN, rare = rareN > 0, name = Format.fill(G.words.manyName or "{box}", { box = boxName, n = #list }), line = G.words.manyLine or "" }
 end
 
 -- 자동 검사가 연 지 t초의 모습을 그대로 그려 본다(시간을 흘리지 않는다)

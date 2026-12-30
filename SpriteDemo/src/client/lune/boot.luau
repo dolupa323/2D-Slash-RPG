@@ -436,12 +436,18 @@ state.bodyWho = function(key: any): string
 end
 state.lookOf = function(look: any)
 	look = require(lune.sim.dye).shown(look, state.who, if state.me then state.me.job else 1) -- (1차 아르테의 등에 멘 하얀 화살 — 2026-12-26 S864)
-	return { point = if typeof(look) == "table" then look.point else nil, robe = if typeof(look) == "table" then look.robe else nil, skin = state.mySkin }
+	return { point = if typeof(look) == "table" then look.point else nil, robe = if typeof(look) == "table" then look.robe else nil, skin = state.mySkin, horn = state.myHorn }
 end
 -- 캐시 무기: id = 그것(장착한 것이면 해제한다) — 가방의 캐시 탭(2026-10-23)
 state.toggleWskin = function(id: string)
 	once(function()
 		cashInvoke("wskin", if state.mySkin == id then false else id)
+	end)
+end
+-- 뿔 염색: id = 그것(장착한 것이면 해제한다) — 가방의 캐시 탭(2026-12-30 S914 염색 뽑기 상자)
+state.toggleHorn = function(id: string)
+	once(function()
+		cashInvoke("horn", if state.myHorn == id then false else id)
 	end)
 end
 -- 데미지 스킨: id = 그것(장착한 것이면 해제한다) — 가방의 캐시 탭(2026-10-29 — 사용자 "데미지스킨은 캐시탭에서 꼈다 뺏다 할수있어야하고")
@@ -744,6 +750,7 @@ local function enterScene(key: string, x: number, y: number, room)
 				state.myPet, state.myRide = w.pet or nil, w.ride or nil
 				state.myPets = if typeof(w.pets) == "table" then w.pets elseif w.pet then { w.pet } else {} -- 꺼내 둔 펫들(셋까지 — 2026-10-30)
 				state.mySkin = w.wskin or nil -- 장착한 캐시 무기(계정의 것 — 2026-10-23)
+				state.myHorn = w.horn or nil -- 장착한 뿔 염색(2026-12-30 S914)
 				state.myDskin = w.dskin or nil -- 장착한 데미지 스킨(2026-10-29)
 				state.myBubble = w.bubble or nil -- 장착한 말풍선 꾸밈(2026-11-07)
 				state.myNtag = w.ntag or nil -- 장착한 이름표 테두리(2026-11-10)
@@ -4442,6 +4449,10 @@ function Boot.start()
 		wctx.dupfixUse = state.dupfixUse
 		wctx.toggleRide = state.toggleRide
 		wctx.toggleWskin = state.toggleWskin -- 캐시 무기(2026-10-23)
+		wctx.toggleHorn = state.toggleHorn -- 뿔 염색(2026-12-30 S914)
+		wctx.myHorn = function()
+			return state.myHorn
+		end
 		wctx.toggleDskin = state.toggleDskin -- 데미지 스킨(2026-10-29)
 		wctx.toggleBubble = state.toggleBubble -- 말풍선 꾸밈(2026-11-07)
 		wctx.myBubble = function()
@@ -5484,9 +5495,14 @@ function Boot.start()
 			local shown = false
 			if spec then
 				spec.who = state.myName -- (이름표 테두리는 내 이름으로 보인다 — 2026-11-10)
+				if spec.kind == "wskin" or spec.kind == "horn" then -- 무기 스킨 · 염색: 내 캐릭터가 그것을 걸친 모습으로 보인다(2026-12-30 S914)
+					local look = state.lookOf(state.me and state.me.look)
+					look[if spec.kind == "wskin" then "skin" else "horn"] = spec.got
+					spec.hero, spec.look = state.bodyWho(state.sceneKey), look
+				end
 				local gotId = spec.got
 				spec.onClose = function()
-					if gotId and (spec.kind == "pet" or spec.kind == "mount") and CashShop.isOpen() then
+					if gotId and (spec.kind == "pet" or spec.kind == "mount" or spec.kind == "wskin" or spec.kind == "horn") and CashShop.isOpen() then
 						CashShop.preview(gotId)
 					end
 				end

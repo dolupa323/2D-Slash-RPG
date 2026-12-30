@@ -253,6 +253,10 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 		for _, id in v.wskins or {} do
 			table.insert(out, { ride = id, kind = "wskin", on = (mySkin or v.wskin) == id }) -- 캐시 무기(2026-10-23)
 		end
+		local myH = if ctx.myHorn then ctx.myHorn() else v.horn
+		for _, id in v.horns or {} do
+			table.insert(out, { ride = id, kind = "horn", on = (myH or v.horn) == id }) -- 뿔 염색(2026-12-30 S914 염색 뽑기 상자)
+		end
 		local myD = if ctx.myDskin then ctx.myDskin() else v.dskin
 		for _, id in v.dskins or {} do
 			table.insert(out, { ride = id, kind = "dskin", on = (myD or v.dskin) == id }) -- 데미지 스킨(2026-10-29 — 할로윈)
@@ -451,6 +455,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 				ctx.toggleRide(it.ride)
 			elseif it.kind == "wskin" and ctx.toggleWskin then
 				ctx.toggleWskin(it.ride) -- 캐시 무기: 장착 · 해제
+			elseif it.kind == "horn" and ctx.toggleHorn then
+				ctx.toggleHorn(it.ride) -- 뿔 염색: 장착 · 해제(2026-12-30 S914)
 			elseif it.kind == "dskin" and ctx.toggleDskin then
 				ctx.toggleDskin(it.ride) -- 데미지 스킨: 장착 · 해제(2026-10-29)
 			elseif it.kind == "bubble" and ctx.toggleBubble then
@@ -924,7 +930,18 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 					prod = { name = CQ.name, line = CQ.line }
 				end
 			end
-			local isSkin = entry.kind == "wskin" or isD or isB or isN -- 캐시 무기(2026-10-23): 장착 · 해제(퀵슬롯에는 놓지 않는다)
+			local isH = entry.kind == "horn" -- 뿔 염색(2026-12-30 S914): 캐시 무기와 같다(캐릭터마다)
+			local HD = require(lune.data["dye.generated"]).horns
+			local boxQ = nil -- 뽑기 상자의 무기 스킨 · 염색(이름 · 한 줄 · 등급 — dye.generated)
+			if isH or entry.kind == "wskin" then
+				boxQ = (if isH then require(lune.sim.cash).HORN else require(lune.sim.cash).WSKIN)[entry.ride]
+				if boxQ and boxQ.grade then
+					prod = { name = boxQ.name, line = boxQ.line }
+				else
+					boxQ = nil
+				end
+			end
+			local isSkin = entry.kind == "wskin" or isH or isD or isB or isN -- 캐시 무기(2026-10-23): 장착 · 해제(퀵슬롯에는 놓지 않는다)
 			if isD then
 				local q = require(lune.sim.event).dskin(entry.ride)
 				prod = q and { name = q.name, line = q.line } or prod
@@ -951,6 +968,11 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 				rows = {},
 				notes = { { if prod then prod.line or "" else "", "text" }, { if (isB or isN) and BW_ then BW_.hint elseif isD then BMW.dskinHint elseif isSkin then BMW.skinHint elseif isPet then BMW.bagHint else BMW.rideHint, "dim" } },
 			}
+			if boxQ then
+				local grade = HD.grades[boxQ.grade]
+				spec.info.sub = (if isH then HD.words.kind else HD.words.wkind) .. (if grade then " · " .. grade.name else "") .. (if (entry.n or 1) > 1 then " · " .. Format.fill(BMW.countTag or "", { n = entry.n }) else "") .. (if entry.on then " · " .. HD.words.tag else "")
+				spec.info.notes = { { boxQ.line or "", "text" }, { if isH then HD.words.hint else HD.words.whint, "dim" } }
+			end
 			if CHD then
 				local CW = CHD.words
 				local grade = CQ and CHD.grades[CQ.grade]
@@ -1010,6 +1032,8 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 							ctx.toggleBubble(entry.ride)
 						elseif isN and ctx.toggleNtag then
 							ctx.toggleNtag(entry.ride)
+						elseif isH and ctx.toggleHorn then
+							ctx.toggleHorn(entry.ride)
 						elseif isD and ctx.toggleDskin then
 							ctx.toggleDskin(entry.ride)
 						elseif isSkin and ctx.toggleWskin then

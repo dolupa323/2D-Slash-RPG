@@ -429,6 +429,7 @@ local function onPotion(player, id: any)
 			local lb = s.acct.bm.lastBox
 			if lb and lb.k == goods.box then
 				s.acct.bm.lastBox = nil
+				require(lune.sim.cash).wearGot(s.acct, s.hero, goods.box, lb.got) -- 무기 스킨 · 염색: 낀 것이 없으면 바로(2026-12-30 S914)
 				fire("CashGot", player, goods.box, { box = lb.got, n = lb.n })
 				if lb.got and s.scene and not s.shop then
 					sendWho(s.scene)
@@ -437,6 +438,7 @@ local function onPotion(player, id: any)
 			fire("ItemDone", player, { action = "use", ok = true })
 			return
 		elseif goods.kind == "bmCos" then
+			require(lune.sim.cash).wearGot(s.acct, s.hero, goods.box, goods.cos) -- 무기 스킨 · 염색: 낀 것이 없으면 바로(2026-12-30 S914)
 			-- 상자 결과물을 계정에 넣었다(2026-11-11 — 경매장에서 산 것 · 꺼낸 것): 바로 저장(유료의 것 — 상자를 연 것과 같게) · 바로 꺼낸 펫 · 낀 탈것은 방 사람들에게도 · cos = 창이 캐시 목록을 다시 받는다
 			saveAccount(s)
 			if s.scene and not s.shop then

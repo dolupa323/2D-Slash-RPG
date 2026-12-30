@@ -1616,6 +1616,9 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			y = row(p, y, "순위 선물", {
 				{ text = "모두 받기", id = "rankMountsGive", w = 64, on = function() ask("rankMounts", "give") end },
 				{ text = "빼기", id = "rankMountsTake", w = 48, on = function() ask("rankMounts", "take") end },
+				-- 하드 잔재의 라이딩(2026-12-30 S914 사용자 "잔재 라이딩 어드민기능으로 받을수있게해야해" — 서버 adminOps remnant)
+				{ text = "잔재 라이딩 받기", id = "remnantGive", w = 104, main = true, on = function() ask("remnant", "give") end },
+				{ text = "빼기", id = "remnantTake", w = 48, on = function() ask("remnant", "take") end },
 			})
 			Ui.text(p, "칭호 · 순위 선물(사슴 · 그리폰 · 왕좌)을 넣어 본다(가방 「캐시」 탭).", 0, y + 4, w, { color = C.off })
 		else

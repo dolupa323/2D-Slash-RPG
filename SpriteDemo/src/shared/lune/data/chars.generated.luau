@@ -2,8 +2,8 @@
 -- 캐릭터와 졸개의 동작. 장 하나 = { 판 번호, x, y, w, h, dx, dy } — 판(pages)에서 x · y · w · h를 잘라, 칸(fw x fh)의 (dx, dy)에 놓는다. masks = 같은 자리의 흰 실루엣 판(색을 입혀 잔상을 그린다).
 -- 칸의 (ox, oy)가 발 가운데다. 그림은 오른쪽을 본다 — 왼쪽을 볼 때는 뒤집는다. 빈 장은 false.
 return {
-	pages = { "chars_1.png", "chars_2.png", "chars_3.png", "chars_4.png", "chars_5.png", "chars_6.png", "chars_7.png", "chars_8.png", "chars_9.png", "chars_10.png", "chars_11.png", "chars_12.png", "chars_13.png", "chars_14.png", "chars_15.png", "chars_16.png", "chars_17.png", "chars_18.png", "chars_19.png", "chars_20.png", "chars_21.png", "chars_22.png", "chars_23.png", "chars_24.png", "chars_25.png", "chars_26.png", "chars_27.png", "chars_28.png", "chars_29.png", "chars_30.png", "chars_31.png", "chars_32.png", "chars_33.png", "chars_34.png", "chars_35.png", "chars_36.png", "chars_37.png", "chars_38.png", "chars_39.png", "chars_40.png", "chars_41.png", "chars_42.png", "chars_43.png", "chars_44.png", "chars_45.png", "chars_46.png", "chars_47.png", "chars_48.png", "chars_49.png", "chars_50.png", "chars_51.png", "chars_52.png", "chars_53.png", "chars_54.png", "chars_55.png", "chars_56.png", "chars_57.png", "chars_58.png", "chars_59.png", "chars_60.png", "chars_61.png", "chars_62.png", "chars_63.png", "chars_64.png", "chars_65.png", "chars_66.png", "chars_67.png", "chars_68.png", "chars_69.png", "chars_70.png", "chars_71.png", "chars_72.png", "chars_73.png", "chars_74.png", "chars_75.png", "chars_76.png", "chars_77.png", "chars_78.png", "chars_79.png", "chars_80.png", "chars_81.png", "chars_82.png", "chars_83.png", "chars_84.png", "chars_85.png", "chars_86.png", "chars_87.png", "chars_88.png", "chars_89.png", "chars_90.png", "chars_91.png", "chars_92.png", "chars_93.png", "chars_94.png", "chars_95.png", "chars_96.png", "chars_97.png", "chars_98.png", "chars_99.png", "chars_100.png", "chars_101.png", "chars_102.png", "chars_103.png", "chars_104.png", "chars_105.png", "chars_106.png", "chars_107.png", "chars_108.png", "chars_109.png", "chars_110.png", "chars_111.png", "chars_112.png", "chars_113.png", "chars_114.png", "chars_115.png", "chars_116.png", "chars_117.png", "chars_118.png", "chars_119.png", "chars_120.png", "chars_121.png", "chars_122.png", "chars_123.png", "chars_124.png", "chars_125.png", "chars_126.png", "chars_127.png", "chars_128.png", "chars_129.png", "chars_130.png", "chars_131.png", "chars_132.png", "chars_133.png", "chars_134.png", "chars_135.png", "chars_136.png", "chars_137.png", "chars_138.png", "chars_139.png", "chars_140.png", "chars_141.png", "chars_142.png", "chars_143.png", "chars_144.png", "chars_145.png", "chars_146.png", "chars_147.png", "chars_148.png", "chars_149.png", "chars_150.png", "chars_151.png", "chars_152.png", "chars_153.png", "chars_154.png", "chars_155.png", "chars_156.png", "chars_157.png", "chars_158.png" },
-	masks = { "chars_mask_1.png", "chars_mask_2.png", "chars_mask_3.png", "chars_mask_4.png", "chars_mask_5.png", "chars_mask_6.png", "chars_mask_7.png", "chars_mask_8.png", "chars_mask_9.png", "chars_mask_10.png", "chars_mask_11.png", "chars_mask_12.png", "chars_mask_13.png", "chars_mask_14.png", "chars_mask_15.png", "chars_mask_16.png", "chars_mask_17.png", "chars_mask_18.png", "chars_mask_19.png", "chars_mask_20.png", "chars_mask_21.png", "chars_mask_22.png", "chars_mask_23.png", "chars_mask_24.png", "chars_mask_25.png", "chars_mask_26.png", "chars_mask_27.png", "chars_mask_28.png", "chars_mask_29.png", "chars_mask_30.png", "chars_mask_31.png", "chars_mask_32.png", "chars_mask_33.png", "chars_mask_34.png", "chars_mask_35.png", "chars_mask_36.png", "chars_mask_37.png", "chars_mask_38.png", "chars_mask_39.png", "chars_mask_40.png", "chars_mask_41.png", "chars_mask_42.png", "chars_mask_43.png", "chars_mask_44.png", "chars_mask_45.png", "chars_mask_46.png", "chars_mask_47.png", "chars_mask_48.png", "chars_mask_49.png", "chars_mask_50.png", "chars_mask_51.png", "chars_mask_52.png", "chars_mask_53.png", "chars_mask_54.png", "chars_mask_55.png", "chars_mask_56.png", "chars_mask_57.png", "chars_mask_58.png", "chars_mask_59.png", "chars_mask_60.png", "chars_mask_61.png", "chars_mask_62.png", "chars_mask_63.png", "chars_mask_64.png", "chars_mask_65.png", "chars_mask_66.png", "chars_mask_67.png", "chars_mask_68.png", "chars_mask_69.png", "chars_mask_70.png", "chars_mask_71.png", "chars_mask_72.png", "chars_mask_73.png", "chars_mask_74.png", "chars_mask_75.png", "chars_mask_76.png", "chars_mask_77.png", "chars_mask_78.png", "chars_mask_79.png", "chars_mask_80.png", "chars_mask_81.png", "chars_mask_82.png", "chars_mask_83.png", "chars_mask_84.png", "chars_mask_85.png", "chars_mask_86.png", "chars_mask_87.png", "chars_mask_88.png", "chars_mask_89.png", "chars_mask_90.png", "chars_mask_91.png", "chars_mask_92.png", "chars_mask_93.png", "chars_mask_94.png", "chars_mask_95.png", "chars_mask_96.png", "chars_mask_97.png", "chars_mask_98.png", "chars_mask_99.png", "chars_mask_100.png", "chars_mask_101.png", "chars_mask_102.png", "chars_mask_103.png", "chars_mask_104.png", "chars_mask_105.png", "chars_mask_106.png", "chars_mask_107.png", "chars_mask_108.png", "chars_mask_109.png", "chars_mask_110.png", "chars_mask_111.png", "chars_mask_112.png", "chars_mask_113.png", "chars_mask_114.png", "chars_mask_115.png", "chars_mask_116.png", "chars_mask_117.png", "chars_mask_118.png", "chars_mask_119.png", "chars_mask_120.png", "chars_mask_121.png", "chars_mask_122.png", "chars_mask_123.png", "chars_mask_124.png", "chars_mask_125.png", "chars_mask_126.png", "chars_mask_127.png", "chars_mask_128.png", "chars_mask_129.png", "chars_mask_130.png", "chars_mask_131.png", "chars_mask_132.png", "chars_mask_133.png", "chars_mask_134.png", "chars_mask_135.png", "chars_mask_136.png", "chars_mask_137.png", "chars_mask_138.png", "chars_mask_139.png", "chars_mask_140.png", "chars_mask_141.png", "chars_mask_142.png", "chars_mask_143.png", "chars_mask_144.png", "chars_mask_145.png", "chars_mask_146.png", "chars_mask_147.png", "chars_mask_148.png", "chars_mask_149.png", "chars_mask_150.png", "chars_mask_151.png", "chars_mask_152.png", "chars_mask_153.png", "chars_mask_154.png", "chars_mask_155.png", "chars_mask_156.png", "chars_mask_157.png", "chars_mask_158.png" },
+	pages = { "chars_1.png", "chars_2.png", "chars_3.png", "chars_4.png", "chars_5.png", "chars_6.png", "chars_7.png", "chars_8.png", "chars_9.png", "chars_10.png", "chars_11.png", "chars_12.png", "chars_13.png", "chars_14.png", "chars_15.png", "chars_16.png", "chars_17.png", "chars_18.png", "chars_19.png", "chars_20.png", "chars_21.png", "chars_22.png", "chars_23.png", "chars_24.png", "chars_25.png", "chars_26.png", "chars_27.png", "chars_28.png", "chars_29.png", "chars_30.png", "chars_31.png", "chars_32.png", "chars_33.png", "chars_34.png", "chars_35.png", "chars_36.png", "chars_37.png", "chars_38.png", "chars_39.png", "chars_40.png", "chars_41.png", "chars_42.png", "chars_43.png", "chars_44.png", "chars_45.png", "chars_46.png", "chars_47.png", "chars_48.png", "chars_49.png", "chars_50.png", "chars_51.png", "chars_52.png", "chars_53.png", "chars_54.png", "chars_55.png", "chars_56.png", "chars_57.png", "chars_58.png", "chars_59.png", "chars_60.png", "chars_61.png", "chars_62.png", "chars_63.png", "chars_64.png", "chars_65.png", "chars_66.png", "chars_67.png", "chars_68.png", "chars_69.png", "chars_70.png", "chars_71.png", "chars_72.png", "chars_73.png", "chars_74.png", "chars_75.png", "chars_76.png", "chars_77.png", "chars_78.png", "chars_79.png", "chars_80.png", "chars_81.png", "chars_82.png", "chars_83.png", "chars_84.png", "chars_85.png", "chars_86.png", "chars_87.png", "chars_88.png", "chars_89.png", "chars_90.png", "chars_91.png", "chars_92.png", "chars_93.png", "chars_94.png", "chars_95.png", "chars_96.png", "chars_97.png", "chars_98.png", "chars_99.png", "chars_100.png", "chars_101.png", "chars_102.png", "chars_103.png", "chars_104.png", "chars_105.png", "chars_106.png", "chars_107.png", "chars_108.png", "chars_109.png", "chars_110.png", "chars_111.png", "chars_112.png", "chars_113.png", "chars_114.png", "chars_115.png", "chars_116.png", "chars_117.png", "chars_118.png", "chars_119.png", "chars_120.png", "chars_121.png", "chars_122.png", "chars_123.png", "chars_124.png", "chars_125.png", "chars_126.png", "chars_127.png", "chars_128.png", "chars_129.png", "chars_130.png", "chars_131.png", "chars_132.png", "chars_133.png", "chars_134.png", "chars_135.png", "chars_136.png", "chars_137.png", "chars_138.png", "chars_139.png", "chars_140.png", "chars_141.png", "chars_142.png", "chars_143.png", "chars_144.png", "chars_145.png", "chars_146.png", "chars_147.png", "chars_148.png", "chars_149.png", "chars_150.png", "chars_151.png", "chars_152.png", "chars_153.png", "chars_154.png", "chars_155.png", "chars_156.png", "chars_157.png", "chars_158.png", "chars_159.png" },
+	masks = { "chars_mask_1.png", "chars_mask_2.png", "chars_mask_3.png", "chars_mask_4.png", "chars_mask_5.png", "chars_mask_6.png", "chars_mask_7.png", "chars_mask_8.png", "chars_mask_9.png", "chars_mask_10.png", "chars_mask_11.png", "chars_mask_12.png", "chars_mask_13.png", "chars_mask_14.png", "chars_mask_15.png", "chars_mask_16.png", "chars_mask_17.png", "chars_mask_18.png", "chars_mask_19.png", "chars_mask_20.png", "chars_mask_21.png", "chars_mask_22.png", "chars_mask_23.png", "chars_mask_24.png", "chars_mask_25.png", "chars_mask_26.png", "chars_mask_27.png", "chars_mask_28.png", "chars_mask_29.png", "chars_mask_30.png", "chars_mask_31.png", "chars_mask_32.png", "chars_mask_33.png", "chars_mask_34.png", "chars_mask_35.png", "chars_mask_36.png", "chars_mask_37.png", "chars_mask_38.png", "chars_mask_39.png", "chars_mask_40.png", "chars_mask_41.png", "chars_mask_42.png", "chars_mask_43.png", "chars_mask_44.png", "chars_mask_45.png", "chars_mask_46.png", "chars_mask_47.png", "chars_mask_48.png", "chars_mask_49.png", "chars_mask_50.png", "chars_mask_51.png", "chars_mask_52.png", "chars_mask_53.png", "chars_mask_54.png", "chars_mask_55.png", "chars_mask_56.png", "chars_mask_57.png", "chars_mask_58.png", "chars_mask_59.png", "chars_mask_60.png", "chars_mask_61.png", "chars_mask_62.png", "chars_mask_63.png", "chars_mask_64.png", "chars_mask_65.png", "chars_mask_66.png", "chars_mask_67.png", "chars_mask_68.png", "chars_mask_69.png", "chars_mask_70.png", "chars_mask_71.png", "chars_mask_72.png", "chars_mask_73.png", "chars_mask_74.png", "chars_mask_75.png", "chars_mask_76.png", "chars_mask_77.png", "chars_mask_78.png", "chars_mask_79.png", "chars_mask_80.png", "chars_mask_81.png", "chars_mask_82.png", "chars_mask_83.png", "chars_mask_84.png", "chars_mask_85.png", "chars_mask_86.png", "chars_mask_87.png", "chars_mask_88.png", "chars_mask_89.png", "chars_mask_90.png", "chars_mask_91.png", "chars_mask_92.png", "chars_mask_93.png", "chars_mask_94.png", "chars_mask_95.png", "chars_mask_96.png", "chars_mask_97.png", "chars_mask_98.png", "chars_mask_99.png", "chars_mask_100.png", "chars_mask_101.png", "chars_mask_102.png", "chars_mask_103.png", "chars_mask_104.png", "chars_mask_105.png", "chars_mask_106.png", "chars_mask_107.png", "chars_mask_108.png", "chars_mask_109.png", "chars_mask_110.png", "chars_mask_111.png", "chars_mask_112.png", "chars_mask_113.png", "chars_mask_114.png", "chars_mask_115.png", "chars_mask_116.png", "chars_mask_117.png", "chars_mask_118.png", "chars_mask_119.png", "chars_mask_120.png", "chars_mask_121.png", "chars_mask_122.png", "chars_mask_123.png", "chars_mask_124.png", "chars_mask_125.png", "chars_mask_126.png", "chars_mask_127.png", "chars_mask_128.png", "chars_mask_129.png", "chars_mask_130.png", "chars_mask_131.png", "chars_mask_132.png", "chars_mask_133.png", "chars_mask_134.png", "chars_mask_135.png", "chars_mask_136.png", "chars_mask_137.png", "chars_mask_138.png", "chars_mask_139.png", "chars_mask_140.png", "chars_mask_141.png", "chars_mask_142.png", "chars_mask_143.png", "chars_mask_144.png", "chars_mask_145.png", "chars_mask_146.png", "chars_mask_147.png", "chars_mask_148.png", "chars_mask_149.png", "chars_mask_150.png", "chars_mask_151.png", "chars_mask_152.png", "chars_mask_153.png", "chars_mask_154.png", "chars_mask_155.png", "chars_mask_156.png", "chars_mask_157.png", "chars_mask_158.png", "chars_mask_159.png" },
 	chars = {
 		axion = {
 			name = "리틀 액시온",
@@ -34456,6 +34456,346 @@ return {
 						{ 133, 452, 654, 72, 62, 5, 3 },
 						{ 133, 653, 654, 62, 47, 9, 9 },
 						{ 133, 803, 654, 38, 22, 28, 13 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_crayred = {
+			name = "빨강 크레파스 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 29, 2, 24, 19, 1, 0 },
+						{ 159, 2, 2, 25, 19, 0, 0 },
+						{ 159, 55, 2, 25, 18, 0, 0 },
+						{ 159, 82, 2, 25, 17, 0, 1 },
+						{ 159, 109, 2, 25, 17, 0, 1 },
+						{ 159, 136, 2, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_crayyellow = {
+			name = "노랑 크레파스 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 189, 2, 24, 19, 1, 0 },
+						{ 159, 162, 2, 25, 19, 0, 0 },
+						{ 159, 215, 2, 25, 18, 0, 0 },
+						{ 159, 242, 2, 25, 17, 0, 1 },
+						{ 159, 269, 2, 25, 17, 0, 1 },
+						{ 159, 296, 2, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_crayblue = {
+			name = "파랑 크레파스 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 349, 2, 24, 19, 1, 0 },
+						{ 159, 322, 2, 25, 19, 0, 0 },
+						{ 159, 375, 2, 25, 18, 0, 0 },
+						{ 159, 402, 2, 25, 17, 0, 1 },
+						{ 159, 429, 2, 25, 17, 0, 1 },
+						{ 159, 456, 2, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_craygreen = {
+			name = "초록 크레파스 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 509, 2, 24, 19, 1, 0 },
+						{ 159, 482, 2, 25, 19, 0, 0 },
+						{ 159, 535, 2, 25, 18, 0, 0 },
+						{ 159, 562, 2, 25, 17, 0, 1 },
+						{ 159, 589, 2, 25, 17, 0, 1 },
+						{ 159, 616, 2, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_craywhite = {
+			name = "흰색 크레파스 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 669, 2, 24, 19, 1, 0 },
+						{ 159, 642, 2, 25, 19, 0, 0 },
+						{ 159, 695, 2, 25, 18, 0, 0 },
+						{ 159, 722, 2, 25, 17, 0, 1 },
+						{ 159, 749, 2, 25, 17, 0, 1 },
+						{ 159, 776, 2, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_honor = {
+			name = "명예 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 829, 2, 24, 19, 1, 0 },
+						{ 159, 802, 2, 25, 19, 0, 0 },
+						{ 159, 855, 2, 25, 18, 0, 0 },
+						{ 159, 882, 2, 25, 17, 0, 1 },
+						{ 159, 909, 2, 25, 17, 0, 1 },
+						{ 159, 936, 2, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_storm = {
+			name = "폭풍 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 989, 2, 24, 19, 1, 0 },
+						{ 159, 962, 2, 25, 19, 0, 0 },
+						{ 159, 2, 23, 25, 18, 0, 0 },
+						{ 159, 29, 23, 25, 17, 0, 1 },
+						{ 159, 56, 23, 25, 17, 0, 1 },
+						{ 159, 83, 23, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_oldwood = {
+			name = "고목 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 136, 23, 24, 19, 1, 0 },
+						{ 159, 109, 23, 25, 19, 0, 0 },
+						{ 159, 162, 23, 25, 18, 0, 0 },
+						{ 159, 189, 23, 25, 17, 0, 1 },
+						{ 159, 216, 23, 25, 17, 0, 1 },
+						{ 159, 243, 23, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_forge = {
+			name = "대장간 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 296, 23, 24, 19, 1, 0 },
+						{ 159, 269, 23, 25, 19, 0, 0 },
+						{ 159, 322, 23, 25, 18, 0, 0 },
+						{ 159, 349, 23, 25, 17, 0, 1 },
+						{ 159, 376, 23, 25, 17, 0, 1 },
+						{ 159, 403, 23, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_moon = {
+			name = "달빛 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 456, 23, 24, 19, 1, 0 },
+						{ 159, 429, 23, 25, 19, 0, 0 },
+						{ 159, 482, 23, 25, 18, 0, 0 },
+						{ 159, 509, 23, 25, 17, 0, 1 },
+						{ 159, 536, 23, 25, 17, 0, 1 },
+						{ 159, 563, 23, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_comic = {
+			name = "만화 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 616, 23, 24, 19, 1, 0 },
+						{ 159, 589, 23, 25, 19, 0, 0 },
+						{ 159, 642, 23, 25, 18, 0, 0 },
+						{ 159, 669, 23, 25, 17, 0, 1 },
+						{ 159, 696, 23, 25, 17, 0, 1 },
+						{ 159, 723, 23, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_story = {
+			name = "이야기 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 776, 23, 24, 19, 1, 0 },
+						{ 159, 749, 23, 25, 19, 0, 0 },
+						{ 159, 802, 23, 25, 18, 0, 0 },
+						{ 159, 829, 23, 25, 17, 0, 1 },
+						{ 159, 856, 23, 25, 17, 0, 1 },
+						{ 159, 883, 23, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_spray = {
+			name = "물보라 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 936, 23, 24, 19, 1, 0 },
+						{ 159, 909, 23, 25, 19, 0, 0 },
+						{ 159, 962, 23, 25, 18, 0, 0 },
+						{ 159, 989, 23, 25, 17, 0, 1 },
+						{ 159, 2, 44, 25, 17, 0, 1 },
+						{ 159, 29, 44, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_soul = {
+			name = "영혼 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 82, 44, 24, 19, 1, 0 },
+						{ 159, 55, 44, 25, 19, 0, 0 },
+						{ 159, 108, 44, 25, 18, 0, 0 },
+						{ 159, 135, 44, 25, 17, 0, 1 },
+						{ 159, 162, 44, 25, 17, 0, 1 },
+						{ 159, 189, 44, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_heart = {
+			name = "핏빛 심장 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 242, 44, 24, 19, 1, 0 },
+						{ 159, 215, 44, 25, 19, 0, 0 },
+						{ 159, 268, 44, 25, 18, 0, 0 },
+						{ 159, 295, 44, 25, 17, 0, 1 },
+						{ 159, 322, 44, 25, 17, 0, 1 },
+						{ 159, 349, 44, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_night = {
+			name = "밤하늘 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 402, 44, 24, 19, 1, 0 },
+						{ 159, 375, 44, 25, 19, 0, 0 },
+						{ 159, 428, 44, 25, 18, 0, 0 },
+						{ 159, 455, 44, 25, 17, 0, 1 },
+						{ 159, 482, 44, 25, 17, 0, 1 },
+						{ 159, 509, 44, 24, 17, 1, 1 },
+					},
+				},
+			},
+		},
+		pfx_sl_minihead_error = {
+			name = "오류 무기",
+			fw = 25,
+			fh = 19,
+			ox = 1,
+			oy = 11,
+			clips = {
+				play = {
+					fps = 12,
+					frames = {
+						{ 159, 562, 44, 24, 19, 1, 0 },
+						{ 159, 535, 44, 25, 19, 0, 0 },
+						{ 159, 588, 44, 25, 18, 0, 0 },
+						{ 159, 615, 44, 25, 17, 0, 1 },
+						{ 159, 642, 44, 25, 17, 0, 1 },
+						{ 159, 669, 44, 24, 17, 1, 1 },
 					},
 				},
 			},

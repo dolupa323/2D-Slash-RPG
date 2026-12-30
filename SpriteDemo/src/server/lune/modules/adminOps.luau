@@ -713,6 +713,34 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		s.dirty = true
 		sendWho(s.scene)
 		return done(if a == "" then "칭호를 모두 뺐다" else ("「%s」를 달았다"):format(Titles.def(a).name))
+	elseif what == "remnant" then
+		-- 하드 잔재의 라이딩 「되살아난 잔재」를 내 계정에 넣는다 · 뺀다(2026-12-30 S914 사용자 "잔재 라이딩 어드민기능으로 받을수있게해야해"): 바로 저장 · 가방 「캐시」 탭에서 탄다. 드롭의 기록 · 모든 서버 알림은 없다
+		local c, id = s.acct.bm, "mount_remnant"
+		local def = Cash.MOUNT[id]
+		if not def then
+			return no("없는 라이딩이다")
+		elseif a ~= "give" and a ~= "take" then
+			return no("모르는 일이다")
+		elseif a == "give" and c.mounts[id] then
+			return done(("「%s」 — 이미 있다(가방 「캐시」 탭)"):format(def.name))
+		elseif a == "take" and not c.mounts[id] then
+			return done(("「%s」 — 가지고 있지 않다"):format(def.name))
+		end
+		c.mounts[id] = if a == "give" then true else nil
+		if a == "take" then
+			if typeof(c.extra) == "table" then
+				c.extra[id] = nil
+			end
+			if c.mount == id then
+				c.mount = false -- (타고 있었으면 내린다)
+			end
+		end
+		if not saveNow(s) then
+			return no("저장하지 못했다 — 다시 눌러 주세요")
+		end
+		fire("CashGot", player, "")
+		sendWho(s.scene)
+		return done(if a == "give" then ("「%s」를 넣었다(가방 「캐시」 탭)"):format(def.name) else ("「%s」를 뺐다"):format(def.name))
 	elseif what == "rankMounts" then
 		-- 순위 사슴(백금 · 실버 · 동색 — free max · max2 · max3) 넣어 보기 · 빼기(2026-10-26 사용자: "그리고 나도 볼수있어야지"): 내 계정에만 · 바로 저장 · 가방 「캐시」 탭과 방 사람들의 화면을 고친다
 		--  2026-12-19 S804g(사용자 "지금 그리폰이랑 의자랑 내가 확인해볼수가 없어 나도 받아서 확인을 해봐야 될거아니야"): 「순위 선물」 — Lv.200 금 · 은 · 동 그리폰과 만월 왕좌 셋도(CashServer.rankGifts) ·

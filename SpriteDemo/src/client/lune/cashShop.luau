@@ -60,8 +60,10 @@ local function setPreview(id: string?)
 		p.rideId = id
 	elseif id and string.sub(id, 1, 6) == "wskin_" then
 		p.skinId = id -- 캐시 무기(2026-10-23): 미리보기 영웅이 그 무기를 든다
+	elseif id and string.sub(id, 1, 5) == "horn_" then
+		p.hornId = id -- 뿔 염색(2026-12-30 S914)
 	end
-	p.hero:setLook({ point = p.look and p.look.point, robe = p.look and p.look.robe, skin = p.skinId })
+	p.hero:setLook({ point = p.look and p.look.point, robe = p.look and p.look.robe, skin = p.skinId, horn = p.hornId })
 	if p.pet and p.pet.who ~= p.petId then
 		p.pet.sprite:destroy()
 		p.pet = nil
@@ -102,7 +104,56 @@ local function setPreview(id: string?)
 	end
 	p.name:set(name or "")
 end
-CashShop.preview = setPreview
+-- 무기 스킨 · 염색 뽑기 상자의 카드를 누르면(2026-12-30 S914): 나올 수 있는 것을 하나씩 차례로 걸쳐 보인다(TOUR초마다 · 이름과 등급이 아래에). 다른 카드를 누르거나 「원래대로」면 멈춘다
+local TOUR = 1.6 -- 제가 정한 것
+local Gacha = require(lune.sim.gacha)
+local DYED = require(lune.data["dye.generated"])
+local TOURED = {} -- [이름표] = { name, grade }
+for _, list in { DYED.skins, DYED.horns.list } do
+	for _, q in list do
+		TOURED[q.id] = q
+	end
+end
+local function isTour(id: any): boolean
+	local b = Gacha.box(id)
+	return b ~= nil and (b.kind == "wskin" or b.kind == "horn")
+end
+CashShop.isTour = isTour
+local function preview(id: string?)
+	if not parts then
+		return
+	end
+	if id and parts.tour and parts.tour.id == id then
+		return -- (이미 그 상자를 차례로 보고 있다 — 카드에 다시 올려도 처음부터 하지 않는다)
+	end
+	parts.tour = nil
+	if id and isTour(id) then
+		local ctx = parts.ctx -- (보던 다른 것은 내 것으로 돌리고 그 상자의 것만 바꿔 본다)
+		parts.skinId = ctx and ctx.mySkin and ctx.mySkin() or nil
+		parts.hornId = ctx and ctx.myHorn and ctx.myHorn() or nil
+		parts.tour = { id = id, pool = Gacha.box(id).pool, i = 0, t = 0 }
+		return
+	end
+	setPreview(id)
+end
+local function stepTour(dt: number)
+	local p = parts
+	local r = p and p.tour
+	if not r then
+		return
+	end
+	r.t -= dt
+	if r.t <= 0 then
+		r.t = TOUR
+		r.i = r.i % #r.pool + 1
+		local id = r.pool[r.i][1]
+		setPreview(id)
+		local q = TOURED[id]
+		local g = q and q.grade and DYED.horns.grades[q.grade]
+		p.name:set(if q then q.name .. (if g then " · " .. g.name else "") else "")
+	end
+end
+CashShop.preview = preview
 -- 「원래대로」(2026-11-10): 미리보기를 지금 내 것으로(꺼낸 펫 · 탄 탈것 · 낀 캐시 무기)
 function CashShop.resetPreview()
 	local p = parts
@@ -113,6 +164,8 @@ function CashShop.resetPreview()
 	p.petId = ctx.myPet()
 	p.rideId = ctx.myRide()
 	p.skinId = if ctx.mySkin then ctx.mySkin() else nil
+	p.hornId = if ctx.myHorn then ctx.myHorn() else nil
+	p.tour = nil
 	setPreview(nil)
 end
 
@@ -121,6 +174,7 @@ function CashShop.step(now: number, dt: number)
 	if not parts then
 		return
 	end
+	stepTour(dt) -- 뽑기 상자의 것을 차례로(2026-12-30 S914)
 	local p = parts
 	local cx, floor = p.cx + 8, p.floor -- 영웅 · 탈것은 가운데에서 8점 오른쪽(펫이 왼쪽에 설 자리 — 공방 탭과 같다)
 	-- 탈것이면 영웅을 앉는 자리에 · 펫은 영웅의 뒤(왼쪽 30점)에
@@ -205,7 +259,7 @@ local function build(ctx)
 	L0 = L
 	parts = { root = r, content = content, loading = loading, world = world, hero = hero, ride = ride, pet = nil, petId = ctx.myPet(), rideId = ctx.myRide(), name = nameText, cx = cx, floor = floor,
 		scale = scale, ratio = ratio, fit = 1, floorUi = floorUi, availW = L.previewW / ratio, availH = floorUi / ratio, -- (큰 탈것은 setPreview가 fit배로 줄인다)
-		look = look, skinId = ctx.mySkin and ctx.mySkin() or nil, wfx = WeaponFx.new(), ctx = ctx } -- 캐시 무기(2026-10-23 — 미리보기에서도 점이 피어오른다)
+		look = look, skinId = ctx.mySkin and ctx.mySkin() or nil, hornId = ctx.myHorn and ctx.myHorn() or nil, wfx = WeaponFx.new(), ctx = ctx } -- 캐시 무기(2026-10-23 — 미리보기에서도 점이 피어오른다)
 	setPreview(nil)
 	-- 오른쪽: 상품 판(카드 — CashWindow.build의 grid). 펫 · 탈것 · 캐시 무기 카드를 누르면 미리보기에
 	local panel = Ui.panel(content, L.panelX, L.panelY, L.panelW, L.h)
@@ -213,7 +267,7 @@ local function build(ctx)
 	local body = Ui.group(panel, FULL.panelPad, FULL.panelPad, L.bodyW, L.bodyH, "Body")
 	local wctx = setmetatable({
 		cashFetch = function() end, -- 들어올 때 받은 것을 쓴다(server의 Cash "enter"가 상점의 지금 것을 같이 준다)
-		cashPreview = setPreview,
+		cashPreview = preview,
 	}, { __index = ctx })
 	parts.view = CashWindow.build(body, wctx, L.bodyW, L.bodyH, nil, L)
 	return r

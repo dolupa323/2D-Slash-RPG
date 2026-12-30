@@ -98,6 +98,8 @@ local function openBox(pct: number?)
 end
 -- ② 나온다 → 줍는다
 do
+	session().acct.bm.mounts[ID] = nil -- (시험의 계정은 꾸밈 물건을 무작위로 가지고 시작한다)
+	session().acct.bm.mount = false
 	expect(session().acct.bm.mounts[ID] == nil, "처음에는 없다")
 	openBox(nil)
 	expect(dropOf() == nil, "보통 때(0.0001)는 나오지 않는다")

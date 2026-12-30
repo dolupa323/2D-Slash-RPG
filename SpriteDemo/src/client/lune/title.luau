@@ -405,7 +405,7 @@ function Title.run(select, io)
 			local slot = { x = x, char = c }
 			if c then
 				slot.sprite = Sprite.new(a, c.class, 2)
-				slot.sprite:setLook(c.look) -- 그 캐릭터의 무기 · 로브 색(염색 — 2026-10-22)
+				slot.sprite:setLook({ point = c.look and c.look.point, robe = c.look and c.look.robe, skin = c.skin, horn = c.horn }) -- 그 캐릭터의 무기 · 로브 색(염색 — 2026-10-22) · 낀 무기 스킨 · 뿔 염색(2026-12-30 S914)
 				slot.name = Ui.tag(b, if c.name ~= "" then c.name else "이름 없음", WHITE, 130, true)
 				slot.sub = Ui.tag(b, ("Lv.%d %s"):format(c.level, CLASSES.classes[c.class].name), GRAY, 130)
 				if c.burn then

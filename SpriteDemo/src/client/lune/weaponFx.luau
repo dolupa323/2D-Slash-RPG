@@ -7,9 +7,12 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DYE = require(ReplicatedStorage.shared.lune.data["dye.generated"])
 
+local MoteFx = require(script.Parent.moteFx) -- 무기 스킨 · 뿔 염색 뽑기 상자의 떠다니는 그림(2026-12-30 S914)
 local SKIN = {}
 for _, q in DYE.skins do
-	SKIN[q.id] = q
+	if q.fx then -- (뽑기 상자의 스킨은 fx 대신 motes — moteFx.luau)
+		SKIN[q.id] = q
+	end
 end
 local function rgb(n: number): Color3
 	return Color3.fromRGB(bit32.rshift(n, 16), bit32.band(bit32.rshift(n, 8), 255), bit32.band(n, 255))
@@ -19,7 +22,7 @@ local WeaponFx = {}
 WeaponFx.__index = WeaponFx
 
 function WeaponFx.new()
-	return setmetatable({ owners = {} }, WeaponFx) -- owners[그림] = { acc = 쌓인 생길 몫, parts = 떠 있는 점, pool = 쉬는 점 }
+	return setmetatable({ owners = {}, motes = MoteFx.new() }, WeaponFx) -- owners[그림] = { acc = 쌓인 생길 몫, parts = 떠 있는 점, pool = 쉬는 점 }
 end
 
 local function newDot(): Frame
@@ -72,6 +75,7 @@ end
 
 -- 한 장 돌린다: sprites = 이번 장에 그린 영웅의 그림들(Sprite — 그린 뒤에 부른다) · dt = 지난 장부터의 초
 function WeaponFx:step(sprites: { any }, dt: number)
+	self.motes:step(sprites, dt)
 	local seen = {}
 	for _, sp in sprites do
 		local skin = sp and sp.skin and SKIN[sp.skin]
@@ -157,6 +161,7 @@ function WeaponFx:destroy()
 		end
 	end
 	table.clear(self.owners)
+	self.motes:destroy()
 end
 
 return WeaponFx

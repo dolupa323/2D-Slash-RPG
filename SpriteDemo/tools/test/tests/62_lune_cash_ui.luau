@@ -679,12 +679,22 @@ previews[at].click()
 previews[at].hover()
 eq(seen[1], lookRows[at].id, "꾸밈 탭의 탈것 줄을 누르면 그 탈것을 미리보기에")
 local n0 = #seen
-previews[1].click() -- 맨 위의 상자 줄
-eq(#seen, n0, "꾸밈 탭의 상자 줄은 미리보기에 보내지 않는다")
-eq(#seen, 2, "올려 두어도 미리보기에(PC)")
+eq(n0, 2, "올려 두어도 미리보기에(PC)")
+for i, r in lookRows do -- 뽑기 상자의 줄: 무기 스킨 · 염색 상자만 보낸다(나올 것을 차례로 걸쳐 본다 — 2026-12-30 S914) · 말풍선 · 의자 … 상자는 보내지 않는다
+	if string.sub(r.id, -3) == "box" or r.id == "dmgskin" or r.id == "tagskin" then
+		local was = #seen
+		previews[i].click()
+		if r.id == "wskinbox" or r.id == "hornbox" then
+			eq(seen[#seen], r.id, r.id .. ": 미리보기에(차례로 걸쳐 본다)")
+		else
+			eq(#seen, was, r.id .. ": 상자 줄은 미리보기에 보내지 않는다")
+		end
+	end
+end
+n0 = #seen
 tabs[T.money].click() -- 재화 탭: 펫 · 탈것이 아니다
 previews[1].click()
-eq(#seen, 2, "재화 줄은 미리보기에 보내지 않는다")
+eq(#seen, n0, "재화 줄은 미리보기에 보내지 않는다")
 tabs[T.pet].click() -- 펫 탭(2026-10-21 — 펫은 편의가 아니라 제 탭에) · 2026-11-07부터 첫 줄 = 윤슬 펫 상자(펫이 아니라 미리보기에 보내지 않는다)
 local before = #seen
 previews[1].click()
@@ -827,7 +837,7 @@ do
 	local _ = shownNames
 	-- (2026-12-18 S799: 의자 상자가 더해져 다섯 — 상자 분류의 목록 수만큼 · 의자 상자도 그 안에)
 	eq(shown, #BM.shop.sub.look[2].ids, "뽑기 상자 분류의 카드 = 그 목록의 수")
-	expect(boxNames["의자 상자"] == true and #BM.shop.sub.look[2].ids == 5, "뽑기 상자 다섯(탈것 · 말풍선 · 데미지 스킨 · 이름표 · 의자)")
+	expect(boxNames["의자 상자"] == true and boxNames["무기 스킨 뽑기 상자"] == true and boxNames["염색 뽑기 상자"] == true and boxNames["윤슬 탈것 상자"] == nil and #BM.shop.sub.look[2].ids == 6, "뽑기 상자 여섯(무기 스킨 · 염색 · 말풍선 · 데미지 스킨 · 이름표 · 의자 — 윤슬 탈것 상자는 2026-12-30 판매 종료)")
 	-- 다른 탭으로 가면 작은 분류가 숨고 「전체」로
 	tabs[1].click()
 	expect(not chips.box.frame.Visible, "편의 탭에는 작은 분류가 없다")

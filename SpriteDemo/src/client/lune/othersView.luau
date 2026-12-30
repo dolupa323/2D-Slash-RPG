@@ -134,7 +134,7 @@ function Others:setWho(roster)
 			o.rv:setPets(if typeof(w.pets) == "table" then w.pets elseif w.pet then { w.pet } else {}) -- 꺼내 둔 펫들(셋까지 — 2026-10-30)
 			o.rv:setRide(w.ride)
 			o.sprite:swap(w.art or w.class) -- (하얀 화살을 받기 전의 아르테 — 2026-12-26 S864)
-			o.sprite:setLook({ point = w.look and w.look.point, robe = w.look and w.look.robe, skin = w.wskin or nil }) -- 그 사람의 무기 · 로브 색(염색 — 2026-10-22) · 캐시 무기(2026-10-23)
+			o.sprite:setLook({ point = w.look and w.look.point, robe = w.look and w.look.robe, skin = w.wskin or nil, horn = w.horn or nil }) -- 그 사람의 무기 · 로브 색(염색 — 2026-10-22) · 캐시 무기(2026-10-23)
 			o.wskin = w.wskin or nil -- (살라맨더의 가득 찬 열기 불꽃 갓도 이 색 — 2026-11-04)
 			if o.name ~= w.name or o.level ~= w.level then
 				o.name, o.level = w.name, w.level

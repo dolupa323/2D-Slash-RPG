@@ -217,7 +217,7 @@ local function roster(key: string)
 	for _, s in inRoom(key) do
 		-- pet = 꺼내 둔 펫 · ride = 탄 탈것(2026-10-20 — 다른 사람의 화면도 같이 그린다)
 		local bm = s.acct and s.acct.bm
-		table.insert(list, { id = s.hero.id, field = if s.field ~= s.scene then s.field else nil, name = s.name, class = s.hero.class, art = if s.hero.class == "bow" then Quests.bodyOf(s.hero.quests, s.hero.class) else nil, level = s.hero.level, pet = bm and bm.petOut or false, pets = if bm then Cash.petsOut(bm) else {}, ride = if s.riding and bm then bm.mount else false, look = require(lune.sim.dye).shown(s.hero.look, s.hero.class, s.hero.job), wskin = Cash.heroWskin(s.acct, s.hero), -- wskin = 그 캐릭터가 낀 캐시 무기(2026-11-03 — 전에는 계정의 것)
+		table.insert(list, { id = s.hero.id, field = if s.field ~= s.scene then s.field else nil, name = s.name, class = s.hero.class, art = if s.hero.class == "bow" then Quests.bodyOf(s.hero.quests, s.hero.class) else nil, level = s.hero.level, pet = bm and bm.petOut or false, pets = if bm then Cash.petsOut(bm) else {}, ride = if s.riding and bm then bm.mount else false, look = require(lune.sim.dye).shown(s.hero.look, s.hero.class, s.hero.job), wskin = Cash.heroWskin(s.acct, s.hero), horn = Cash.heroHorn(s.acct, s.hero) or nil, -- horn = 낀 뿔 염색(2026-12-30 S914) · wskin = 그 캐릭터가 낀 캐시 무기(2026-11-03 — 전에는 계정의 것)
 			 dskin = bm and bm.dskin or false, bubble = bm and bm.bubble or false, ntag = bm and bm.ntag or false, title = s.hero.title or false, guild = s.hero.gname or false, gmark = s.hero.gmark, chair = require(script.Parent.chairOps).whoOf(s) }) -- chair = 펴 둔 의자 · 같이 앉은 자리(2026-12-18 S799 — sim/chair.luau Chair.whoOf) -- ntag = 장착한 이름표 테두리(2026-11-10) -- bubble = 장착한 말풍선 꾸밈(2026-11-07) -- dskin = 장착한 데미지 스킨(2026-10-29 — 그 사람이 때린 숫자의 모습) -- look = 무기 · 로브 색(염색 — 2026-10-22) · wskin = 장착한 캐시 무기(2026-10-23) · title = 단 칭호(2026-10-26)
 	end
 	return list
@@ -4287,6 +4287,9 @@ function World.start()
 		end,
 		-- 가방의 안 연 상자를 여러 개 열었다(2026-12-14 S753 — CashServer.openBag): 뽑기 연출(나온 것들) · 바로 꺼낸 펫 · 낀 탈것은 방 사람들에게도
 		boxesOpened = function(s, bid, list)
+			if Cash.wearGot(s.acct, s.hero, bid, list) then
+				s.dirty = true
+			end -- 무기 스킨 · 염색: 낀 것이 없으면 첫 것을 바로(2026-12-30 S914)
 			fire("CashGot", s.player, bid, { boxes = list })
 			if s.scene and not s.shop then
 				sendWho(s.scene)
@@ -4295,6 +4298,11 @@ function World.start()
 		notify = function(s, key)
 			-- 뽑기 상자(2026-11-07 — sim/cash.luau의 lastBox): 무엇이 나왔는지 함께 보낸다(CashGot의 셋째 값 { box = 이름 · false = 가진 것뿐이라 윤슬 조각으로 })
 			local lb = s.acct and s.acct.bm and s.acct.bm.lastBox
+			if lb and lb.k == key then
+				if Cash.wearGot(s.acct, s.hero, key, if typeof(lb.many) == "table" then lb.many else lb.got) then
+					s.dirty = true
+				end -- 무기 스킨 · 염색: 낀 것이 없으면 바로(2026-12-30 S914)
+			end
 			if lb and lb.k == key and typeof(lb.many) == "table" then
 				s.acct.bm.lastBox = nil
 				fire("CashGot", s.player, key, { boxes = lb.many }) -- 여러 개를 한 번에 샀다(2026-12-14 S753): 나온 것들 { { got, n } … } — 한 화면에 모아 보인다

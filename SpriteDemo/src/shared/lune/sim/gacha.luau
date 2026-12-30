@@ -63,7 +63,7 @@ function Gacha.ownedOf(c, id: any)
 	if not b or typeof(c) ~= "table" then
 		return {}
 	end
-	return (if b.kind == "pet" then c.pets elseif b.kind == "bubble" then c.bubbles elseif b.kind == "dskin" then c.dskins elseif b.kind == "ntag" then c.ntags elseif b.kind == "chair" then c.chairs else c.mounts) or {} -- (bubble = 말풍선 상자 — 2026-11-07 · dskin · ntag = 데미지 스킨 · 이름표 테두리 상자 — 2026-11-10)
+	return (if b.kind == "pet" then c.pets elseif b.kind == "bubble" then c.bubbles elseif b.kind == "dskin" then c.dskins elseif b.kind == "ntag" then c.ntags elseif b.kind == "chair" then c.chairs elseif b.kind == "wskin" then c.wskins elseif b.kind == "horn" then c.horns else c.mounts) or {} -- (bubble = 말풍선 상자 — 2026-11-07 · dskin · ntag = 데미지 스킨 · 이름표 테두리 상자 — 2026-11-10)
 end
 
 -- 화면이 받은 것(Cash.view의 pets · mounts 목록)에서 가진 것의 표
@@ -73,7 +73,7 @@ function Gacha.ownedFromView(view, id: any)
 	if not b or typeof(view) ~= "table" then
 		return out
 	end
-	for _, name in (if b.kind == "pet" then view.pets elseif b.kind == "bubble" then view.bubbles elseif b.kind == "dskin" then view.dskins elseif b.kind == "ntag" then view.ntags elseif b.kind == "chair" then view.chairs else view.mounts) or {} do -- (chair = 의자 상자 — 2026-12-18 S799)
+	for _, name in (if b.kind == "pet" then view.pets elseif b.kind == "bubble" then view.bubbles elseif b.kind == "dskin" then view.dskins elseif b.kind == "ntag" then view.ntags elseif b.kind == "chair" then view.chairs elseif b.kind == "wskin" then view.wskins elseif b.kind == "horn" then view.horns else view.mounts) or {} do -- (wskin · horn = 무기 스킨 · 염색 뽑기 상자 — 2026-12-30 S914) -- (chair = 의자 상자 — 2026-12-18 S799)
 		out[name] = true
 	end
 	return out

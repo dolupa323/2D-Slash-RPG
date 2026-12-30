@@ -10,6 +10,14 @@ local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
 local BM = req("ReplicatedStorage/shared/lune/data/bm.generated")
 
 -- ① 자료
+-- (2026-12-30 S914: 무기 스킨 뽑기 상자의 열일곱 — box · sheet · motes — 은 여기서 보지 않는다: 시험 355)
+local ALL = DYE.skins
+DYE = setmetatable({ skins = {} }, { __index = DYE })
+for _, q in ALL do
+	if not q.box then
+		table.insert(DYE.skins, q)
+	end
+end
 eq(#DYE.skins, 4, "테마 넷(황금 · 용암 · 서리 · 그림자)")
 for _, q in DYE.skins do
 	expect(typeof(q.page) == "string" and string.sub(q.page, 1, 6) == "wskin_", q.id .. ": 무기 재질의 판")

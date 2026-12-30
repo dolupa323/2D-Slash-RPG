@@ -7,6 +7,7 @@ local ASSETS = require(data["assets.generated"])
 local DYE = require(data["dye.generated"])
 local Stage = require(script.Parent.stage)
 local Warm = require(script.Parent.warm)
+local SkinLayer = require(script.Parent.skinLayer) -- 무기 스킨 · 뿔 염색 뽑기 상자의 겹(2026-12-30 S914)
 local ImgRetry = require(script.Parent.imgRetry) -- 받지 못해 다시 받은 판의 새 주소(2026-12-11 S723)
 
 -- 무기 · 로브 색(염색 — 2026-10-22 · 공방 design/dye.js): 영웅의 장에는 염색 판에서의 자리(8 · 9번째 수)가 있다.
@@ -156,16 +157,20 @@ function Sprite:setLook(look: any)
 		return
 	end
 	self.look = look -- (모래시계 의자의 모래 색 — chairSand.luau · 2026-12-26 S861)
-	self.skin = if typeof(look) == "table" and DYE_SKIN[look.skin] then look.skin else nil -- (무기에서 피어오르는 점 — client weaponFx.luau가 본다)
-	local point = if typeof(look) == "table" then (DYE_SKIN[look.skin] or DYE_POINT[look.point]) else nil
+	local sheet = typeof(look) == "table" and SkinLayer.SKIN[look.skin] ~= nil -- 무기 스킨 뽑기 상자의 것(2026-12-30 S914 — 날 · 자루 · 베기 자국까지 제 판이 덮는다: 무기 색 염색보다 앞선다)
+	local horn = if typeof(look) == "table" and SkinLayer.HORN[look.horn] then look.horn else nil -- 뿔 염색(〃)
+	self.horn = horn
+	self.skin = if typeof(look) == "table" and (sheet or DYE_SKIN[look.skin]) then look.skin else nil -- (무기에서 피어오르는 점 — client weaponFx.luau가 본다)
+	local point = if typeof(look) == "table" and not sheet then (DYE_SKIN[look.skin] or DYE_POINT[look.point]) else nil
 	local robe = if typeof(look) == "table" then DYE_ROBE[look.robe] else nil
-	local key = (point or "-") .. "/" .. (if robe then tostring(robe) else "-")
+	local key = (point or "-") .. "/" .. (if robe then tostring(robe) else "-") .. "/" .. (if sheet then look.skin else "-") .. "/" .. (horn or "-")
 	if key == self.lookKey then
 		return
 	end
 	self.lookKey = key
 	layer(self, "robeL", if robe then DYE.body else nil, robe)
 	layer(self, "pointL", point, nil)
+	SkinLayer.wear(self, if sheet then look.skin else nil, horn)
 	self.lastF = nil -- 다음 set에서 겹을 그 장에 맞춘다
 end
 
@@ -272,6 +277,9 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 	--  매 장면 자리만 바뀌는데, 전에는 크기 · 자르는 자리 · 자르는 크기까지 넷을 모두 새로 쓰고 셈하는 함수(R)도 매번 새로 만들었다
 	local same = self.lastF == f and self.lastFlip == flip and self.lastS == s and self.lastOx == ox and self.lastOy == oy and self.lastH == h
 	if same and self.lastX == px and self.lastY == py then
+		if self.over then
+			SkinLayer.tick(self, os.clock())
+		end
 		if not label.Visible then
 			label.Visible = true
 		end
@@ -316,10 +324,16 @@ function Sprite:set(clip: string, frame: number, x: number, y: number, dir: numb
 		if self.lookKey then
 			cut(self, f, flip, h)
 		end
+		if self.over then
+			SkinLayer.cut(self, f, flip, if crisp then 1 else s, if melt then h else nil)
+		end
 		local lit = self.lit -- 빛 시트(lightView.luau · 2026-12-29 S890): 지금 장을 적어 두면 그쪽이 같은 장면의 끝에 맞춘다(없으면 아무 일도 없다)
 		if lit then
 			lit.f, lit.right, lit.h, lit.ver = f, flip, h, lit.ver + 1
 		end
+	end
+	if self.over then
+		SkinLayer.tick(self, os.clock())
 	end
 	-- 지금 그린 장의 자리(캐시 무기의 점이 피어오르는 자리를 셈한다 — weaponFx.luau): 왼쪽 위 · 한 점의 크기 · 오른쪽을 보는가 · 장
 	--  (자리는 방금 만든 값에서 읽는다 — 그림의 Position을 다시 읽지 않는다. 값은 같다: UDim2가 자리를 정수로 자른다)

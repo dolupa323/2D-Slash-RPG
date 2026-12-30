@@ -1004,7 +1004,7 @@ function Bot:chairJob(job)
 			end
 		end
 		local before = 0
-		for _, key in { "pets", "mounts", "wskins", "dskins", "bubbles", "ntags" } do
+		for _, key in { "pets", "mounts", "wskins", "horns", "dskins", "bubbles", "ntags" } do
 			before += #(v[key] or {})
 		end
 		job.cell, job.id = before + pickK, chairs[pickK]

@@ -634,7 +634,7 @@ end
 
 -- 선택 상자의 모습(2026-11-10 상자 판매 바로잡기 — 가방 · 퀵슬롯에서 선택 상자를 쓰면): 안내 · 가진 선택 상자 · 그 상자의 것 칸(그림 · 이름 — 드문 것은 금빛 · 가진 수) ·
 --  알림 · 「받기」 → ctx.cashDo("pick", 고른 것) — 서버가 선택 상자를 하나 쓰고 그것을 준다(가진 것이면 하나 더). 칸의 그림 = 가방 캐시 탭과 같은 것(ItemCell.icon)
-local PICK_KIND = { pet = "pet", mount = "mount", dskin = "dskin", bubble = "bubble", ntag = "ntag", chair = "chair" } -- (의자 — 2026-12-18 S799)
+local PICK_KIND = { pet = "pet", mount = "mount", dskin = "dskin", bubble = "bubble", ntag = "ntag", chair = "chair", wskin = "wskin", horn = "horn" } -- (무기 스킨 · 염색 — 2026-12-30 S914) (의자 — 2026-12-18 S799)
 local function buildPick(body: Frame, ctx, w: number, bid: string)
 	local ItemCell = require(script.Parent.itemCell)
 	local CashSim = require(lune.sim.cash)
@@ -701,7 +701,7 @@ local function buildPick(body: Frame, ctx, w: number, bid: string)
 		if not v then
 			return 0
 		end
-		local list = (if b.kind == "pet" then v.pets elseif b.kind == "bubble" then v.bubbles elseif b.kind == "dskin" then v.dskins elseif b.kind == "ntag" then v.ntags elseif b.kind == "chair" then v.chairs else v.mounts) or {}
+		local list = (if b.kind == "pet" then v.pets elseif b.kind == "bubble" then v.bubbles elseif b.kind == "dskin" then v.dskins elseif b.kind == "ntag" then v.ntags elseif b.kind == "chair" then v.chairs elseif b.kind == "wskin" then v.wskins elseif b.kind == "horn" then v.horns else v.mounts) or {}
 		if not table.find(list, id) then
 			return 0
 		end
@@ -1475,7 +1475,7 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			ru.act = nil
 			ru.odds.frame.Visible = false -- (확률 보기 — 확률형 상품의 줄만 아래에서 켠다)
 			ru.prodId = if r and not r.box and not r.charge and typeof(r.id) == "string" then r.id else nil -- (묶음의 구성 — 위 showContents)
-			ru.preview = if r and typeof(r.id) == "string" and (string.sub(r.id, 1, 4) == "pet_" or string.sub(r.id, 1, 6) == "mount_" or string.sub(r.id, 1, 6) == "wskin_") then r.id else nil -- (캐시 무기 — 미리보기의 내 캐릭터가 그 무기를 든다 · 2026-11-10 사용자 "캐쉬무기들 미리보기가 되어야하고")
+			ru.preview = if r and typeof(r.id) == "string" and (string.sub(r.id, 1, 4) == "pet_" or string.sub(r.id, 1, 6) == "mount_" or string.sub(r.id, 1, 6) == "wskin_" or r.id == "wskinbox" or r.id == "hornbox") then r.id else nil -- (캐시 무기 — 미리보기의 내 캐릭터가 그 무기를 든다 · 2026-11-10 사용자 "캐쉬무기들 미리보기가 되어야하고")
 			if r then
 				Ui.setPic(ru.icon, r.icon)
 				ru.name:set(r.name)
