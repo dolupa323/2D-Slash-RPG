@@ -277,7 +277,7 @@ do
 	ok, titles = Winter.moreClaim(wn, acct, h, "rank", "t5", now, 1)
 	expect(ok == true and table.find(titles, "winterpeak") ~= nil, "첫눈 등급의 맨 위(1,200 + 도장 둘 600 = 1,800) = 칭호 「첫눈의 별」")
 	-- 2차의 등급: 2차의 패스 · 도장으로 따로 · 1차에서 넘고 안 받은 등급은 2차에서도 받는다
-	eq(More.points(wn, 2), MD.rank.journey, "2차의 점수는 새로(받은 여정 미션만)")
+	eq(More.points(wn, 2), 0, "2차의 점수는 새로 0점부터(눈꽃 여정의 점수는 첫눈 등급의 것 — 2026-12-30 S916)")
 	ok, bad = Winter.moreClaim(wn, acct, h, "rank", "u1", wk(5), 1)
 	expect(ok == nil and bad == "not", "2차의 점수가 모자라면 2차의 등급을 받지 못한다")
 	expect(Winter.moreClaim(wn, acct, h, "rank", "t2", wk(5), 1) == true, "1차에서 넘고 안 받은 등급(t2)은 2차에서도 받는다")

@@ -1539,7 +1539,7 @@ end
 -- 장비 · 재료 · 귀한 물건이 나올 확률의 배율: 드롭률 쿠폰(30분 1.5배 — 2026-10-27)과 영구 게임 패스(h.passDrop — 드롭률 1.25배 패스 = 0.25)를 더한다(둘 다면 1.75배).
 --  달돈 · 달가루 · 퀘스트 물건에는 붙지 않는다(sim/room.luau의 lootFor). 주간 보스의 이름 붙은 장비에는 파티에서 가장 높은 사람의 이 배율이 붙는다(sim/weekly.luau의 roll — 2026-10-27)
 function Cash.dropMul(h): number
-	return 1 + (if (h.dropLeft or 0) > 0 then D.rules.drop.mul - 1 else 0) + (h.passDrop or 0)
+	return 1 + (if (h.dropLeft or 0) > 0 then D.rules.drop.mul - 1 else 0) + (h.passDrop or 0) + (h.wnDrop or 0) -- (h.wnDrop = 「설날 사냥 버프」의 드롭률 — sim/winter.luau · 2026-12-30 S916)
 end
 -- 영구 게임 패스의 효과를 더한다: owned = { [상품] = true } → 경험치 · 드롭에 더할 몫(상품의 effect — 공방 bm.js)
 function Cash.passEffect(owned: any): (number, number)

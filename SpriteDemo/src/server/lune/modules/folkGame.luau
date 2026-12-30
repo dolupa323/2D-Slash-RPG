@@ -1,4 +1,4 @@
--- 민속놀이의 서버(2026-12-23 S846 「설날 대축제」 · 공방 js/lune/design/seol.js) — 제기차기 · 연날리기 · 투호 · 널뛰기의 판 · 엽전 · 칭호 · 전체 순위 · 윷놀이의 엽전.
+-- 민속놀이의 서버(2026-12-23 S846 「설날 대축제」 · 공방 js/lune/design/seol.js) — 제기차기 · 연날리기 · 투호의 판 · 엽전 · 칭호 · 전체 순위 · 윷놀이의 엽전.
 --  사용자: "1~2월 오로라 이벤트로 되어있는거 설날대축제로 바꾸고 이벤트 풍성하게 겨울이벤트처럼 만들어 미니게임도 만들고 윷놀이같은거나 민속놀이들"
 --  눈길 질주(raceGame.luau)와 같은 틀: "start" = 서버가 씨앗을 준다 → 화면이 셈하며 누른 때를 적는다 → "end" = 같은 씨앗 · 같은 기록으로 서버가 처음부터 다시 셈해 점수를 정한다
 --   (화면이 점수를 보내지 않는다 · 보낸 셈 수는 판을 연 뒤 흐른 진짜 시간을 넘지 못한다 — 빨리 감은 기록은 받지 않는다).
@@ -137,6 +137,7 @@ local function played(s, game: string, paid: boolean, deps)
 	Winter.count(wn, "folk", 1, at)
 	if game == "yut" then
 		Winter.More.count(wn.mo, "yut", 1, at)
+		Winter.sum(wn, "yut", 1, at) -- 설날 여정(2026-12-30 S916)
 	end
 	local total = 0
 	for _, n in Folk.rec(wn).f do
@@ -205,7 +206,7 @@ local function finish(s, a, deps)
 	local newBest = why ~= "short" and res.score > before
 	local place = if newBest then raise(s, game, res.score, deps) else nil
 	return { ok = true, res = {
-		game = game, score = res.score, why = res.why, moon = res.moon, coin = coin, cut = why or false, best = Folk.rec(wn).s[game] or 0, newBest = newBest,
+		game = game, score = res.score, why = res.why, coin = coin, cut = why or false, best = Folk.rec(wn).s[game] or 0, newBest = newBest,
 		today = Folk.today(wn, game, at), daily = Folk.daily(game), board = place or false,
 	} }
 end

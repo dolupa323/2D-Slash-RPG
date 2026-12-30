@@ -1,4 +1,4 @@
--- 민속놀이의 화면 — 제기차기 · 연날리기 · 투호 · 널뛰기(2026-12-23 S846 「설날 대축제」 · 공방 js/lune/design/seol.js SEOL.folk).
+-- 민속놀이의 화면 — 제기차기 · 연날리기 · 투호(2026-12-23 S846 「설날 대축제」 · 공방 js/lune/design/seol.js SEOL.folk).
 --  사용자: "1~2월 오로라 이벤트로 되어있는거 설날대축제로 바꾸고 이벤트 풍성하게 겨울이벤트처럼 만들어 미니게임도 만들고 윷놀이같은거나 민속놀이들"
 --  셈 = shared/lune/sim/folk.luau(서버와 같은 셈 — 화면은 누른 때를 적어 끝에 보낸다) · 서버 = server/lune/modules/folkGame.luau(「Folk」 요청: "start" · "end")
 --  눈길 질주의 화면(raceView.luau)과 같은 틀: 화면을 통째로 덮는 판(그 동안 캐릭터는 마을에 서 있고 게임의 키는 버린다 — boot.luau가 보는 RaceView.active가 이 판도 센다) ·
@@ -13,6 +13,7 @@ local Format = require(lune.ui.format)
 local ASSETS = require(lune.data["assets.generated"])
 local Stage = require(script.Parent.stage)
 local Sprite = require(script.Parent.sprite)
+local KitArt = require(script.Parent.kitArt) -- 설날 놀이의 그림 조각(2026-12-30 S916)
 local Ui = require(script.Parent.ui.ui)
 
 local FolkView = {}
@@ -25,7 +26,7 @@ local C = Ui.COLOR
 local M = Ui.M
 local VW, VH = D.view[1], D.view[2]
 local ZOOM = D.zoom
-local G = D.ground
+local G = D.ground -- 지금 놀이의 땅의 윗줄(놀이마다 배경 그림의 땅이 다르다 — FolkView.open이 맞춘다: 2026-12-30 S916)
 local DT = Folk.DT
 local TITLE_H = 22
 FolkView.Z = 40 -- 화면 틀(Holder) 안의 차례(눈길 질주와 같다 — 둘은 한꺼번에 열리지 않는다)
@@ -144,57 +145,55 @@ local function line(f: Frame, x0: number, y0: number, x1: number, y1: number)
 	f.Rotation = math.deg(math.atan2(dy, dx))
 end
 
--- 하늘 · 먼 산 · 집들(가로로 이어진 그림) · 땅
-local function buildYard(parent: Instance)
-	local sky = frame(parent, "Sky", VW, VH, 1)
-	local bands = frame(sky, "Bands", VW, VH, 1) -- (널뛰기에서 오르면 노을이 아래로 내려간다)
-	for i, b in A.sky do
-		box(bands, 0, b[2], VW, if i == #A.sky then VH - b[2] else b[3], b[1], 1)
-	end
-	local space = box(sky, 0, 0, VW, VH, A.space, 1) -- (널뛰기 — 오를수록 짙어진다)
-	space.BackgroundTransparency = 1
-	local starF, stars = frame(sky, "Stars", VW, VH, 1), {}
-	for i = 1, A.starN do
-		local s = box(starF, (i * 97 + 31) % VW, (i * 57 + 11) % (VH - 20), 1, 1, LK.string, 1)
-		s.BackgroundTransparency = 0.2 + (i % 5) * 0.12
-		if i > 24 then
-			s.Visible = false -- (아래에서는 스물넷 — 오르면 모두 보인다)
+-- ---------- 배경(2026-12-30 S916 — 놀이마다 제 그림 한 장: 제기차기 = 설날 아침의 마당 · 투호 = 궁궐 뒤뜰 · 연날리기 = 하늘 + 지나가는 마을) ----------
+local function buildBack(parent: Instance, game: string)
+	local b = { town = nil :: any }
+	local back = frame(parent, "Back", VW, VH, 1)
+	KitArt.image(back, "Scene", A.back[game], 0, 0, VW, VH, 1)
+	if game == "kite" then
+		-- 지나가는 마을: 조각들이 하늘보다 빠르게(f) 흐른다 · 맨 앞은 눈밭(내 캐릭터가 달린다)
+		local T = A.town
+		local layer = frame(parent, "Town", VW, VH, 2)
+		local cells = {}
+		local span = 0
+		for i, id in T.list do
+			local w = (KitArt.size(id))
+			local it = KitArt.new(layer, id, 1)
+			it.color(hex(T.tint))
+			cells[i] = { it = it, id = id, x = span, w = w }
+			span += w + T.gap[(i - 1) % #T.gap + 1]
 		end
-		stars[i] = s
-	end
-	local yard = frame(parent, "Yard", VW, VH, 2)
-	local layers = {}
-	for _, key in { "far", "near" } do
-		local l = A[key]
-		local g = frame(yard, key, VW, VH, 1)
+		local g = frame(parent, "Field", VW, VH, 3)
 		local tiles = {}
-		for k = 1, math.ceil(VW / l.w) + 1 do
-			tiles[k] = image(g, "Tile" .. k, l.img, l.w, l.h)
+		local tw = (KitArt.size("field"))
+		for k = 1, math.ceil(VW / tw) + 1 do
+			tiles[k] = KitArt.new(g, "field", 1)
 		end
-		table.insert(layers, { def = l, tiles = tiles })
+		b.town = { cells = cells, span = span, tiles = tiles, tw = tw, base = T.base, f = T.f }
 	end
-	-- 땅: 윗면 두 줄 · 속 · 군데군데 눈
-	local ground = frame(yard, "Ground", VW, VH, 2)
-	box(ground, 0, G, VW, VH + 60, LK.ground, 2)
-	box(ground, 0, G, VW, 2, LK.groundTop, 2)
-	box(ground, 0, G + 12, VW, VH + 60, LK.groundDark, 2)
-	local snow = frame(yard, "Snow", VW * 3, 4, 3)
-	snow.Position = UDim2.fromOffset(0, G - 1)
-	for i = 0, 17 do
-		box(snow, i * 54 + (i * 23) % 31, 0, 12 + (i * 7) % 15, 1, LK.snow, 3)
-		box(snow, i * 54 + (i * 23) % 31 - 2, 1, 18 + (i * 7) % 15, 1, LK.snow, 3)
-	end
-	return { sky = sky, bands = bands, space = space, stars = stars, yard = yard, layers = layers, snow = snow }
+	return b
 end
-local function scrollYard(b, dist: number)
-	for _, L in b.layers do
-		local l = L.def
-		local shift = (dist * l.f) % l.w
-		for k, t in L.tiles do
-			t.Position = UDim2.fromOffset(math.floor((k - 1) * l.w - shift + 0.5), l.y)
+local function scrollBack(b, dist: number)
+	local t = b.town
+	if not t then
+		return
+	end
+	local off = dist * t.f
+	for _, c in t.cells do
+		local x = (c.x - off) % t.span
+		if x > t.span - c.w then
+			x -= t.span -- (왼쪽 끝에 걸친 조각)
+		end
+		if x < VW then
+			c.it.set(c.id, x, t.base - select(2, KitArt.size(c.id)), "tl")
+		else
+			c.it.hide()
 		end
 	end
-	b.snow.Position = UDim2.fromOffset(-math.floor(dist % 972), G - 1)
+	local gx = dist % t.tw
+	for k, it in t.tiles do
+		it.set("field", (k - 1) * t.tw - gx, G - 2, "tl")
+	end
 end
 
 -- 내 캐릭터(없으면 nil)
@@ -219,86 +218,179 @@ local function heroSet(sp, clip: string, t: number, x: number, y: number, dir: n
 	sp:set(clip, Sprite.frameAt(sp.char, clip, math.max(0, t), if loop == false then true else false), x, y, dir)
 end
 
+-- ---------- 번쩍임 · 종이 꽃가루(세계의 점) ----------
+--  번쩍임 = 세 장(hit0 → hit1 → hit2)이 0.24초 · 꽃가루 = 색종이 조각이 튀어 올랐다 떨어진다
+local BITS = { "#E5534B", "#F2C44C", "#4C9A5E", "#4C7FD0", "#F3EEDD" }
+local function spark(x: number, y: number, big: boolean?)
+	if not ui then
+		return
+	end
+	table.insert(ui.sparks, { it = KitArt.new(ui.world, "hit0", 12), x = x, y = y, t = 0, big = big })
+end
+local function confetti(x: number, y: number, n: number)
+	if not ui then
+		return
+	end
+	for i = 1, n do
+		local a = (i * 2.399) % 6.283
+		local v = 46 + (i * 37) % 50
+		local b = box(ui.world, 0, 0, 2, if i % 3 == 0 then 1 else 2, BITS[(i - 1) % #BITS + 1], 13)
+		table.insert(ui.bits, { b = b, x = x, y = y, vx = math.cos(a) * v, vy = -math.abs(math.sin(a)) * v - 40, t = 0 })
+	end
+end
+local function stepBits(dt: number)
+	for i = #ui.sparks, 1, -1 do
+		local s = ui.sparks[i]
+		s.t += dt
+		if s.t >= 0.24 then
+			s.it.destroy()
+			table.remove(ui.sparks, i)
+		else
+			s.it.set("hit" .. math.floor(s.t / 0.08), s.x, s.y, "c")
+			if not s.big then
+				s.it.fade(0.1)
+			end
+		end
+	end
+	for i = #ui.bits, 1, -1 do
+		local b = ui.bits[i]
+		b.t += dt
+		b.vy += 190 * dt
+		b.x += b.vx * dt
+		b.y += b.vy * dt
+		if b.t > 1.1 then
+			b.b:Destroy()
+			table.remove(ui.bits, i)
+		else
+			b.b.Position = UDim2.fromOffset(math.floor(b.x), math.floor(b.y))
+			b.b.BackgroundTransparency = math.clamp((b.t - 0.7) / 0.4, 0, 1)
+		end
+	end
+end
+
 local DRAW = {}
 
 -- ---------- ① 제기차기 ----------
+--  발마다 과녁(동그라미) — 제기가 떨어질 쪽만 켜진다. 바깥 고리가 줄어들어 과녁에 딱 맞는 순간이 누를 때:
+--   고리의 색 = 지금 누르면 무엇인가(흰빛 = 아직 · 파랑 = 아슬아슬 · 초록 = 좋다 · 금 = 딱 맞다 — sim Folk.jegiNow와 같은 셈)
+local RING = { perf = LK.gold, good = LK.green, ok = LK.blue }
 DRAW.jegi = {
 	build = function()
 		local w = ui.world
-		ui.hero = heroSprite(w)
-		ui.jegi = prop(w, "jegi", 9)
+		local J = Folk.DEF.jegi
 		ui.shadow = box(w, 0, G, 8, 1, LK.edge, 4)
-		ui.pads = {}
-		for i, side in { -1, 1 } do -- 발밑의 두 자리(제기가 떨어질 쪽이 밝아진다)
-			local p = box(w, VW / 2 + side * Folk.DEF.jegi.side - 8, G + 3, 16, 3, LK.dim, 4)
-			ui.pads[i] = p
+		ui.shadow.BackgroundTransparency = 0.4
+		ui.hero = heroSprite(w, 6)
+		ui.spots, ui.keys = {}, {}
+		for i, side in { -1, 1 } do
+			ui.spots[i] = KitArt.new(w, "spot0", 7)
+			ui.keys[i] = KitArt.new(w, if side < 0 then "key_l" else "key_r", 7)
+			ui.keys[i].set(if side < 0 then "key_l" else "key_r", VW / 2 + side * J.side, G + 11, "c")
 		end
+		ui.ring = KitArt.new(w, "ring11", 10)
+		ui.jegi = KitArt.new(w, "jegi0", 9)
 	end,
 	step = function(st, now: number)
 		local cx = VW / 2
 		local J = Folk.DEF.jegi
-		scrollYard(ui.back, 0)
 		local x, y = Folk.jegiAt(st)
 		if st.pause > 0 then
-			x, y = 0, J.foot + 10
+			x, y = 0, 64
 		end
-		ui.jegi:set("idle", 1, cx + x, G - y - 4, 1)
-		ui.jegi.label.ImageColor3 = if st.gold then Color3.fromRGB(255, 214, 120) else Color3.new(1, 1, 1)
-		local near = math.clamp(1 - y / 70, 0.2, 1)
-		ui.shadow.Position = UDim2.fromOffset(math.floor(cx + x - 5 * near), G)
-		ui.shadow.Size = UDim2.fromOffset(math.max(2, math.floor(10 * near)), 1)
+		-- 제기: 오를 때는 깃이 모이고 내려올 때는 좌우로 살랑인다
+		local u = st.f / st.n
+		local fr = if st.pause > 0 or u < 0.35 then "jegi0" else (if math.floor(now * 9) % 2 == 0 then "jegi1" else "jegi2")
+		ui.jegi.set(fr, cx + x, G - y + 7, "b")
+		ui.jegi.color(if st.gold then Color3.fromRGB(255, 226, 140) else Color3.new(1, 1, 1))
+		local near = math.clamp(1 - y / 90, 0.2, 1)
+		ui.shadow.Position = UDim2.fromOffset(math.floor(cx + x - 6 * near), G)
+		ui.shadow.Size = UDim2.fromOffset(math.max(3, math.floor(12 * near)), 1)
+		local ring = Folk.jegiRing(st)
+		local kind = Folk.jegiNow(st)
 		for i, side in { -1, 1 } do
 			local on = st.pause <= 0 and st.side == side
-			local due = on and st.n - st.f <= 12
-			ui.pads[i].BackgroundColor3 = hex(if due then LK.gold elseif on then LK.blue else LK.dim)
-			ui.pads[i].BackgroundTransparency = if on then 0 else 0.6
+			local tx, ty = cx + side * J.side, G - J.foot
+			ui.spots[i].set(if on then "spot1" else "spot0", tx, ty, "c")
+			ui.spots[i].color(hex(if on and kind then RING[kind] else "#EFE6CF"))
+			ui.spots[i].fade(if on then 0 else 0.55)
+			ui.keys[i].fade(if on then 0 else 0.6)
+			ui.keys[i].color(hex(if on and kind then RING[kind] else "#EFE6CF"))
+			if on then
+				if ring and ring > -0.25 then
+					ui.ring.set("ring" .. math.clamp(math.floor(math.max(0, ring) * 11 + 0.5), 0, 11), tx, ty, "c")
+					ui.ring.color(if kind then hex(RING[kind]) else hex("#F3EEDD"))
+				else
+					ui.ring.hide()
+				end
+			end
 		end
-		local kicked = st.legT < 10
-		heroSet(ui.hero, if kicked then "jump" else "idle", if kicked then 0.05 else now, cx, G - (if kicked then 2 else 0), if st.leg < 0 then -1 else 1, not kicked)
+		if st.pause > 0 then
+			ui.ring.hide()
+		end
+		local kicked = st.legT < 12
+		heroSet(ui.hero, if kicked then "jump" else "idle", if kicked then 0.05 else now, cx, G - (if kicked then 3 else 0), if st.leg < 0 then -1 else 1, not kicked)
 	end,
 	sub = function(st): string
 		return if st.combo >= 5 then Format.fill(W.combo, { n = st.combo }) else ""
 	end,
 	event = function(st, e)
-		local x = VW / 2 + st.leg * Folk.DEF.jegi.side
+		local J = Folk.DEF.jegi
+		local x = VW / 2 + st.leg * J.side
 		if e.k == "kick" then
-			pop(W[e.a] .. " +" .. e.b, x, G - 34, if e.a == "perf" then LK.gold elseif e.a == "good" then LK.green else LK.blue)
+			pop(W[e.a] .. " +" .. e.b, x, G - 40, if e.a == "perf" then LK.gold elseif e.a == "good" then LK.green else LK.blue)
+			spark(x, G - J.foot, e.a == "perf")
+			if st.combo > 0 and st.combo % J.pts.comboEvery == 0 then
+				confetti(VW / 2, G - 60, 18)
+			end
 			sfx(if e.a == "perf" then "fk_perf" else "fk_kick")
 		elseif e.k == "miss" then
-			pop(W.miss, x, G - 30, LK.dim)
+			pop(W.miss, x, G - 36, LK.dim)
 			sfx("fk_miss")
 		elseif e.k == "drop" then
-			pop(W.drop, VW / 2, G - 34, LK.red)
+			pop(W.drop, VW / 2, G - 40, LK.red)
+			ui.flashT = 0.2
 			sfx("fk_drop")
 		end
 	end,
 }
 
 -- ---------- ② 연날리기 ----------
+--  맞는 자리 = 보이는 연의 몸통(꼬리는 아니다) · 까치 떼는 들어오기 전에 화면 오른쪽 끝에 느낌표가 뜬다(그 높이에)
 DRAW.kite = {
 	build = function()
 		local w = ui.world
 		ui.hero = heroSprite(w)
 		ui.string = box(w, 0, 0, 10, 1, LK.string, 6)
-		ui.string.BackgroundTransparency = 0.35
+		ui.string.BackgroundTransparency = 0.25
 		ui.kite = prop(w, "kite", 9)
-		ui.obs, ui.items = {}, {}
+		ui.obs, ui.items, ui.warns = {}, {}, {}
+		for i = 1, 4 do
+			ui.warns[i] = KitArt.new(w, "warn", 11)
+		end
 	end,
 	step = function(st, now: number)
 		local K = Folk.DEF.kite
-		scrollYard(ui.back, st.dist)
+		scrollBack(ui.back, st.dist)
 		local hx = 34
 		heroSet(ui.hero, "run", st.t * DT * (Folk.kiteSpeed(st.dist) / K.speed.from), hx, G, 1)
-		local tilt = math.floor(math.sin(now * 6) * 1.2 + 0.5)
-		ui.kite:set("idle", 1, K.x, st.y + tilt, 1)
-		ui.kite.label.Visible = not (st.inv > 0 and math.floor(now * 12) % 2 == 0)
-		line(ui.string, hx + 6, G - 14, K.x - 2, st.y + 8)
+		ui.kite:set("idle", 1, K.x, st.y + 2, 1)
+		ui.kite.label.Visible = not (st.inv > 0 and math.floor(now * 6) % 2 == 0)
+		line(ui.string, hx + 6, G - 14, K.x - 1, st.y + 9)
 		-- 장애물 · 줍는 것: 표를 그대로 이름표로(지나간 것은 셈이 표에서 뺀다)
-		for o, v in ui.obs do
+		for _, v in ui.obs do
 			v.keep = false
 		end
+		local wn = 0
 		for _, o in st.obs do
 			local x = o.x - st.dist
+			if o.k == "bird" and x >= VW - 4 and wn < #ui.warns then -- 곧 들어올 까치
+				local v = Folk.kiteSpeed(st.dist) + (o.v or 0)
+				if (x - VW) / v <= K.warn then
+					wn += 1
+					ui.warns[wn].set("warn", VW - 12, o.y + o.h / 2, "c")
+					ui.warns[wn].fade(if math.floor(now * 5) % 2 == 0 then 0 else 0.35)
+				end
+			end
 			if x < VW + 40 then
 				local v = ui.obs[o]
 				if not v then
@@ -308,11 +400,12 @@ DRAW.kite = {
 					elseif o.k == "bird" then
 						v.sp = prop(ui.world, "bird", 7)
 					elseif o.k == "pole" then
-						v.f = frame(ui.world, "Pole", 5, 10, 6)
-						box(v.f, 0, 0, 4, G - o.y - 30, "#2a2018", 6)
-						box(v.f, 1, 0, 2, G - o.y - 30, "#c08a3c", 6)
+						v.f = frame(ui.world, "Pole", 6, 10, 6)
+						box(v.f, 0, 0, 6, G - o.y - 30, "#2a2018", 6)
+						box(v.f, 1, 0, 4, G - o.y - 30, "#c08a3c", 6)
+						box(v.f, 1, 0, 1, G - o.y - 30, "#e0b060", 6)
 						for k = 0, math.floor((G - o.y - 30) / 8) do
-							box(v.f, 1, k * 8 + 5, 2, 1, "#8a5e28", 6)
+							box(v.f, 1, k * 8 + 5, 4, 1, "#8a5e28", 6)
 						end
 						v.sp = prop(ui.world, "flag", 7)
 					else
@@ -325,17 +418,20 @@ DRAW.kite = {
 				end
 				v.keep = true
 				if o.k == "cloud" then
-					v.sp:set("idle", 1, x + o.w / 2, o.y + o.h / 2 + 1, 1)
+					v.sp:set("idle", 1, x + o.w / 2, o.y + o.h / 2 + math.floor(math.sin(now * 2 + o.w) + 0.5), 1)
 				elseif o.k == "bird" then
 					v.sp:set("idle", Sprite.frameAt(v.sp.char, "idle", now + o.w + (o.y % 5) * 0.1), x + o.w / 2, o.y + o.h / 2, 1) -- (그림은 왼쪽을 본다 — 날아오는 쪽)
 				elseif o.k == "pole" then
-					v.sp:set("idle", 1, x + 7, o.y + 34, 1) -- (그림의 왼쪽 끝 = 깃대 — 아래의 대나무 막대와 이어진다)
+					v.sp:set("idle", 1, x + 8, o.y + 34, 1) -- (그림의 왼쪽 끝 = 깃대 — 아래의 대나무 막대와 이어진다)
 					v.f.Position = UDim2.fromOffset(math.floor(x), math.floor(o.y + 32))
 				else
 					v.sp:set("idle", 1, x + o.w / 2, o.h - 25, 1)
 					v.f.Position = UDim2.fromOffset(math.floor(x + o.w / 2 - 1), 0)
 				end
 			end
+		end
+		for i = wn + 1, #ui.warns do
+			ui.warns[i].hide()
 		end
 		for o, v in ui.obs do
 			if not v.keep then
@@ -349,7 +445,7 @@ DRAW.kite = {
 		for _, v in ui.items do
 			v.keep = false
 		end
-		for i, it in st.items do
+		for _, it in st.items do
 			local x = it.x - st.dist
 			if x < VW + 20 then
 				local v = ui.items[it]
@@ -374,12 +470,14 @@ DRAW.kite = {
 	event = function(st, e)
 		local K = Folk.DEF.kite
 		if e.k == "coin" then
+			spark(K.x + 4, st.y, false)
 			sfx("fk_coin")
 		elseif e.k == "pouch" then
-			pop("+" .. K.pouch.pts, K.x + 10, st.y - 16, LK.gold)
+			pop("+" .. K.pouch.pts, K.x + 10, st.y - 18, LK.gold)
+			confetti(K.x + 4, st.y, 14)
 			sfx("fk_pouch")
 		elseif e.k == "cut" then
-			pop(W.cut, K.x + 14, st.y - 18, LK.red)
+			pop(W.cut, K.x + 14, st.y - 20, LK.red)
 			ui.flashT = 0.25
 			sfx("fk_cut")
 		end
@@ -387,53 +485,60 @@ DRAW.kite = {
 }
 
 -- ---------- ③ 투호 ----------
+--  누르고 있으면 날아갈 길(점들)과 떨어질 자리(굵은 화살표)가 앞뒤로 움직인다 — 화살표가 항아리에 올 때 뗀다: 보이는 그대로 들어간다.
+--   화살표의 색 = 지금 떼면 무엇인가(금 = 한가운데 · 파랑 = 귀 · 흰빛 = 빗나간다 — sim Folk.tuhoKind와 같은 셈)
+local PATH = 13
 DRAW.tuho = {
 	build = function()
 		local w = ui.world
 		ui.hero = heroSprite(w)
 		ui.jar = prop(w, "jar", 6)
-		ui.arrows = {} -- 날아가는 기울기마다의 그림(하나만 보인다) · "v" = 병에 꽂힌 것(입의 구멍 아래는 잘라 낸다 — 촉이 병 속에 있다)
+		ui.arrows = {} -- 날아가는 기울기마다의 그림(하나만 보인다) · "v" = 항아리에 꽂힌 것(입의 구멍 아래는 잘라 낸다 — 촉이 항아리 속에 있다)
 		local mouth = frame(w, "Mouth", VW, Folk.DEF.tuho.mouthY + 2, 8)
 		mouth.ClipsDescendants = true
 		for _, k in { "arrow", "arrow_u", "arrow_d", "arrow_dd", "arrow_v" } do
 			ui.arrows[k] = prop(if k == "arrow_v" then mouth else w, k, 8)
 		end
-		ui.flag = prop(w, "flag", 4)
-		ui.stuck = {} -- 땅에 떨어진 화살들
-		-- 힘 막대(캐릭터 머리 위): 채워지는 줄 · 바람이 없을 때 맞는 자리(금빛 눈금)
-		local g = H.gauge
-		ui.gauge = frame(w, "Gauge", 64, 8, 9)
-		box(ui.gauge, 0, 0, 64, 7, LK.edge, 9)
-		ui.gaugeFill = box(ui.gauge, 1, 1, 1, 5, LK.green, 9)
-		ui.gaugeMark = box(ui.gauge, 0, -2, 2, 11, LK.gold, 9)
-		ui.gaugeLast = box(ui.gauge, 0, 1, 1, 5, LK.string, 9) -- 바로 앞에 던진 힘
-		ui.gaugeLast.Visible = false
+		ui.path = {}
+		for i = 1, PATH do
+			local dot = box(w, 0, 0, 4, 4, LK.edge, 7) -- (밝은 하늘 위에서도 보이게 짙은 테두리)
+			ui.path[i] = { f = dot, core = box(dot, 1, 1, 2, 2, "#F3EEDD", 8) }
+		end
+		ui.mark = KitArt.new(w, "mark", 10)
+		ui.hand = KitArt.new(w, "hand", 10)
 	end,
 	step = function(st, now: number)
 		local T = Folk.DEF.tuho
-		scrollYard(ui.back, 0)
-		if ui.shotSeen ~= st.shot then
-			ui.shotSeen = st.shot
-			for _, s in ui.stuck do
-				s:destroy()
-			end
-			table.clear(ui.stuck)
-		end
 		local jx = T.x0 + st.dist
 		ui.jar:set("idle", 1, jx, G + 1, 1)
-		ui.flag:set("idle", 1, 16, G + 1, if st.wind < 0 then -1 else 1)
-		ui.flag.label.Visible = st.shot >= T.wind.from
 		heroSet(ui.hero, if st.phase == "fly" and st.pt < 12 then "jump" else "idle", if st.phase == "fly" then 0.05 else now, T.x0 - 12, G, 1, st.phase ~= "fly")
-		-- 힘 막대
-		ui.gauge.Position = UDim2.fromOffset(T.x0 - 34, G - 46)
-		ui.gauge.Visible = st.phase == "aim"
-		local p = if st.hold then Folk.tuhoPower(st.ct) else 0
-		ui.gaugeFill.Size = UDim2.fromOffset(math.max(1, math.floor(62 * p + 0.5)), 5)
-		ui.gaugeFill.BackgroundColor3 = hex(if p > 0.85 then LK.red elseif p > 0.5 then LK.gold else LK.green)
-		local want = math.clamp((st.dist - T.reach[1]) / T.reach[2], 0, 1)
-		ui.gaugeMark.Position = UDim2.fromOffset(math.floor(1 + 62 * want), -2)
+		-- 날아갈 길 · 떨어질 자리
+		local aim = st.phase == "aim" and st.hold
+		for _, p in ui.path do
+			p.f.Visible = aim
+		end
+		if aim then
+			local land = Folk.tuhoLand(st)
+			local kind = Folk.tuhoKind(land - st.dist)
+			local col = hex(if kind == "mouth" then LK.gold elseif kind == "ear" then LK.blue else "#F3EEDD")
+			for i, p in ui.path do
+				local x, y = Folk.tuhoAt(st, i / (PATH + 1), land)
+				p.f.Position = UDim2.fromOffset(math.floor(T.x0 + x) - 1, math.floor(y) - 1)
+				p.core.BackgroundColor3 = col
+			end
+			ui.mark.set("mark", T.x0 + land, T.mouthY - 6 + (if math.floor(now * 6) % 2 == 0 then 0 else 1), "b")
+			ui.mark.color(if kind == "miss" then hex("#B9C0D4") else col)
+			ui.hand.hide()
+		else
+			ui.mark.hide()
+			if st.phase == "aim" then -- 아직 누르지 않았다: 항아리 위에 손가락
+				ui.hand.set("hand", jx, T.mouthY - 8 + math.floor(math.sin(now * 5) * 2 + 0.5), "b")
+			else
+				ui.hand.hide()
+			end
+		end
 		-- 화살
-		local show, ax, ay = "arrow", T.x0 - 6, T.handY - 6
+		local show, ax, ay = "arrow_u", T.x0 - 4, T.handY - 6
 		if st.phase == "fly" then
 			local u = math.clamp(st.pt / T.fly, 0, 1)
 			local x, y = Folk.tuhoAt(st, u)
@@ -462,133 +567,23 @@ DRAW.tuho = {
 	sub = function(st): string
 		local T = Folk.DEF.tuho
 		local a = if st.shot >= T.throws then W.last else Format.fill(W.arrow, { n = math.min(st.shot, T.throws) })
-		local b = if st.shot < T.wind.from then "" elseif st.wind == 0 then W.calm else (if st.wind < 0 then "← " else "→ ") .. Format.fill(W.wind, { n = math.floor(math.abs(st.wind) / T.wind.step) })
-		return if b == "" then a else a .. " · " .. b
+		return if st.moving then a .. " · " .. W.moving else a
 	end,
 	event = function(st, e)
 		local T = Folk.DEF.tuho
 		local jx = T.x0 + st.dist
 		if e.k == "throw" then
-			ui.gaugeLast.Visible = true
-			ui.gaugeLast.Position = UDim2.fromOffset(math.floor(1 + 61 * st.power), 1)
 			sfx("fk_throw")
 		elseif e.k == "mouth" or e.k == "ear" then
 			pop(W[e.k] .. " +" .. e.a, jx, T.mouthY - 26, if e.k == "ear" then LK.blue else LK.gold)
+			spark(jx + (if e.k == "mouth" then 0 elseif st.off < 0 then -8 else 8), T.mouthY, e.k == "mouth")
+			if e.k == "mouth" then
+				confetti(jx, T.mouthY - 4, if st.streak >= 3 then 20 else 10)
+			end
 			sfx("fk_in")
 		elseif e.k == "miss" then
-			pop(W.out2, T.x0 + st.range + st.wind, G - 30, LK.dim)
+			pop(W.out2, T.x0 + st.range, G - 36, LK.dim)
 			sfx("fk_miss")
-		end
-	end,
-}
-
--- ---------- ④ 널뛰기 ----------
-local ARM = 36 -- 널의 가운데에서 끝(사람이 서는 자리)까지
-DRAW.neol = {
-	build = function()
-		local w = ui.world
-		ui.plank = prop(w, "plank_t", 5)
-		ui.straw = prop(w, "straw", 4)
-		ui.hero = heroSprite(w)
-		-- 함께 뛰는 사람: 내 직업이 아닌 리븐 · 무니(그림 띠의 「함께 달리는 친구」와 같은 셈)
-		local who = if ui.hero and ui.hero.who == "riven" then "mooni" else "riven"
-		ui.pal = Sprite.new(w, who, 8)
-		ui.items, ui.puffs = {}, {}
-		ui.moon = prop(w, "moon", 3)
-		for i = 1, 26 do -- 하늘의 구름(높이마다 — 오르며 지나간다)
-			local p = prop(w, "puff", 3)
-			ui.puffs[i] = { sp = p, x = (i * 113 + 40) % (VW + 40) - 20, y = 150 + i * 96 }
-		end
-		-- 오른쪽의 높이 줄: 땅에서 달까지
-		local b = frame(ui.play, "Height", 6, 120, 12)
-		b.Position = UDim2.fromOffset(VW - 14, 30)
-		box(b, 0, 0, 4, 120, LK.edge, 12)
-		box(b, 1, 1, 2, 118, LK.dim, 12)
-		ui.heightTop = box(b, -1, 0, 6, 2, LK.gold, 13)
-		ui.heightNow = box(b, -2, 118, 8, 3, LK.heart, 13)
-	end,
-	step = function(st, now: number)
-		local N = Folk.DEF.neol
-		local px = VW / 2
-		local cam = math.max(0, st.y - 88) -- 카메라가 오른 높이
-		ui.camY = cam
-		ui.world.Position = UDim2.fromOffset(0, math.floor(cam + 0.5))
-		ui.back.yard.Position = UDim2.fromOffset(0, math.floor(cam + 0.5))
-		ui.back.bands.Position = UDim2.fromOffset(0, math.floor(cam * 0.3))
-		ui.back.space.BackgroundTransparency = 1 - math.clamp(cam / 1400, 0, 1) * 0.92
-		local stars = ui.back.stars
-		local seen = 24 + math.floor(math.clamp(cam / 1200, 0, 1) * (#stars - 24))
-		if ui.starSeen ~= seen then
-			ui.starSeen = seen
-			for i, s in stars do
-				s.Visible = i <= seen
-			end
-		end
-		scrollYard(ui.back, 0)
-		-- 널: 내가 공중 = 상대 쪽이 내려가 있다(왼쪽 끝이 아래) · 상대가 공중 = 내 쪽이 아래
-		local mineUp = st.phase == "air"
-		ui.straw:set("idle", 1, px, G + 1, 1)
-		ui.plank:set("idle", 1, px, G - 11, if mineUp then 1 else -1)
-		local low, high = G - 8, G - 20
-		-- 나
-		local hx, hy = px + ARM + st.x, high - st.y
-		if st.phase == "air" then
-			heroSet(ui.hero, if st.vy > 0 then "jump" else "fall", 0.05, hx, math.min(low, low - st.y), if st.x < -2 then 1 elseif st.x > 2 then -1 else -1, false)
-		else
-			heroSet(ui.hero, "idle", now, px + ARM + (if st.phase == "land" then st.x else 0), low, -1)
-		end
-		-- 상대: 내가 널에 있는 동안(rest) 짧게 뛰었다 내려온다
-		local ph = 0
-		if st.phase == "rest" then
-			local u = math.clamp(st.pt / N.rest, 0, 1)
-			ph = 4 * 34 * u * (1 - u)
-		end
-		local pc = ui.pal
-		heroSet(pc, if st.phase == "rest" then (if st.pt < N.rest / 2 then "jump" else "fall") else "idle", if st.phase == "rest" then 0.05 else now, px - ARM, (if mineUp then low else (if st.phase == "rest" then high else high)) - ph, 1, st.phase ~= "rest")
-		-- 줍는 것
-		for _, v in ui.items do
-			v.keep = false
-		end
-		for _, it in st.items do
-			local v = ui.items[it]
-			if not v then
-				v = { sp = prop(ui.world, "coin", 7) }
-				ui.items[it] = v
-			end
-			v.keep = true
-			v.sp:set("idle", 1, px + ARM + it.x, low - it.y, 1)
-		end
-		for it, v in ui.items do
-			if not v.keep then
-				v.sp:destroy()
-				ui.items[it] = nil
-			end
-		end
-		for i, p in ui.puffs do
-			p.sp:set("idle", 1, p.x + math.sin(now * 0.3 + i) * 5, G - p.y, 1)
-		end
-		ui.moon:set("idle", 1, px + ARM, G - N.moon - 40, 1)
-		local k = math.clamp(st.y / N.moon, 0, 1)
-		ui.heightNow.Position = UDim2.fromOffset(-2, math.floor(117 - 116 * k))
-		ui.heightTop.Position = UDim2.fromOffset(-1, math.floor(117 - 116 * math.clamp(st.max / N.moon, 0, 1)))
-	end,
-	sub = function(st): string
-		return Format.fill(W.height, { n = math.floor(math.max(0, if st.phase == "air" then st.y else st.max) / Folk.DEF.neol.meter) })
-	end,
-	event = function(st, e)
-		local x = VW / 2 + ARM
-		if e.k == "coin" then
-			sfx("fk_coin")
-		elseif e.k == "jump" then
-			sfx("fk_jump")
-		elseif e.k == "perf" or e.k == "good" or e.k == "ok" then
-			pop(W[e.k], x, G - 40, if e.k == "perf" then LK.gold elseif e.k == "good" then LK.green else LK.blue)
-			sfx(if e.k == "perf" then "fk_perf" else "fk_kick")
-		elseif e.k == "weak" or e.k == "off" then
-			pop(if e.k == "weak" then W.weak else W.off2, x, G - 40, LK.red)
-			sfx("fk_drop")
-		elseif e.k == "moon" then
-			sfx("fk_moon")
 		end
 	end,
 }
@@ -616,7 +611,7 @@ local function buildHud()
 	sc.Scale = Stage.uiScale
 	sc.Parent = hud
 	ui.hud = hud
-	-- 누르는 판(화면 가득 — 단추보다 아래): 제기차기 · 널뛰기는 왼쪽 반 · 오른쪽 반
+	-- 누르는 판(화면 가득 — 단추보다 아래): 제기차기는 왼쪽 반 · 오른쪽 반
 	local tap = Instance.new("TextButton")
 	tap.Name = "Tap"
 	tap.Text = ""
@@ -639,16 +634,19 @@ local function buildHud()
 	local pad = H.pad
 	local left = math.max(pad, Stage.insetLeft + 6)
 	local top = pad + Stage.insetTop
-	-- 남은 목숨(제기 · 연줄 · 화살 · 널): 작은 네모들
+	-- 남은 목숨: 놀이마다 제 그림(제기 = 빨간 심장 · 연 = 얼레 · 투호 = 화살 — 2026-12-30 S916: 전에는 작은 네모)
 	ui.hearts = {}
 	local n = R.def.lives or R.def.throws or 3
+	local icon = D.hud.life[R.game]
+	local iw = (KitArt.size(icon))
 	for i = 1, n do
-		local e = Ui.box(hud, left + (i - 1) * 12, top + 2, 9, 9, hex(LK.edge))
-		e.ZIndex = 3
-		local f = Ui.box(e, 1, 1, 7, 7, hex(LK.heart))
-		f.ZIndex = 3
-		ui.hearts[i] = f
+		local e = KitArt.new(hud, icon, 3)
+		e.set(icon, left + (i - 1) * (iw + 2), top, "tl")
+		ui.hearts[i] = e
 	end
+	-- (밝은 아침 하늘 위에서도 읽히게 점수 뒤에 짙은 판 — 2026-12-30 S916)
+	local plate = Ui.box(hud, math.floor(uw / 2) - 78, pad - 5, 156, TITLE_H + M.small + 14, Color3.fromRGB(20, 16, 30), 0.42)
+	plate.ZIndex = 1
 	ui.scoreShade = Ui.text(hud, "", 1, pad + 1, uw, { font = "title", align = "center", color = Color3.fromRGB(20, 16, 30) })
 	ui.score = Ui.text(hud, "", 0, pad, uw, { font = "title", align = "center", color = hex(LK.gold) })
 	ui.sub = Ui.text(hud, "", 0, pad + TITLE_H + 4, uw, { align = "center", outline = true })
@@ -662,7 +660,7 @@ local function buildHud()
 	-- 하는 법(처음 몇 초): 폰 = 손가락의 말 · PC = 키의 이름
 	local touch = opts and opts.touch and opts.touch()
 	local tip = if touch then W.tipTouch[R.game] else Format.fill(W.tip[R.game], { key = if opts and opts.keyName then opts.keyName() else "Space" })
-	ui.tip = Ui.text(hud, tip, 0, uh - pad - M.small - 6, uw, { align = "center", outline = true })
+	ui.tip = Ui.text(hud, tip, 0, pad + TITLE_H + 26, uw, { align = "center", outline = true }) -- (위에 — 아래에 두면 제기차기의 발밑 단추와 겹쳤다: 2026-12-30 S916)
 	local mw = math.min(uw - 20, 420)
 	local msgBox = Ui.group(hud, math.floor((uw - mw) / 2), math.floor(uh * 0.3), mw, 60, "Msg")
 	msgBox.ZIndex = 4
@@ -774,27 +772,28 @@ function FolkView.open(game: string, id: number, seed: number)
 	if opts and opts.closeWins then
 		opts.closeWins()
 	end
+	G = Folk.DEF[game].ground or D.ground
 	R = { game = game, def = Folk.DEF[game], id = id, seed = seed, st = Folk.new(game, seed), phase = "ready", readyT = D.ready, acc = 0, log = {}, pending = {}, holds = {}, runT = 0, endT = 0, mem = {} }
 	R.st.ev = {}
 	local root = Instance.new("Frame")
 	root.Name = "LuneFolk"
-	root.BackgroundColor3 = hex(A.sky[1][1])
+	root.BackgroundColor3 = hex("#8FA6D6")
 	root.BorderSizePixel = 0
 	root.Size = UDim2.fromScale(1, 1)
 	root.ZIndex = FolkView.Z
 	root.Active = true
 	root.Parent = Stage.view and Stage.view.Parent
-	ui = { root = root, pops = {}, flashT = 0, camY = 0 }
+	ui = { root = root, pops = {}, flashT = 0, camY = 0, sparks = {}, bits = {} }
 	local play = frame(root, "Play", VW, VH, 1)
 	play.BackgroundTransparency = 0
-	play.BackgroundColor3 = hex(A.sky[1][1])
+	play.BackgroundColor3 = hex("#8FA6D6")
 	play.ClipsDescendants = true
 	play.Position = UDim2.fromOffset(-(Stage.cutPxX or 0), -(Stage.cutPxY or 0))
 	local ps = Instance.new("UIScale")
 	ps.Scale = Stage.scale * ZOOM
 	ps.Parent = play
 	ui.play, ui.playScale = play, ps
-	ui.back = buildYard(play)
+	ui.back = buildBack(play, game)
 	ui.world = frame(play, "World", 1, 1, 4)
 	local flash = box(play, 0, 0, VW, VH, LK.red, 14)
 	flash.BackgroundTransparency = 1
@@ -921,8 +920,11 @@ function FolkView.update(dt: number)
 		end
 		R.runT += dt
 		if st.over then
-			local good = st.over == "moon" or st.over == "done"
-			bigText(if st.over == "moon" then W.moon elseif st.over == "limit" then W.limit else W.over, nil, hex(if good then LK.gold else LK.red), 1.3)
+			local good = st.over == "done"
+			if good then
+				confetti(VW / 2, 70, 40)
+			end
+			bigText(if st.over == "limit" then W.limit else W.over, nil, hex(if good then LK.gold else LK.red), 1.3)
 			if not good then
 				sfx("gameover")
 			end
@@ -944,6 +946,7 @@ function FolkView.update(dt: number)
 	end
 	table.clear(st.ev)
 	draw.step(st, now)
+	stepBits(dt)
 	-- 맞음의 번쩍
 	ui.flashT = math.max(0, ui.flashT - dt)
 	ui.flash.BackgroundTransparency = 1 - math.min(1, ui.flashT / 0.25) * 0.4
@@ -974,7 +977,7 @@ function FolkView.update(dt: number)
 	end
 	-- 화면 틀: 목숨 · 점수 · 한 줄
 	for i, f in ui.hearts do
-		f.BackgroundColor3 = hex(if i <= st.lives then LK.heart else LK.heartOff)
+		f.color(if i <= st.lives then Color3.new(1, 1, 1) else hex(LK.heartOff))
 	end
 	local score = Folk.score(st)
 	if ui.shown.score ~= score then

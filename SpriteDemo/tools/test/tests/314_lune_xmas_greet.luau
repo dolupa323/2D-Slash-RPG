@@ -1,3 +1,4 @@
+-- 2026-12-30 S916: 새해 인사(2027년 1월 1일 0시 — 경험치 쿠폰 3 + 떡국)로 본다 — 사용자 "그리고 1월1일 되자마자  신년새해인사랑 경쿠 3개 , 기타아이템 떡국  새해복많이받으세요 이런거". 크리스마스 인사는 자료만 확인한다(지났다)
 -- 「달의 계승자」 — 크리스마스 0시 인사와 경험치 쿠폰 10개(2026-12-24 S852 — server greet.luau · sim/event.luau Event.GREETS · 공방 event.js EVENTS.greets).
 --  사용자: "당장내가 12시 땡하면 인게임 전체공지로 크리스마스인사랑 경쿠 10개씩 접속해있는유저들한테 뿌릴거야 그거 작업해줘"
 --  보는 것(가짜 시계를 진짜 날짜로 맞춰 자정을 넘긴다): ① 때 · 물건 · 수 ② 0시 전에는 아무 일도 없다 → 0시가 되면 접속한 모두에게 인사 한 번 + 쿠폰 10개 · 다시 주지 않는다
@@ -72,15 +73,25 @@ local Bag = req("ReplicatedStorage/shared/lune/sim/bag")
 local OWNER = 10311679477 -- 게임의 주인(관리자 — server admin.luau)
 
 -- ① 때 · 물건 · 수
-local G = Event.GREETS[1]
-expect(G ~= nil and G.id == "xmas26", "크리스마스 0시 인사가 자료에 있다")
-eq(os.date("!%Y-%m-%d %H:%M:%S", G.at + 9 * 3600), "2026-12-25 00:00:00", "때 = 2026년 12월 25일 0시(한국 시간)")
-eq(G.span, 600, "10분 동안")
-expect(G.n == 10 and G.item == "bm_exp_nt", "경험치 쿠폰(교환할 수 없는 것) 10개")
-local def = Items.goods(G.item)
+local X = Event.GREETS[1]
+expect(X.id == "xmas26" and #X.gifts == 1 and X.gifts[1].id == "bm_exp_nt" and X.gifts[1].n == 10 and X.span == 600 and X.hand == 600, "크리스마스 인사의 자료는 그대로다")
+local G = Event.GREETS[2]
+expect(G ~= nil and G.id == "newyear27", "새해 인사가 자료에 있다")
+eq(os.date("!%Y-%m-%d %H:%M:%S", G.at + 9 * 3600), "2027-01-01 00:00:00", "때 = 2027년 1월 1일 0시(한국 시간)")
+eq(G.span, 86400, "1월 1일 하루 동안")
+eq(G.hand, 600, "손으로 연 것은 10분")
+local COUPON, SOUP = "bm_exp_nt", "etc_tteokguk"
+expect(#G.gifts == 2 and G.gifts[1].id == COUPON and G.gifts[1].n == 3 and G.gifts[2].id == SOUP and G.gifts[2].n == 1, "경험치 쿠폰(교환할 수 없는 것) 3개 + 떡국 1개")
+local def = Items.goods(COUPON)
 expect(def ~= nil and def.name == "경험치 쿠폰" and def.kind == "bmExp" and def.tab == "use", "가방 「소비」 탭의 「경험치 쿠폰」")
-expect(string.find(G.words.text, "경험치 쿠폰 10개", 1, true) ~= nil, "인사 글의 수 = 주는 수")
-expect(not Event.greetOn(G, G.at - 1) and Event.greetOn(G, G.at) and Event.greetOn(G, G.at + 599) and not Event.greetOn(G, G.at + 600), "0시 ~ 0시 9분 59초")
+local soup = Items.goods(SOUP)
+expect(soup ~= nil and soup.name == "떡국" and soup.tab == "etc" and soup.icon == SOUP and string.find(soup.text, "새해 복 많이 받으세요", 1, true) ~= nil, "가방 「기타」 탭의 「떡국」 — " .. tostring(soup and soup.text))
+eq(req("ReplicatedStorage/shared/lune/sim/market").sellable({ item = SOUP, n = 1 }), nil, "떡국은 경매장에 올리지 못한다")
+expect(string.find(G.words.text, "경험치 쿠폰 3개", 1, true) ~= nil and string.find(G.words.text, "떡국", 1, true) ~= nil, "인사 글의 수 = 주는 수")
+expect(not Event.greetOn(G, G.at - 1) and Event.greetOn(G, G.at) and Event.greetOn(G, G.at + 86399) and not Event.greetOn(G, G.at + 86400), "0시 ~ 23시 59분 59초")
+eq(Greet.pick(X.at - 100).id, "xmas26", "관리 창의 단추: 크리스마스 전 = 크리스마스 인사")
+eq(Greet.pick(X.at + 601).id, "newyear27", "크리스마스가 지나면 = 새해 인사")
+eq(Greet.pick(G.at + 90000).id, "newyear27", "모두 지났으면 마지막 것")
 
 local base0 = clock.base
 local function nowT(): number -- 서버가 보는 지금(가짜 시계 — 시험 파일의 os.time은 진짜 시계다)
@@ -116,7 +127,11 @@ local function go(p, id)
 end
 local function coupons(p): number
 	local s = World.session(p)
-	return if s and s.hero then Bag.count(s.hero, G.item) else -1
+	return if s and s.hero then Bag.count(s.hero, COUPON) else -1
+end
+local function soups(p): number
+	local s = World.session(p)
+	return if s and s.hero then Bag.count(s.hero, SOUP) else -1
 end
 local function hello(p): number -- 인사를 받은 수
 	local n = 0
@@ -143,19 +158,19 @@ local oneA, oneB = make(one, "인사하나"), make(one, "인사하나둘", "rive
 go(one, oneA)
 local lobby = person(9102) -- 캐릭터를 고르는 화면에 있다
 local lobbyId = make(lobby, "인사고르는")
-local full = person(9103) -- 가방 「소비」 탭에 쿠폰이 네 개만 들어간다
+local full = person(9103) -- 가방 「소비」 탭에 쿠폰이 하나만 들어간다
 local fullId = make(full, "인사가득")
 local fs = go(full, fullId)
 do
 	local other = Items.goods("bm_exp")
 	local guard = 0
-	Bag.give(fs.hero, G.item, def.stack - 4)
+	Bag.give(fs.hero, COUPON, def.stack - 1)
 	while Bag.room(fs.hero, "bm_drop") > 0 and guard < 400 do
 		guard += 1
 		Bag.give(fs.hero, "bm_drop", math.min(Bag.room(fs.hero, "bm_drop"), Items.goods("bm_drop").stack))
 	end
 	expect(other ~= nil, "(거래되는 쿠폰은 따로 있다)")
-	eq(Bag.room(fs.hero, G.item), 4, "쿠폰 자리가 넷")
+	eq(Bag.room(fs.hero, COUPON), 1, "쿠폰 자리가 하나")
 end
 local fullBefore = coupons(full)
 
@@ -169,26 +184,27 @@ eq(hello(full), 0, "0시 전에는 없다(가방이 찬 사람)")
 pass(5)
 expect(nowT() >= G.at and nowT() <= G.at + 3, "0시를 막 넘었다")
 for _, p in { admin, one } do
-	eq(coupons(p), 10, "0시: 경험치 쿠폰 10개 — " .. p.Name)
+	eq(coupons(p), 3, "0시: 경험치 쿠폰 3개 — " .. p.Name)
+	eq(soups(p), 1, "0시: 떡국 한 그릇 — " .. p.Name)
 	eq(hello(p), 1, "0시: 인사 한 번 — " .. p.Name)
 end
 pass(20)
-eq(coupons(one), 10, "다시 주지 않는다")
+expect(coupons(one) == 3 and soups(one) == 1, "다시 주지 않는다")
 eq(hello(one), 1, "인사도 한 번")
-eq(World.session(one).acct.evGift.xmas26, 2026, "계정에 받은 표시")
+eq(World.session(one).acct.evGift.newyear27, 2027, "계정에 받은 표시")
 eq(#published, 0, "저절로 나가는 것은 다른 서버에 알리지 않는다(서버마다 제 시계로)")
 
 -- ③ 고르던 사람 · 다시 들어온 사람 · 다른 캐릭터 · 늦은 사람
 eq(hello(lobby), 0, "고르는 화면에서는 아직")
 go(lobby, lobbyId)
 pass(3)
-expect(coupons(lobby) == 10 and hello(lobby) == 1, "들어오면 바로 받는다")
+expect(coupons(lobby) == 3 and soups(lobby) == 1 and hello(lobby) == 1, "들어오면 바로 받는다")
 World.removePlayer(one)
 pass(1)
 local one2 = person(9101)
 go(one2, oneA)
 pass(3)
-eq(coupons(one2), 10, "나갔다 들어와도 10개 그대로(저장됐다)")
+expect(coupons(one2) == 3 and soups(one2) == 1, "나갔다 들어와도 그대로(저장됐다)")
 eq(hello(one2), 0, "다시 인사하지 않는다")
 World.removePlayer(one2)
 local one3 = person(9101)
@@ -196,11 +212,12 @@ go(one3, oneB)
 pass(3)
 expect(coupons(one3) == 0 and hello(one3) == 0, "같은 계정의 다른 캐릭터로 또 받지 않는다")
 
--- ④ 가방이 모자란 사람: 넷은 가방에 · 여섯은 상자에 · 알린다
-eq(coupons(full), fullBefore + 4, "들어가는 만큼은 바로")
+-- ④ 가방이 모자란 사람: 하나는 가방에 · 둘은 상자에 · 떡국은 기타 탭이라 바로 · 알린다
+eq(soups(full), 1, "떡국은 바로")
+eq(coupons(full), fullBefore + 1, "들어가는 만큼은 바로")
 eq(hello(full), 1, "인사도 받는다")
 local box = boxes[9103] or {}
-expect(#box == 1 and box[1].id == G.item and box[1].n == 6, "나머지 여섯은 선물 상자에")
+expect(#box == 1 and box[1].id == COUPON and box[1].n == 2, "나머지 둘은 선물 상자에")
 expect(heard(full, req("ServerScriptService/server/lune/modules/gifts").WORDS.kept), "남은 것은 다음 접속 때 받는다고 알린다")
 Bag.take(World.session(full).hero, "bm_drop", Items.goods("bm_drop").stack)
 World.removePlayer(full)
@@ -208,15 +225,20 @@ pass(1)
 local full2 = person(9103)
 go(full2, fullId)
 pass(3)
-eq(coupons(full2), fullBefore + 10, "자리를 비우고 다시 들어오면 나머지 여섯")
+eq(coupons(full2), fullBefore + 3, "자리를 비우고 다시 들어오면 나머지 둘")
 eq(#(boxes[9103] or {}), 0, "상자를 비웠다")
 
--- 늦은 사람(0시 10분이 지나 들어왔다)
-setTime(G.at + 601)
+-- 낮에 들어온 사람도 받는다 · 하루가 지나면 받지 않는다
+setTime(G.at + 15 * 3600)
+local noon = person(9110)
+go(noon, make(noon, "인사낮에"))
+pass(3)
+expect(coupons(noon) == 3 and soups(noon) == 1 and hello(noon) == 1, "1월 1일 오후 3시에 들어와도 받는다")
+setTime(G.at + 86401)
 local late = person(9104)
 go(late, make(late, "인사늦은이"))
 pass(15)
-expect(coupons(late) == 0 and hello(late) == 0, "10분이 지나 들어오면 받지 않는다")
+expect(coupons(late) == 0 and soups(late) == 0 and hello(late) == 0, "1월 2일에 들어오면 받지 않는다")
 
 -- ⑤ 관리자
 eq(handlers.Admin(late, "greet", "all"), nil, "관리자가 아니면 듣지 않는다")
@@ -225,40 +247,40 @@ pass(2)
 expect(coupons(late) == 0 and #published == 0, "(아무 일도 없다)")
 local r = handlers.Admin(admin, "greet", "me")
 expect(r and r.ok, "「나에게만」 — " .. tostring(r and r.msg))
-expect(coupons(admin) == 20 and hello(admin) == 2, "관리자에게만 글과 쿠폰이 또 온다(이미 받았어도)")
+expect(coupons(admin) == 6 and soups(admin) == 2 and hello(admin) == 2, "관리자에게만 글과 쿠폰이 또 온다(이미 받았어도)")
 eq(coupons(late), 0, "다른 사람에게는 안 간다")
 r = handlers.Admin(admin, "greet", "뭐")
 expect(r and not r.ok, "모르는 명령")
 r = handlers.Admin(admin, "greet", "all")
 expect(r and r.ok, "「모두에게」 — " .. tostring(r and r.msg))
-expect(#published == 1 and published[1].topic == "LuneGreet" and published[1].data.id == "xmas26", "다른 서버에 알린다")
+expect(#published == 1 and published[1].topic == "LuneGreet" and published[1].data.id == "newyear27", "다른 서버에 알린다")
 pass(3)
-expect(coupons(late) == 10 and hello(late) == 1, "아직 안 받은 사람이 받는다")
-expect(coupons(admin) == 20 and coupons(lobby) == 10, "이미 받은 계정은 또 받지 않는다")
+expect(coupons(late) == 3 and soups(late) == 1 and hello(late) == 1, "아직 안 받은 사람이 받는다")
+expect(coupons(admin) == 6 and coupons(lobby) == 3, "이미 받은 계정은 또 받지 않는다")
 
 -- 「나에게만」은 받은 표시를 남기지 않는다(0시 전에 해 봐도 0시에 또 받는다)
 do
 	local s = World.session(admin)
-	s.acct.evGift.xmas26 = nil
+	s.acct.evGift.newyear27 = nil
 	handlers.Admin(admin, "greet", "me")
-	eq(s.acct.evGift.xmas26, nil, "표시를 남기지 않는다")
+	eq(s.acct.evGift.newyear27, nil, "표시를 남기지 않는다")
 end
 
 -- ⑥ 다른 서버에서 온 소식(이 서버의 관리자가 누른 것이 아니다)
 Greet.reset()
-setTime(G.at + 7200)
+setTime(G.at + 86400 + 7200)
 local far = person(9105)
 go(far, make(far, "인사먼서버"))
 pass(3)
 eq(coupons(far), 0, "닫혀 있다")
-for _, bad in { {}, { id = "없는것", till = nowT() + 500 }, { id = "xmas26" }, { id = "xmas26", till = "x" }, "글" } do
+for _, bad in { {}, { id = "없는것", till = nowT() + 500 }, { id = "newyear27" }, { id = "newyear27", till = "x" }, "글" } do
 	subs.LuneGreet({ Data = bad })
 end
 pass(2)
 eq(coupons(far), 0, "이상한 소식은 버린다")
-subs.LuneGreet({ Data = { id = "xmas26", till = nowT() + 999999 } })
+subs.LuneGreet({ Data = { id = "newyear27", till = nowT() + 999999 } })
 pass(2)
-expect(coupons(far) == 10 and hello(far) == 1, "다른 서버에서 「모두에게」를 누르면 이 서버의 사람도 받는다")
+expect(coupons(far) == 3 and hello(far) == 1, "다른 서버에서 「모두에게」를 누르면 이 서버의 사람도 받는다")
 expect(Greet.live(nowT() + 601) == nil, "이상하게 먼 때가 와도 10분을 넘겨 열리지 않는다")
 
 -- 다른 서버에 알리지 못했다 → 세 번 해 보고 그렇다고 한다
@@ -282,13 +304,13 @@ do
 		guard += 1
 		Bag.give(s.hero, "bm_drop", math.min(Bag.room(s.hero, "bm_drop"), Items.goods("bm_drop").stack))
 	end
-	eq(Bag.room(s.hero, G.item), 0, "자리가 하나도 없다")
+	eq(Bag.room(s.hero, COUPON), 0, "자리가 하나도 없다")
 	boxFail, boxTries = 2, 0
 	task.spawn(function()
 		handlers.Admin(admin, "greet", "all")
 	end)
 	pass(10)
-	expect(boxTries == 3 and #(boxes[9106] or {}) == 1 and boxes[9106][1].n == 10, "두 번 실패해도 세 번째에 상자에 열 개")
+	expect(boxTries == 3 and #(boxes[9106] or {}) == 1 and boxes[9106][1].n == 3, "두 번 실패해도 세 번째에 상자에 세 개")
 	eq(hello(again), 1, "인사는 한 번")
 end
 clock.base = base0
@@ -308,7 +330,7 @@ do
 		Lang.set(code)
 		local head, line = Lang.t(G.words.head), Lang.t(G.words.text)
 		expect(code == "ko" or (head ~= G.words.head and line ~= G.words.text), code .. ": 옮긴 글이 있다 — " .. head .. " / " .. line)
-		expect(string.find(line, "10", 1, true) ~= nil and string.find(line, "#", 1, true) == nil, code .. ": 수가 들어 있다 — " .. line)
+		expect(string.find(line, "3", 1, true) ~= nil and string.find(line, "#", 1, true) == nil, code .. ": 수가 들어 있다 — " .. line)
 		expect(text.Measure(head, "body") <= 480, code .. ": 제목이 한 줄에")
 		local n = #string.split(text.Wrap(line, 480, "small_o", true), "\n")
 		expect(n <= 2, ("%s: 글이 두 줄 안(%d줄)"):format(code, n))

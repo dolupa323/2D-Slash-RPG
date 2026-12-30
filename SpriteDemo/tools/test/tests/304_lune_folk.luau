@@ -1,9 +1,9 @@
 -- 「설날 대축제」의 셈과 서버(2026-12-23 S846 · 사용자 "1~2월 오로라 이벤트로 되어있는거 설날대축제로 바꾸고 이벤트 풍성하게 겨울이벤트처럼 만들어 미니게임도 만들고 윷놀이같은거나 민속놀이들")
---  ① 네 놀이의 셈: 같은 씨앗 · 같은 기록이면 언제나 같은 점수 · 잘하는 손과 서툰 손의 차이 · 아무것도 누르지 않으면 끝난다 · 엽전이 정한 폭 안 · 넘을 수 없는 자리가 없다
+--  ① 세 놀이의 셈: 같은 씨앗 · 같은 기록이면 언제나 같은 점수 · 잘하는 손과 서툰 손의 차이 · 아무것도 누르지 않으면 끝난다 · 엽전이 정한 폭 안 · 넘을 수 없는 자리가 없다
 --  ② 서버(folkGame.luau): 열고 닫기(축제 밖 · 마을 밖) · 다시 센 점수 · 하루 2판 · 다음 날 · 짧은 판 · 가방이 찬 때 · 받지 않는 기록(빨리 감기 · 다른 판 · 이미 끝낸 판) · 칭호 · 순위 · 윷놀이
 --  ③ 날짜: 12월 30일 = 첫눈 축제 · 31일 0시 = 설날 대축제 · 2월 10일 끝 · 그 뒤 나흘은 상점만
 --  ④ 상점 둘: 「설날 장터」는 엽전을 낸다(눈꽃은 그대로) · 둘째 축제 전에는 사지 못한다
---  ⑤ 모두 함께 달집 · 엽전 사냥터 · 설날 주간 2배 · 여정 「설날 나들이」 · 저장하고 되살리기
+--  ⑤ 모두 함께 달집 · 엽전 사냥터 · 설날 주간 2배 · 「설날 여정」의 첫 장 · 저장하고 되살리기
 --  ⑥ 설 연휴 선물(2월 6 ~ 9일): 빠진 날도 뒤에 받는다 · 계정에 한 번 · 공짜 보상은 교환할 수 없다
 local Folk = req("ReplicatedStorage/shared/lune/sim/folk")
 local Seolday = req("ReplicatedStorage/shared/lune/sim/seolday")
@@ -20,7 +20,7 @@ local DAY = 86400
 local function at(y: number, m: number, d: number, h: number?): number -- 한국 시각
 	return Days.at({ y, m, d }, 9) + (h or 12) * 3600
 end
-local GAMES = { "jegi", "kite", "tuho", "neol" }
+local GAMES = { "jegi", "kite", "tuho" } -- (널뛰기는 2026-12-30 S916에 뺐다)
 
 -- ---------- ① 셈 ----------
 local q = 777
@@ -47,7 +47,9 @@ local function play(id: string, seed: number, skill: number, maxT: number?)
 	end
 	return st, log
 end
-eq(#D.games, 4, "민속놀이 넷")
+eq(#D.games, 3, "민속놀이 셋(널뛰기 없음)")
+expect(Folk.DEF.neol == nil and not Folk.valid("neol", {}, 10) and W.how.neol == nil, "널뛰기는 어디에도 없다")
+eq(Folk.unpack({ d = 5, n = { neol = 2, jegi = 1 }, f = { neol = 9 }, s = { neol = 300 } }).s.neol, nil, "널뛰기의 옛 기록은 버린다")
 for _, id in GAMES do
 	local def = Folk.DEF[id]
 	local good, bad, n = 0, 0, 12
@@ -92,14 +94,68 @@ do
 	end
 	expect(cutAll == 0, ("연날리기: 실수 없는 손이 40초 전에 끝나는 판 %d개(씨앗 40개)"):format(cutAll))
 end
--- 널뛰기: 달에 닿을 수 있다 · 닿으면 칭호
+-- 보이는 대로 맞는다(2026-12-30 S916 사용자 "판정이랑 보이는거 직관적이여야하고")
 do
-	local moon = 0
-	for k = 1, 20 do
-		local st = play("neol", 51 * k, 2)
-		moon += if st.over == "moon" then 1 else 0
+	-- 투호: 떼는 순간 보이던 자리(Folk.tuhoLand)에 떨어지고, 그때의 색(tuhoKind)대로 점수가 된다 · 던지면 항아리가 멈춘다
+	for k = 1, 60 do
+		local st = Folk.new("tuho", 100 + k * 13)
+		while st.shot < (k % 10) + 1 and not st.over do -- (여러 번째 화살 — 일곱째부터 항아리가 움직인다)
+			Folk.tick(st, Folk.pilot(st, {}))
+		end
+		local wait = 20 + (k * 7) % 90
+		Folk.tick(st, { 1 })
+		for _ = 1, wait do
+			Folk.tick(st, {})
+		end
+		local dist0, moving = st.dist, st.moving
+		local land = Folk.tuhoLand(st)
+		Folk.tick(st, { 2 })
+		eq(st.phase, "fly", "투호: 떼면 던진다")
+		expect(math.abs(st.range - land) < 1e-9, "투호: 보이던 자리로 날아간다")
+		local d1 = st.dist
+		expect(math.abs(d1 - dist0) <= 1, "투호: 떼는 셈에 항아리가 뛰지 않는다")
+		local kind = Folk.tuhoKind(land - d1)
+		while st.phase == "fly" do
+			Folk.tick(st, {})
+		end
+		eq(st.dist, d1, "투호: 날아가는 동안 항아리는 멈춰 있다")
+		eq(st.kind, kind, ("투호: 떼던 순간의 색대로 된다(%s · 움직이는 항아리 %s)"):format(kind, tostring(moving)))
 	end
-	expect(moon >= 15, ("널뛰기: 잘하는 손은 달에 닿는다(%d/20)"):format(moon))
+	expect(Folk.DEF.tuho.pts.mouth > Folk.DEF.tuho.pts.ear and Folk.tuhoKind(0) == "mouth", "투호: 한가운데가 귀보다 점수가 높다")
+	-- 제기차기: 고리는 닿는 셈에 딱 과녁이 되고 · 그때의 색 = 누르면 나오는 것
+	for k = 1, 60 do
+		local st = Folk.new("jegi", 7 + k * 31)
+		st.ev = {}
+		local off = (k % 31) - 15
+		while st.pause > 0 or st.f < st.n + off do
+			Folk.tick(st, {})
+			if st.over then
+				break
+			end
+			if st.k == 0 and st.lives < Folk.DEF.jegi.lives then
+				break
+			end
+		end
+		if st.lives == Folk.DEF.jegi.lives and st.f == st.n + off then
+			local kind = Folk.jegiNow(st)
+			local ring = Folk.jegiRing(st)
+			expect(ring ~= nil and math.abs(ring * Folk.DEF.jegi.ring + off) < 1e-6, "제기: 고리의 크기 = 닿기까지 남은 셈")
+			table.clear(st.ev)
+			Folk.tick(st, { if st.side < 0 then 3 else 4 })
+			local e = st.ev[1]
+			eq(if e and e.k == "kick" then e.a else nil, kind, ("제기: 보이는 색대로 된다(%d셈 어긋남)"):format(off))
+		end
+	end
+	-- 연: 맞는 자리는 보이는 몸통보다 크지 않다(그림 22 x 20 — 꼬리 빼고)
+	expect(Folk.DEF.kite.body[1] <= 18 and Folk.DEF.kite.body[2] <= 20, "연: 맞는 자리가 그림보다 크지 않다")
+end
+-- 여정의 「한 판에 n점」은 보통 손이 닿는 수다(어긋남 5셈쯤의 손 열두 판 가운데 반 넘게)
+for _, id in GAMES do
+	local def, hit = Folk.DEF[id], 0
+	for k = 1, 12 do
+		hit += if Folk.score(play(id, 4000 + k * 91, 4)) >= def.master then 1 else 0
+	end
+	expect(hit >= 6, ("%s: 여정의 %d점에 보통 손이 열두 판에 %d번 닿는다"):format(id, def.master, hit))
 end
 -- 틀린 기록
 expect(not Folk.valid("jegi", { 9, 8 }, 100), "차례가 거꾸로인 기록 · 없는 누름 = 거절")
@@ -216,7 +272,7 @@ do -- 받지 않는 판
 	eq(Folk.today(s.acct.wn, "kite", NOW), 0, "가방이 찬 판은 하루의 판을 돌려준다")
 	s.full = false
 	expect(round(s, "kite", 0).res.coin > 0, "자리를 비우면 그날 다시 받는다")
-	local g = on(s, "start", "neol")
+	local g = on(s, "start", "tuho")
 	FG.left(s)
 	expect(g.ok and not on(s, "end", { id = g.id, n = 600, log = {} }).ok, "게임을 끄면 놀던 판은 버린다")
 end
@@ -229,12 +285,12 @@ do -- 순위 · 이름
 	local v2 = on({ player = { UserId = 11 }, name = "P1", acct = a.acct }, "view", "jegi").view
 	expect(v2.board.place and v2.board.place >= 2, "논 사람은 제 자리를 본다")
 end
-do -- 칭호(점수 · 달)
+do -- 칭호(점수)
 	local want = {}
 	for _, t in titled do
 		want[(t:gsub("^%d+:", ""))] = true
 	end
-	expect(want.fkneol, "널뛰기로 달에 닿으면 칭호 「달을 만진 사람」")
+expect(want.fkneol == nil, "널뛰기의 칭호는 없다")
 	for _, g in D.games do
 		expect(Winter.DATA ~= nil and g.title.id ~= nil, "칭호 " .. g.title.id)
 	end
@@ -323,18 +379,17 @@ do
 	eq(v.phases[2].total, g[1], "달집의 합")
 	eq(v.phases[1].total, 0, "눈사람의 합은 따로")
 	More.total, More.total2 = keepA, keepB
-	-- 여정 「설날 나들이」: 놀이 다섯 + 모두 합쳐 20판
+	-- 「설날 여정」(2026-12-30 S916): 첫 장 = 놀이 셋 + 윷놀이 한 판씩(자세히는 시험 356)
 	local ch = nil
 	for _, c in Winter.JOURNEY.chapters do
-		if c.phase == 2 then
+		if c.phase == 2 and not ch then
 			ch = c
 		end
 	end
-	expect(ch ~= nil and #ch.missions == 6, "여정의 새 장 — 미션 여섯")
+	expect(ch ~= nil and ch.id == "s1" and #ch.missions == 4, "설날 여정 1장 — 미션 넷")
 	local wn = acct.wn
 	eq(#Winter.journeyMark(wn, "folk", "jegi", nil, nil, nil, at(2026, 12, 20)), 0, "첫눈 축제 때는 세지 않는다")
 	eq(#Winter.journeyMark(wn, "folk", "jegi", nil, nil, nil, at(2027, 1, 10)), 1, "제기차기 한 판 → 미션 하나")
-	eq(#Winter.journeyMark(wn, "folkn", nil, nil, 19, 20, at(2027, 1, 10)), 1, "모두 합쳐 20판째 → 미션 하나")
 	-- 저장하고 되살리기: 엽전을 받은 판 · 최고 기록 · 설 연휴의 받은 것
 	local p = person(60, "Save")
 	NOW = at(2027, 2, 7)
@@ -359,7 +414,7 @@ do
 	eq(Seolday.ready(wn, at(2027, 2, 9, 23)), 4, "마지막 날에는 빠진 날의 것까지 넷")
 	local n = Seolday.claim(wn, acct, h, at(2027, 2, 7), 1)
 	eq(n, 2, "설날에 받으면 둘(까치 설날 · 설날)")
-	expect(Bag.count(h, YEOP) == 1000, "엽전 300 + 700 = 1000개")
+	expect(Bag.count(h, YEOP) == 1500, "엽전 500 + 1000 = 1500개")
 	local _, why = Seolday.claim(wn, acct, h, at(2027, 2, 7), 1)
 	eq(why, "none", "한 번 더 누르면 받을 것이 없다")
 	eq(Seolday.claim(wn, acct, h, at(2027, 2, 9), 1), 2, "남은 둘은 9일에")

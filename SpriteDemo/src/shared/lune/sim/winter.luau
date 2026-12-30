@@ -103,6 +103,7 @@ end
 -- ---------- 계정의 표 ----------
 local COUNTS = { "daily", "rift", "dungeon", "boss", "kill", "folk" } -- (collect = 눈꽃 모으기는 2026-11-30에 뺐다)
 Winter.COUNTS = COUNTS
+local SUMS = { "daily", "rift", "dungeon", "boss", "kill", "folk", "yut", "hunt" } -- 설날 여정이 합쳐 세는 일(2026-12-30 S916 — 둘째 축제 동안만)
 local STEPS_MAX = D.pass.steps * D.pass.per
 -- 둘째 재화 「엽전」(2026-12-23 S846 「설날 대축제」 — 공방 winter.js event.coin2)
 Winter.COIN2 = D.coin2 and D.coin2.id
@@ -120,10 +121,10 @@ function Winter.new()
 		id = D.id,
 		burn = false,
 		burnGot = {},
-		hunt = { wk = -1, kills = 0, got = 0, all = 0 },
+		hunt = { wk = -1, kills = 0, got = 0, all = 0, all2 = 0 }, -- (all2 = 둘째 축제에 치운 수 — 「설날 사냥 버프」의 누적 · 2026-12-30 S916)
 		shop = {},
 		pass = nil :: any, -- (아래에서 t.p[1]을 가리킨다)
-		jr = { done = {}, got = {}, gift = {}, seen = {} }, -- 눈꽃 여정(2026-11-27): 다 한 미션 · 받은 미션 · 받은 장 보상 · 캐릭터마다 이벤트에서 처음 본 { l = 레벨 · j = 차수 · a = 각성기 }
+		jr = { done = {}, got = {}, gift = {}, seen = {}, n = {} }, -- n = 둘째 축제 동안 한 일의 합(설날 여정의 sum 미션 — 2026-12-30 S916) · 눈꽃 여정(2026-11-27): 다 한 미션 · 받은 미션 · 받은 장 보상 · 캐릭터마다 이벤트에서 처음 본 { l = 레벨 · j = 차수 · a = 각성기 }
 		snow = 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau · 칭호 「눈싸움 대장」)
 		xm = { got = {} }, -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
 		mo = More.new(), -- 겨울 내내(2026-12-01 — sim/winterMore.luau)
@@ -222,11 +223,11 @@ function Winter.pack(t)
 		id = t.id,
 		burn = t.burn,
 		burnGot = got,
-		hunt = { wk = t.hunt.wk, kills = t.hunt.kills, got = t.hunt.got, all = t.hunt.all },
+		hunt = { wk = t.hunt.wk, kills = t.hunt.kills, got = t.hunt.got, all = t.hunt.all, all2 = t.hunt.all2 },
 		shop = shop,
 		pass = packPass(t.p[1]), -- 1차의 기록(그 전의 이름 그대로)
 		pass2 = if t.p[2] then packPass(t.p[2]) else nil, -- 2차의 기록(2026-12-01 밤)
-		jr = { done = idList(t.jr.done, MISSION), got = idList(t.jr.got, MISSION), gift = idList(t.jr.gift, CHAPTER), seen = seen },
+		jr = { done = idList(t.jr.done, MISSION), got = idList(t.jr.got, MISSION), gift = idList(t.jr.gift, CHAPTER), seen = seen, n = table.clone(t.jr.n) },
 		snow = t.snow or 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau)
 		xm = require(script.Parent.xmas).pack(t.xm), -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
 		sr = require(script.Parent.santa).pack(t.sr), -- 산타 레이드(2026-12-02 — sim/santa.luau: 그날 받은 수 · 쓰러뜨린 수 · 썰매)
@@ -271,6 +272,7 @@ function Winter.unpack(v: any)
 		t.hunt.kills = if whole(hunt.kills, 0, D.hunt.steps * D.hunt.perStep) then hunt.kills else 0
 		t.hunt.got = if whole(hunt.got, 0, D.hunt.steps) then hunt.got else 0
 		t.hunt.all = if whole(hunt.all, 0, 1e5) then hunt.all else 0
+		t.hunt.all2 = if whole(hunt.all2, 0, 1e5) then hunt.all2 else 0
 	end
 	if typeof(v.shop) == "table" then
 		for id, e in v.shop do
@@ -324,6 +326,13 @@ function Winter.unpack(v: any)
 		for id in t.jr.got do
 			t.jr.done[id] = true -- (받은 것은 다 한 것)
 		end
+		if typeof(jr.n) == "table" then
+			for _, k in SUMS do
+				if whole(jr.n[k], 1, 1e9) then
+					t.jr.n[k] = jr.n[k]
+				end
+			end
+		end
 		if typeof(jr.seen) == "table" then
 			local n = 0
 			for _, e in jr.seen do
@@ -370,6 +379,12 @@ local function lookOf(k: string, id: string)
 		return Cash.BUBBLE[id]
 	elseif k == "ntag" then
 		return Cash.NTAG[id]
+	elseif k == "chair" then -- (의자 · 무기 스킨 · 뿔 염색 — 2026-12-30 S916 「설날 대축제」의 보상)
+		return Cash.CHAIR[id]
+	elseif k == "wskin" then
+		return Cash.WSKIN[id]
+	elseif k == "horn" then
+		return Cash.HORN[id]
 	end
 	return nil
 end
@@ -380,15 +395,25 @@ local function lookIcon(k: string, id: string): string?
 		local q = lookOf(k, id)
 		return q and q.icon
 	end
+	if k == "chair" then
+		local q = lookOf(k, id)
+		return (q and q.icon) or id
+	elseif k == "wskin" or k == "horn" then
+		return id -- (저마다 제 아이콘)
+	end
 	return if k == "bubble" then "bm_bubblebox" elseif k == "ntag" then "bm_ntagbox" else nil
 end
 -- 꾸밈을 계정에(c = acct.bm): 가진 것으로 적고, 낀 것이 없으면 바로 낀다(뽑기 상자 Cash와 같은 셈)
-local LOOK_SET = { dskin = { "dskins", "dskin" }, bubble = { "bubbles", "bubble" }, ntag = { "ntags", "ntag" } }
+--  (의자는 낄 것이 없다 · 무기 스킨 · 염색은 캐릭터마다 끼는 것이라 가방 「캐시」 탭에서 장착한다 — 2026-12-30 S916)
+local LOOK_SET = { dskin = { "dskins", "dskin" }, bubble = { "bubbles", "bubble" }, ntag = { "ntags", "ntag" }, chair = { "chairs" }, wskin = { "wskins" }, horn = { "horns" } }
 local function giveLook(c, k: string, id: string)
 	local s = LOOK_SET[k]
-	if c and s and c[s[1]] then
+	if c and s then
+		c[s[1]] = c[s[1]] or {}
 		c[s[1]][id] = true
-		c[s[2]] = c[s[2]] or id
+		if s[2] then
+			c[s[2]] = c[s[2]] or id
+		end
 	end
 end
 Winter.giveLook = giveLook
@@ -607,12 +632,17 @@ function Winter.huntReady(t, at: number?): number
 	roll(t, now)
 	return math.max(0, math.min(D.hunt.steps, math.floor(t.hunt.kills / D.hunt.perStep)) - t.hunt.got)
 end
--- 받은 「치우기」의 누적(all)으로 열린 사냥 버프 { xp = %, dust = %, boss = % }(같은 것은 큰 값 하나)
-function Winter.buffAt(all: number)
-	local out = { xp = 0, dust = 0, boss = 0 }
-	for _, b in D.hunt.buffs do
-		if all >= b.at then
-			for _, k in { "xp", "dust", "boss" } do
+-- 받은 「치우기」의 누적으로 열린 사냥 버프 { xp = %, dust = %, boss = %, money = %, drop = %, mob = % }(같은 것은 큰 값 하나).
+--  all = 이벤트 내내의 누적(첫눈 축제의 버프 넷) · all2 = 둘째 축제에 치운 수(2026-12-30 S916 「설날 사냥 버프」 — hunt.p2.buffs: 새로 0번부터 · 첫눈 버프에 더해진다)
+local BUFF_KEYS = { "xp", "dust", "boss", "money", "drop", "mob" }
+local function best(list, n: number)
+	local out = {}
+	for _, k in BUFF_KEYS do
+		out[k] = 0
+	end
+	for _, b in list do
+		if n >= b.at then
+			for _, k in BUFF_KEYS do
 				if b[k] and b[k] > out[k] then
 					out[k] = b[k]
 				end
@@ -621,8 +651,25 @@ function Winter.buffAt(all: number)
 	end
 	return out
 end
--- 「치우기」: 받을 수 있는 것을 모두 → 받은 눈꽃(없으면 nil) · 까닭("off" · "none" · 가방) · 이번에 새로 열린 버프들(설계의 줄)
-function Winter.huntClaim(t, acct, h, at: number?, band: number?): (number?, string?, { any })
+local P2 = D.hunt.p2
+function Winter.buffAt(all: number, all2: number?)
+	local out = best(D.hunt.buffs, all)
+	if P2 and (all2 or 0) > 0 then
+		for k, v in best(P2.buffs, all2 or 0) do
+			out[k] += v
+		end
+	end
+	return out
+end
+-- 지금 축제의 버프 사다리(목록 · 누적) — 화면이 그린다
+function Winter.buffLine(hunt, phase: number)
+	if P2 and phase >= 2 then
+		return P2.buffs, hunt.all2 or 0
+	end
+	return D.hunt.buffs, hunt.all
+end
+-- 「치우기」: 받을 수 있는 것을 모두 → 받은 눈꽃(없으면 nil) · 까닭("off" · "none" · 가방) · 이번에 새로 열린 버프들(설계의 줄) · 받은 엽전(둘째 축제)
+function Winter.huntClaim(t, acct, h, at: number?, band: number?): (number?, string?, { any }, number?)
 	at = at or Winter.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
 	local now = at or Winter.clock()
 	local opened = {}
@@ -638,11 +685,16 @@ function Winter.huntClaim(t, acct, h, at: number?, band: number?): (number?, str
 	if D.hunt.item then -- 한 번마다 경험치 쿠폰(2026-11-30 — 뺀 눈꽃 모으기가 주던 것을 옮겼다)
 		table.insert(list, { k = "item", id = D.hunt.item.id, n = D.hunt.item.n * k })
 	end
+	local two = P2 ~= nil and Winter.phaseOf(now) >= 2 -- 「설날 대축제」: 엽전도 · 새 누적(2026-12-30 S916)
+	local yeop = if two then k * P2.coin2 * More.yeopMul(now) else 0
+	if yeop > 0 then
+		table.insert(list, { k = "item", id = Winter.COIN2, n = yeop })
+	end
 	local ok, why = Winter.give(acct, h, list, band)
 	if not ok then
 		return nil, why or "full", opened
 	end
-	local before = t.hunt.all
+	local before, before2 = t.hunt.all, t.hunt.all2
 	t.hunt.got += k
 	t.hunt.all += k
 	for _, b in D.hunt.buffs do
@@ -650,7 +702,16 @@ function Winter.huntClaim(t, acct, h, at: number?, band: number?): (number?, str
 			table.insert(opened, b)
 		end
 	end
-	return coin, nil, opened
+	if two then
+		t.hunt.all2 += k
+		for _, b in P2.buffs do
+			if before2 < b.at and t.hunt.all2 >= b.at then
+				table.insert(opened, b)
+			end
+		end
+		Winter.sum(t, "hunt", k, now)
+	end
+	return coin, nil, opened, yeop
 end
 -- 버프 한 줄의 글 「사냥 경험치 +5%」
 function Winter.buffText(b): string
@@ -659,27 +720,38 @@ function Winter.buffText(b): string
 		return Format.fill(W.buffXp, { n = b.xp })
 	elseif b.dust then
 		return Format.fill(W.buffDust, { n = b.dust })
+	elseif b.money then
+		return Format.fill(W.buffMoney, { n = b.money })
+	elseif b.drop then
+		return Format.fill(W.buffDrop, { n = b.drop })
+	elseif b.mob then
+		return Format.fill(W.buffMob, { n = b.mob })
 	end
 	return Format.fill(W.buffBoss, { n = b.boss or 0 })
 end
 
 -- 영웅에게 붙이는 덤(저장하지 않는다 — 서버가 들어올 때 · 받을 때 · 가끔 다시 붙인다): 이벤트 동안이 아니면 모두 지운다
 --  h.wnXp = 사냥 경험치의 덤(0.05 = +5% — sim/cash.luau의 Cash.expMul이 더한다: 눈 치우기의 버프 + 프리미엄) · h.wnDust = 몬스터의 달가루(1.1 = +10%) ·
---  h.wnBoss = 보스에게 주는 피해(1.05 = +5% — sim/room.luau의 Room:bossMul) · h.burn = 버닝의 표
+--  h.wnBoss = 보스에게 주는 피해(1.05 = +5% — sim/room.luau의 Room:bossMul) · h.burn = 버닝의 표 ·
+--  「설날 사냥 버프」(2026-12-30 S916): h.wnMoney = 몬스터의 달돈(1.1 — Room:dropFor) · h.wnDrop = 드롭률의 덤(0.1 — Cash.dropMul) · h.wnMob = 보스가 아닌 몬스터에게 주는 피해(1.1 — Room:bossMul)
 function Winter.apply(t, h, cid: any, at: number?)
 	at = at or Winter.nowOf(t) -- (관리자의 미리 보기 날짜 — t.shift · 2026-11-24 밤)
 	if not t or not Winter.on(at) then
 		h.wnXp, h.wnDust, h.wnBoss, h.burn = nil, nil, nil, nil
+		h.wnMoney, h.wnDrop, h.wnMob = nil, nil, nil
 		return
 	end
 	point(t, Winter.phaseOf(at)) -- 지금의 장(프리미엄의 덤은 그 장의 기간에만)
-	local b = Winter.buffAt(t.hunt.all)
+	local b = Winter.buffAt(t.hunt.all, t.hunt.all2)
 	local tb = More.bonus(at or Winter.clock()) -- 주간 테마의 덤(2026-12-01 — 그 주 동안만)
 	local xp = b.xp + (if t.pass.prem then passDef(t).premium.xp else 0) + (tb.xp or 0) -- (프리미엄의 덤 = 지금 장의 프리미엄을 샀을 때 — 그 장의 기간에만)
 	local dust, boss = b.dust + (tb.dust or 0), b.boss + (tb.boss or 0)
 	h.wnXp = if xp > 0 then xp / 100 else nil
 	h.wnDust = if dust > 0 then 1 + dust / 100 else nil
 	h.wnBoss = if boss > 0 then 1 + boss / 100 else nil
+	h.wnMoney = if b.money > 0 then 1 + b.money / 100 else nil
+	h.wnDrop = if b.drop > 0 then b.drop / 100 else nil
+	h.wnMob = if b.mob > 0 then 1 + b.mob / 100 else nil
 	h.burn = Winter.burnOf(t, cid, at)
 end
 
@@ -763,6 +835,7 @@ function Winter.grantAll(acct, h, extra: any): (number, number, number)
 			end
 		end
 		for _, r in all.looks do
+			c[LOOK_SET[r.k][1]] = c[LOOK_SET[r.k][1]] or {}
 			local s = LOOK_SET[r.k]
 			if c[s[1]] and not c[s[1]][r.id] then
 				giveLook(c, r.k, r.id)
@@ -948,6 +1021,7 @@ function Winter.count(t, what: string, n: number, at: number?): number
 	end
 	roll(t, now)
 	More.count(t.mo, what, n, now) -- 주간 테마의 미션(2026-12-01)
+	Winter.sum(t, what, n, now) -- 설날 여정의 합(2026-12-30 S916)
 	local p = t.pass
 	p.c[what] = math.min(1e7, (p.c[what] or 0) + n)
 	local sum = Winter.weekPoints(p.c, t.passN)
@@ -958,6 +1032,12 @@ function Winter.count(t, what: string, n: number, at: number?): number
 	p.wp = sum
 	p.pts += gain
 	return gain
+end
+-- 설날 여정의 합에 더한다(둘째 축제 동안만 — 그 전에 한 것은 세지 않는다: 「새로 시작」 · 2026-12-30 S916)
+function Winter.sum(t, what: string, n: number, at: number?)
+	if t and t.jr and table.find(SUMS, what) and Winter.phaseOf(at or Winter.nowOf(t)) >= 2 then
+		t.jr.n[what] = math.min(1e9, (t.jr.n[what] or 0) + n)
+	end
 end
 -- 받을 수 있는 칸의 수(무료 줄 · 프리미엄 줄 — 프리미엄이 아니면 그 줄은 0)
 function Winter.passReady(t, at: number?): (number, number)
@@ -1088,6 +1168,11 @@ end
 -- ---------- ④ 눈꽃 여정(2026-11-27) ----------
 --  사용자: "겨울이벤트 보상도 어느정도 플레이했을때 어떤보스를깼을때, 어떤던전을 깼을때 이 게임을 자연스럽게 알아가면서 보상을획득해서 재미를붙여야해"
 --  계정에 한 번씩 · 이벤트 동안 한 일만 센다. 다 한 미션은 창의 「받기」로(앞에서부터 받을 수 있는 것을 모두) · 한 장의 미션을 모두 받으면 그 장의 보상도.
+-- 그 미션이 어느 축제의 여정인가(1 = 눈꽃 여정 · 2 = 설날 여정 — 2026-12-30 S916)
+function Winter.missionPhase(id: any): number
+	local e = MISSION[id]
+	return (e and e.ch.phase) or 1
+end
 -- 그 일이 미션을 채우는가(k = 미션의 종류 · id = 그 토벌 · 던전 · 보스 · 지역 · mode = 보스의 난이도 · from → to = 레벨 · 차수가 오른 폭)
 local DUNGEON_ORDER = nil
 local function dungeonOrder(id: any): number
@@ -1116,6 +1201,32 @@ local function fits(m, k: string, id: any, mode: any, from: number?, to: number?
 	return true -- daily · guild · awaken
 end
 
+-- 설날 여정의 미션이 지금 얼마나 찼나(sum = 축제 동안의 합 · score = 그 놀이의 가장 높은 점수 — 2026-12-30 S916) → 지금 · 채울 수(다른 갈래면 nil)
+function Winter.missionHave(t, m): (number?, number?)
+	if m.k == "sum" then
+		return math.min(m.n, t.jr.n[m.what] or 0), m.n
+	elseif m.k == "score" then
+		return math.min(m.n, require(script.Parent.folk).rec(t).s[m.id2] or 0), m.n
+	end
+	return nil, nil
+end
+-- 합 · 점수의 미션 가운데 새로 찬 것을 다 한 것으로 적는다
+local function sweep(t, at: number, out)
+	for _, ch in JOURNEY.chapters do
+		if ch.phase and Winter.shown(ch, at) then
+			for _, m in ch.missions do
+				if not t.jr.done[m.id] then
+					local have, need = Winter.missionHave(t, m)
+					if have and need and have >= need then
+						t.jr.done[m.id] = true
+						table.insert(out, m)
+					end
+				end
+			end
+		end
+	end
+end
+
 -- 한 일을 적는다 → 새로 다 한 미션들(알림에 쓴다)
 function Winter.journeyMark(t, k: string, id: any, mode: any, from: number?, to: number?, at: number?): { any }
 	local out = {}
@@ -1131,6 +1242,7 @@ function Winter.journeyMark(t, k: string, id: any, mode: any, from: number?, to:
 			end
 		end
 	end
+	sweep(t, at, out)
 	return out
 end
 
@@ -1168,12 +1280,29 @@ function Winter.journeyTick(t, cid: any, info, at: number?): { any }
 	if info.region then
 		add(Winter.journeyMark(t, "visit", info.region, nil, nil, nil, at))
 	end
+	sweep(t, at, out)
 	-- 조건이 같은 미션(same — 2026-12-04 5장의 「용암 거인」을 노말로 완화: 4장의 「레이드 「용암 거인」」을 이미 했으면 이것도 다 한 것 · 그 전에 잡은 것도 센다)
 	for _, ch in JOURNEY.chapters do
 		for _, m in ch.missions do
 			if m.same and not t.jr.done[m.id] and t.jr.done[m.same] then
 				t.jr.done[m.id] = true
 				table.insert(out, m)
+			end
+		end
+	end
+	return out
+end
+
+-- 화면에 보낼 것: 설날 여정의 미션마다 지금까지의 수 { [미션] = 수 }(아직 다 하지 않은 것만)
+function Winter.missionHaves(t, at: number): { [string]: number }
+	local out = {}
+	for _, ch in JOURNEY.chapters do
+		if ch.phase and Winter.shown(ch, at) then
+			for _, m in ch.missions do
+				local have = Winter.missionHave(t, m)
+				if have and not t.jr.done[m.id] then
+					out[m.id] = have
+				end
 			end
 		end
 	end
@@ -1190,14 +1319,17 @@ local function chapterAll(t, ch): boolean
 	return true
 end
 
--- 받을 수 있는 것의 수(다 하고 아직 받지 않은 미션 + 미션을 모두 받고 아직 받지 않은 장 보상)
-function Winter.journeyReady(t, at: number?): number
+-- 받을 수 있는 것의 수(다 하고 아직 받지 않은 미션 + 미션을 모두 받고 아직 받지 않은 장 보상) · phase = 그 축제의 여정만(1 = 눈꽃 여정 · 2 = 설날 여정 — 없으면 모두: 2026-12-30 S916)
+function Winter.journeyReady(t, at: number?, phase: number?): number
 	at = at or Winter.nowOf(t)
 	if not t or not t.jr or not Winter.on(at) then
 		return 0
 	end
 	local n = 0
 	for _, ch in JOURNEY.chapters do
+		if phase and (ch.phase or 1) ~= phase then
+			continue
+		end
 		local all = true
 		for _, m in ch.missions do
 			if t.jr.done[m.id] and not t.jr.got[m.id] then
@@ -1361,10 +1493,10 @@ function Winter.view(t, acct, cid: any, at: number?)
 		burnName = burnName,
 		burnLv = burnLv,
 		burnGot = got,
-		hunt = { kills = t.hunt.kills, got = t.hunt.got, all = t.hunt.all, ready = Winter.huntReady(t, now) },
+		hunt = { kills = t.hunt.kills, got = t.hunt.got, all = t.hunt.all, all2 = t.hunt.all2, ready = Winter.huntReady(t, now) },
 		shop = shop,
 		pass = passes[curPass], passes = passes, passNow = curPass, -- 지금 장의 것(그 전의 이름 그대로) · 장마다의 것 · 지금의 장(2026-12-01 밤 — freeX · paidX = 띄엄띄엄 받은 단계)
-		jr = { done = idList(t.jr.done, MISSION), got = idList(t.jr.got, MISSION), gift = idList(t.jr.gift, CHAPTER), ready = Winter.journeyReady(t, now) }, -- 눈꽃 여정(2026-11-27)
+		jr = { done = idList(t.jr.done, MISSION), got = idList(t.jr.got, MISSION), gift = idList(t.jr.gift, CHAPTER), ready = Winter.journeyReady(t, now), ready1 = Winter.journeyReady(t, now, 1), ready2 = Winter.journeyReady(t, now, 2), have = Winter.missionHaves(t, now) }, -- 눈꽃 여정(2026-11-27) · 설날 여정(have = 미션마다 지금까지의 수 — 2026-12-30 S916)
 		more = More.view(t.mo, t, now), -- 겨울 내내(2026-12-01)
 		phase = Winter.phaseOf(now), -- 지금의 축제(1 = 첫눈 축제 · 2 = 설날 대축제 — 창이 탭 · 상점 · 여정의 장을 고른다: 2026-12-23 S846)
 		next = Winter.nextWeek(now),

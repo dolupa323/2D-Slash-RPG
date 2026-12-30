@@ -25,7 +25,7 @@ closeAll()
 -- ---------- ① 자료 ----------
 local LEG, LIFT = {}, nil
 for _, q in CH.list do
-	if q.grade == "legendary" or (q.grade == "unique" and not q.board) then
+	if q.grade == "legendary" or (q.grade == "unique" and not q.board and q.free ~= "seol") then -- (설날의 「떡국 밥상」은 그림 안에서 김이 피어오른다 — S916)
 		table.insert(LEG, q)
 		expect(q.fx ~= nil, q.name .. ": 이펙트가 있다")
 		local char = CHARS[q.fx or ""]

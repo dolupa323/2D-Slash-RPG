@@ -1,5 +1,7 @@
--- 민속놀이 넷의 셈 — 제기차기 · 연날리기 · 투호 · 널뛰기(2026-12-23 S846 「설날 대축제」 · 공방 js/lune/design/seol.js SEOL.folk).
+-- 민속놀이 셋의 셈 — 제기차기 · 연날리기 · 투호(2026-12-23 S846 「설날 대축제」 · 공방 js/lune/design/seol.js SEOL.folk).
 --  사용자: "1~2월 오로라 이벤트로 되어있는거 설날대축제로 바꾸고 이벤트 풍성하게 겨울이벤트처럼 만들어 미니게임도 만들고 윷놀이같은거나 민속놀이들"
+--  2026-12-30 S916 사용자 "설날이벤트는 미니게임들 다 개선해야한다 / 판정이랑 보이는거 직관적이여야하고 … 널뛰기는 삭제하고": 널뛰기를 뺐다 · 제기의 공중 방향 바뀜 · 투호의 바람을 없앴다(보이는 것과 다르게 갔다) ·
+--   투호는 떨어질 자리가 보인다(Folk.tuhoLand) · 뒤로 갈수록 빨라지고 일곱째부터 항아리가 움직인다. 수 = 공방 design/seol.js
 --  셈만 한다(화면을 모른다 — 서버 server/lune/modules/folkGame.luau · 화면 client/lune/folkView.luau · 시험 304가 같이 쓴다).
 --  눈길 질주(sim/race.luau)와 같은 틀: 서버가 준 씨앗으로 시작해 1초에 hz번 셈한다(Folk.tick). 화면은 몇 번째 셈에 무엇을 눌렀는지 적어 두었다가 끝에 보내고(Folk.encode),
 --   서버는 같은 씨앗 · 같은 기록으로 처음부터 다시 셈해(Folk.run) 점수를 정한다 → 셈은 + - * / 와 floor만 쓴다(어느 기기에서나 같은 수).
@@ -17,7 +19,6 @@ Folk.COIN = SD.coin.id
 local HZ = D.hz
 local DT = 1 / HZ
 Folk.HZ, Folk.DT = HZ, DT
-local G = D.ground
 
 local DEF = {}
 for _, g in D.games do
@@ -58,7 +59,6 @@ local J = DEF.jegi
 local function jegiLaunch(st, from: number)
 	st.from = from
 	st.side = if rnd(st) < 0.5 then -1 else 1
-	st.bend = st.k >= J.bend.from and rnd(st) < J.bend.odds -- (공중에서 방향이 바뀐다 — 반까지는 반대쪽으로 가는 듯)
 	local h = clamp(st.k / 60, 0, 1)
 	st.n = math.floor(math.max(J.fly.to, J.fly.from - st.k * J.fly.step) + (if st.slow then 14 else 0))
 	st.h = lerp(J.high[2], J.high[1], h)
@@ -81,14 +81,18 @@ end
 -- 제기의 자리(발에서 잰 가로 x · 땅에서 잰 높이 y)
 function Folk.jegiAt(st): (number, number)
 	local u = clamp(st.f / st.n, 0, 1.4)
-	local x0, x1 = st.from * J.side, st.side * J.side
-	local x
-	if st.bend then
-		x = if u < 0.5 then lerp(x0, -x1 * 1.6, u) else lerp(lerp(x0, -x1 * 1.6, 0.5), x1, (u - 0.5) * 2)
-	else
-		x = lerp(x0, x1, u)
-	end
+	local x = lerp(st.from * J.side, st.side * J.side, u) -- (한쪽으로 곧게 — S916: 공중에서 꺾이던 것을 없앴다)
 	return x, J.foot + 4 * st.h * u * (1 - u)
+end
+-- 고리: 닿기까지 남은 몫(1 = 고리가 뜨기 시작 · 0 = 과녁에 딱 · 그 뒤 음수) — 화면이 그린다. 없으면 nil(아직 멀다)
+function Folk.jegiRing(st): number?
+	local left = st.n - st.f
+	return if st.pause > 0 or left > J.ring then nil else left / J.ring
+end
+-- 지금 누르면 무엇인가("perf" · "good" · "ok" · nil = 아직/늦었다)
+function Folk.jegiNow(st): string?
+	local off = math.abs(st.f - st.n)
+	return if st.pause > 0 then nil elseif off <= J.win.perf then "perf" elseif off <= J.win.good then "good" elseif off <= jegiOk(st) then "ok" else nil
 end
 TICK.jegi = function(st, codes)
 	st.legT += 1
@@ -194,8 +198,8 @@ local function kiteGrow(st)
 		free = if y > (K.top + K.bottom) / 2 then y - 34 else y + 38
 	elseif kind == "pole" then
 		local h = pick(st, K.pole.h[1], math.floor(lerp(K.pole.h[1] + 10, K.pole.h[2], hard)))
-		table.insert(st.obs, { k = "pole", x = at, y = G - h, w = K.pole.w, h = h })
-		free = G - h - 28
+		table.insert(st.obs, { k = "pole", x = at, y = K.ground - h, w = K.pole.w, h = h })
+		free = K.ground - h - 28
 	else
 		local h = pick(st, K.lamp.h[1], math.floor(lerp(K.lamp.h[1] + 10, K.lamp.h[2], hard)))
 		table.insert(st.obs, { k = "lamp", x = at, y = 0, w = K.lamp.w, h = h })
@@ -291,23 +295,25 @@ SCORE.kite = function(st)
 	return math.floor(st.dist / K.meter) + st.pts
 end
 PILOT.kite = function(st, mem)
-	-- 앞의 장애물 가운데 가장 가까운 것을 피할 높이로 간다(엽전이 있으면 그 높이)
+	-- 앞(120점)의 장애물에 모두 걸리지 않는 높이 가운데 지금 자리에서 가장 가까운 곳으로 간다(가까운 장애물일수록 크게 피한다)
 	local cx = st.dist + K.x
-	local want, near = 74, 1e9
-	for _, o in st.obs do
-		if o.x + o.w > cx - 8 and o.x - cx < 120 and o.x < near then
-			near = o.x
-			local mid = o.y + o.h / 2
-			if o.k == "pole" then
-				want = o.y - 22
-			elseif o.k == "lamp" then
-				want = o.h + 24
-			else
-				want = if mid > (K.top + K.bottom) / 2 then o.y - 22 else o.y + o.h + 22
+	local want, low = 74, 1e9
+	local pad = K.body[2] / 2 + 5
+	for y = K.top + 4, K.bottom - 8, 4 do
+		local cost = math.abs(y - st.y) + math.abs(y - 78) * 0.15
+		for _, o in st.obs do
+			local dx = o.x - cx
+			if dx + o.w > -12 and dx < 120 then
+				local over = math.min(y + pad - o.y, o.y + o.h - (y - pad)) -- (겹치는 깊이 — 0보다 크면 걸린다)
+				if over > 0 then
+					cost += 400 + over * 8 - math.max(0, dx) * 2
+				end
 			end
 		end
+		if cost < low then
+			want, low = y, cost
+		end
 	end
-	want = clamp(want, K.top + 6, K.bottom - 14)
 	local was = mem.on == true
 	local on = st.y + st.vy * 0.22 > want + (if was then -1 else 1) -- (한 번 누르면 조금 지나서 뗀다 — 셈마다 눌렀다 떼면 기록이 MAX_LOG를 넘었다)
 	mem.on = on
@@ -318,15 +324,17 @@ end
 --  ③ 투호: 누르고 있으면 힘(0 ~ 1 ~ 0 …)이 오르내린다 → 떼면 던진다. shot = 던진 화살의 수
 -- =====================================================================================================
 local T = DEF.tuho
+local function tri(t: number, half: number): number -- 0 → 1 → 0 …(half셈에 한 번 오른다)
+	local p = (t % (half * 2)) / half
+	return if p <= 1 then p else 2 - p
+end
 local function tuhoNext(st)
 	st.shot += 1
 	st.phase, st.pt = "aim", 0
-	st.dist = pick(st, T.dist[1], T.dist[2])
-	st.wind = 0
-	if st.shot >= T.wind.from then
-		local k = math.floor(T.wind.max / T.wind.step)
-		st.wind = pick(st, -k, k) * T.wind.step
-	end
+	st.base = pick(st, T.dist[1], T.dist[2])
+	st.dist = st.base
+	st.swing = math.floor(lerp(T.swing.from, T.swing.to, (st.shot - 1) / (T.throws - 1)))
+	st.moving = st.shot >= T.move.from -- 항아리가 움직이는 화살인가
 end
 NEW.tuho = function(st)
 	st.shot, st.streak, st.hits, st.ears = 0, 0, 0, 0
@@ -335,17 +343,28 @@ NEW.tuho = function(st)
 	tuhoNext(st)
 end
 -- 지금의 힘(0 ~ 1 — 세모꼴로 오르내린다)
-function Folk.tuhoPower(ct: number): number
-	local p = (ct % (T.swing * 2)) / T.swing
-	return if p <= 1 then p else 2 - p
+function Folk.tuhoPower(st, ct: number?): number
+	return tri(ct or st.ct, st.swing)
 end
--- 날아가는 화살의 자리(x0에서 잰 가로 · y) — u = 0 ~ 1
-function Folk.tuhoAt(st, u: number): (number, number)
-	return (st.range + st.wind * u) * u, lerp(T.handY, T.mouthY, u) - 4 * T.arc * u * (1 - u)
+-- 지금 떼면 떨어질 자리(x0에서 잰 가로 — 화면의 화살표 · 점선)
+function Folk.tuhoLand(st): number
+	return T.reach[1] + Folk.tuhoPower(st) * T.reach[2]
+end
+-- 날아가는 화살의 자리(x0에서 잰 가로 · y) — u = 0 ~ 1 · range = 떨어질 자리(없으면 던진 것)
+function Folk.tuhoAt(st, u: number, range: number?): (number, number)
+	return (range or st.range) * u, lerp(T.handY, T.mouthY, u) - 4 * T.arc * u * (1 - u)
+end
+-- 그 자리는 무엇인가("mouth" · "ear" · "miss")
+function Folk.tuhoKind(off: number): string
+	local a = math.abs(off)
+	return if a <= T.mouth then "mouth" elseif a <= T.ear then "ear" else "miss"
 end
 TICK.tuho = function(st, codes)
 	st.pt += 1
 	if st.phase == "aim" then
+		if st.moving then -- (던지면 멈춘다 — 보이는 그 자리에 떨어진다)
+			st.dist = clamp(st.base + (tri(st.pt + T.move.period / 2, T.move.period) * 2 - 1) * T.move.span, T.dist[1], T.dist[2])
+		end
 		for _, code in codes do
 			if code == 1 or code == 3 or code == 4 then
 				if not st.hold then
@@ -354,8 +373,8 @@ TICK.tuho = function(st, codes)
 			elseif st.hold and (code == 2 or code == 5 or code == 6) then
 				st.hold = false
 				if st.ct >= T.charge then
-					st.power = Folk.tuhoPower(st.ct)
-					st.range = T.reach[1] + st.power * T.reach[2]
+					st.power = Folk.tuhoPower(st)
+					st.range = Folk.tuhoLand(st)
 					st.phase, st.pt = "fly", 0
 					ev(st, "throw")
 					return
@@ -367,9 +386,8 @@ TICK.tuho = function(st, codes)
 		end
 	elseif st.phase == "fly" then
 		if st.pt >= T.fly then
-			local off = st.range + st.wind - st.dist
-			local a = math.abs(off)
-			local kind = if a <= T.mouth then "mouth" elseif a <= T.ear then "ear" else "miss"
+			local off = st.range - st.dist
+			local kind = Folk.tuhoKind(off)
 			local add = 0
 			if kind == "miss" then
 				st.streak = 0
@@ -410,176 +428,12 @@ PILOT.tuho = function(st, mem)
 	if not st.hold then
 		return if st.pt == 20 then { 1 } else {}
 	end
-	local want = clamp((st.dist - st.wind - T.reach[1]) / T.reach[2], 0, 1)
 	if mem.shot ~= st.shot then
 		mem.shot, mem.off = st.shot, (if mem.err then mem.err() else 0)
 	end
-	local at = math.floor(want * T.swing + 0.5) + mem.off
-	return if st.ct >= math.max(T.charge, at) then { 2 } else {}
-end
-
--- =====================================================================================================
---  ④ 널뛰기: y = 널에서 잰 높이(위로 +) · vy = 위로 + · x = 널 끝에서 잰 가로 · phase = "rest"(상대가 뛰는 동안) · "air" · "land"(닿은 바로 뒤 — 늦게 누른 것까지 본다)
--- =====================================================================================================
-local N = DEF.neol
-local function neolCoins(st)
-	local top = st.v * st.v / (2 * N.gravity)
-	local n = pick(st, N.coins.n[1], N.coins.n[2])
-	st.items = {}
-	for _ = 1, n do
-		table.insert(st.items, { x = pick(st, -N.coins.x, N.coins.x), y = math.floor(top * (0.3 + rnd(st) * 0.66)) + 14 })
-	end
-end
-NEW.neol = function(st)
-	st.v, st.y, st.vy, st.x = N.v0, 0, 0, 0
-	st.phase, st.pt = "rest", 0
-	st.lives, st.max, st.coins, st.perf, st.jumps = N.lives, 0, 0, 0, 0
-	st.press, st.left, st.right = {}, false, false
-	st.items, st.sway = {}, 0
-end
--- 닿은 셈에서 잰 가장 가까운 누름 → 갈래(없으면 "weak") · 마구 누르면(span 안에 n번 넘게) "weak"
-local function neolJudge(st): string
-	local n, best = 0, 1e9
-	for _, t in st.press do
-		local d = t - st.landT
-		if d >= -N.flail.span then
-			n += 1
-			if math.abs(d) < math.abs(best) then
-				best = d
-			end
-		end
-	end
-	local a = math.abs(best)
-	if n == 0 or n >= N.flail.n or a > N.win.ok then
-		return "weak"
-	end
-	return if a <= N.win.perf then "perf" elseif a <= N.win.good then "good" else "ok"
-end
-TICK.neol = function(st, codes)
-	st.pt += 1
-	for _, code in codes do
-		if code == 1 or code == 3 or code == 4 then
-			table.insert(st.press, st.t)
-			if #st.press > 8 then
-				table.remove(st.press, 1)
-			end
-		end
-		if code == 3 then
-			st.left = true
-		elseif code == 5 then
-			st.left = false
-		elseif code == 4 then
-			st.right = true
-		elseif code == 6 then
-			st.right = false
-		end
-	end
-	if st.phase == "rest" then
-		if st.pt >= N.rest then
-			st.phase, st.pt = "air", 0
-			st.vy, st.y, st.x = st.v, 0, 0
-			st.sway = if st.v > N.sway.from then (rnd(st) * 2 - 1) * math.min(N.sway.max, st.v * N.sway.k) else 0 -- (높이 뛸수록 바람에 옆으로 밀린다 — 점/초)
-			st.jumps += 1
-			table.clear(st.press)
-			neolCoins(st)
-			ev(st, "jump")
-		end
-	elseif st.phase == "air" then
-		local mv = (if st.right then 1 else 0) - (if st.left then 1 else 0)
-		if mv ~= 0 then
-			st.x = clamp(st.x + mv * (N.move.base + st.v * N.move.k) * DT, -N.move.max, N.move.max)
-		end
-		st.x = clamp(st.x + st.sway * DT, -N.move.max, N.move.max)
-		st.vy -= N.gravity * DT
-		st.y += st.vy * DT
-		if st.y > st.max then
-			st.max = st.y
-			if st.max >= N.moon then
-				st.pts += N.pts.moon + math.floor(DEF.neol.limit - st.t * DT) * N.pts.left
-				st.over = "moon"
-				ev(st, "moon")
-				return
-			end
-		end
-		for i = #st.items, 1, -1 do
-			local it = st.items[i]
-			local dx, dy = it.x - st.x, it.y - (st.y + 9)
-			if dx * dx + dy * dy <= N.coins.r * N.coins.r then
-				table.remove(st.items, i)
-				st.coins += 1
-				st.pts += N.coins.pts
-				ev(st, "coin")
-			end
-		end
-		if st.vy < 0 and st.y <= 0 then
-			st.y, st.vy = 0, 0
-			st.landT = st.t
-			st.phase, st.pt = "land", 0
-			ev(st, "land")
-		end
-	else
-		if st.pt >= N.late then
-			local kind = if math.abs(st.x) > N.foot then "off" else neolJudge(st)
-			if kind == "off" or kind == "weak" then
-				st.lives -= 1
-				st.v = math.max(N.vmin, st.v * N.mul.weak)
-			else
-				st.v = st.v * N.mul[kind]
-				if kind == "perf" then
-					st.perf += 1
-					st.pts += N.pts.perf
-				end
-			end
-			ev(st, kind)
-			st.x, st.items = 0, {}
-			if st.lives <= 0 then
-				st.over = "fall"
-				return
-			end
-			st.phase, st.pt = "rest", 0
-		end
-	end
-end
-SCORE.neol = function(st)
-	return math.floor(st.max / N.meter) + st.pts
-end
-PILOT.neol = function(st, mem)
-	if st.phase ~= "air" then
-		mem.done = false
-		return {}
-	end
-	-- 옆으로 밀린 것을 되돌린다(닿기 전 넉넉한 동안만 — 그 뒤의 누름은 구르기로 센다)
-	local far = st.vy > -60 or st.y > 60
-	local was = mem.go or 0
-	local go = if not far then 0 elseif st.x > 8 or (was == 5 and st.x > 1) then 5 elseif st.x < -8 or (was == 6 and st.x < -1) then 6 else 0 -- (지금 눌러 둘 쪽의 「뗌」 번호)
-	if go ~= (mem.go or 0) then
-		local out = {}
-		if (mem.go or 0) ~= 0 then
-			table.insert(out, mem.go)
-		end
-		if go ~= 0 then
-			table.insert(out, go - 2)
-		end
-		mem.go = go
-		return out
-	end
-	-- 내려와 닿기까지 남은 셈(내려오는 동안만)
-	if st.vy < 0 and not mem.done then
-		local y, vy, n = st.y, st.vy, 0
-		while y > 0 and n < 60 do
-			vy -= N.gravity * DT
-			y += vy * DT
-			n += 1
-		end
-		if mem.j ~= st.jumps then
-			mem.j, mem.off = st.jumps, (if mem.err then mem.err() else 0)
-		end
-		if n <= 1 - math.min(0, mem.off) then
-			mem.done = true
-			return { 1, 2 }
-		end
-	end
-	return {}
+	-- 떨어질 자리가 항아리에 오는 셈에(mem.off셈 어긋나게)
+	local land = T.reach[1] + tri(math.max(0, st.ct - mem.off), st.swing) * T.reach[2]
+	return if st.ct >= T.charge and math.abs(land - st.dist) <= T.reach[2] / st.swing then { 2 } else {}
 end
 
 -- =====================================================================================================
@@ -604,7 +458,7 @@ function Folk.score(st): number
 	return math.max(0, math.floor(SCORE[st.id](st)))
 end
 function Folk.result(st)
-	return { score = Folk.score(st), why = st.over or "quit", t = st.t, moon = st.over == "moon" }
+	return { score = Folk.score(st), why = st.over or "quit", t = st.t }
 end
 -- 잘하는 손(시험 · 관리자의 디버그 AI): mem = 그 손의 기억({ err = 어긋나는 셈을 돌려주는 함수 }) → 이번 셈에 넣을 누름들
 function Folk.pilot(st, mem): { number }
@@ -665,7 +519,7 @@ function Folk.on(at: number): boolean
 end
 
 -- ---------- 계정의 기록(겨울 기록 t = acct.wn 안의 fk) ----------
---  { d = 한국 시간의 날 번호 · n = { [놀이] = 그날 엽전을 받은 판 } · f = { [놀이] = 논 판 } · s = { [놀이] = 가장 높은 점수 } }(놀이 = 넷 + "yut")
+--  { d = 한국 시간의 날 번호 · n = { [놀이] = 그날 엽전을 받은 판 } · f = { [놀이] = 논 판 } · s = { [놀이] = 가장 높은 점수 } }(놀이 = 셋 + "yut")
 local IDS = {}
 for _, g in D.games do
 	table.insert(IDS, g.id)
@@ -739,7 +593,7 @@ function Folk.reward(t, id: string, res, at: number, mul: number?): (number, { s
 		r.s[id] = res.score
 	end
 	local titles = {}
-	if (def.title.moon and res.moon) or (not def.title.moon and res.score >= def.title.n) then
+	if res.score >= def.title.n then
 		table.insert(titles, def.title.id)
 	end
 	if not takeDay(t, id, at) then

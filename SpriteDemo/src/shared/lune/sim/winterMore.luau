@@ -324,12 +324,20 @@ function More.matchTake(t, now: number, cap: number): boolean
 	t.sn += 1
 	return true
 end
+local MISSION_PHASE = {} -- 여정의 미션 → 그 축제(1 = 눈꽃 여정 · 2 = 설날 여정)
+for _, ch in (D.journey and D.journey.chapters) or {} do
+	for _, m in ch.missions do
+		MISSION_PHASE[m.id] = ch.phase or 1
+	end
+end
 -- 겨울 등급의 점수(차수마다): 그 차수의 패스 점수 + 그 차수의 주간 도장 · 받은 여정 미션(wn = 계정의 겨울 표 — wn.p = 장마다의 패스 기록: sim/winter.luau)
 function More.points(wn, p: number?): number
 	p = p or 1
 	local jr = 0
-	for _ in (wn.jr and wn.jr.got) or {} do
-		jr += 1
+	for id in (wn.jr and wn.jr.got) or {} do -- (그 축제의 여정에서 받은 미션만 — 2026-12-30 S916: 전에는 눈꽃 여정에서 받은 것까지 세어 둘째 축제의 등급이 중간부터 시작했다)
+		if (MISSION_PHASE[id] or 1) == p then
+			jr += 1
+		end
 	end
 	local rec = (wn.p and wn.p[p]) or (if p == 1 then wn.pass else nil)
 	return ((rec and rec.pts) or 0) + M.rank.stamp * More.stampCount(wn.mo, p) + M.rank.journey * jr

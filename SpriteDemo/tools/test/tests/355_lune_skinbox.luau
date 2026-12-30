@@ -84,7 +84,7 @@ do
 		end
 	end
 	for _, q in DYE.skins do
-		expect(not q.box or seen[q.id], q.id .. ": 두 시즌 가운데 하나에 있다")
+		expect(not q.box or seen[q.id] or q.event == true, q.id .. ": 두 시즌 가운데 하나에 있다(이벤트의 보상은 빼고)")
 	end
 end
 

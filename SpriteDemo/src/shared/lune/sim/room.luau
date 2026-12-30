@@ -2097,7 +2097,7 @@ function Room:bossMul(hero, mob): number
 	end
 	local isBoss = mob.def.boss or (self.scene and self.scene.gboss) -- (길드 보스의 방의 수호목은 보스로 친다 — 2026-11-24 저녁)
 	if not isBoss and not (self.scene and self.scene.dojo == true) then
-		return 1
+		return hero.wnMob or 1 -- (「설날 사냥 버프」의 「일반 몬스터 피해 +%」 — sim/winter.luau Winter.apply · 2026-12-30 S916: 보스 · 연무장에는 없다)
 	end
 	local add = Items.exOf(hero, "boss") / 100 + Buffs.bossAdd(hero)
 	if isBoss and hero.wnBoss then
@@ -3403,6 +3403,7 @@ function Room:dropFor(hero, mob)
 		amount *= 1 - N.data.BODY.death.cut / 100
 	end
 	amount *= 1 - (hero.curse or 0) -- 룬의 저주(2026-11-07)
+	amount *= hero.wnMoney or 1 -- 「설날 사냥 버프」의 「달돈 +%」(2026-12-30 S916)
 	if amount < 0.5 then
 		return nil
 	end

@@ -94,9 +94,23 @@ return {
 			at = 1798124400,
 			year = 2026,
 			span = 600,
-			item = "bm_exp_nt",
-			n = 10,
+			hand = 600,
+			gifts = {
+				{ id = "bm_exp_nt", n = 10 },
+			},
 			words = { head = "메리 크리스마스!!", text = "안녕하세요 산타입니다. 올해 달의 계승자 플레이해 주셔서 감사합니다! 경험치 쿠폰 10개 두고 갑니다 ㅎㅎ" },
+		},
+		{
+			id = "newyear27",
+			at = 1798729200,
+			year = 2027,
+			span = 86400,
+			hand = 600,
+			gifts = {
+				{ id = "bm_exp_nt", n = 3 },
+				{ id = "etc_tteokguk", n = 1 },
+			},
+			words = { head = "새해 복 많이 받으세요!!", text = "2027년에도 달의 계승자와 함께해 주셔서 감사합니다! 경험치 쿠폰 3개랑 떡국 한 그릇 두고 갑니다 ㅎㅎ" },
 		},
 	},
 }

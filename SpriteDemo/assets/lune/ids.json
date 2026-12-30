@@ -56,8 +56,8 @@
   "id": "rbxassetid://105450659975716"
  },
  "ui_kit.png": {
-  "hash": "1cff5f08f1de16d6ff884bb9c5ca63ac",
-  "id": "rbxassetid://75380070800373"
+  "hash": "723a4d2de28858ee6c215eb521d456c6",
+  "id": "rbxassetid://114686177699999"
  },
  "font_small_2.png": {
   "hash": "a39c57d23acf7233f3419f3f15021ff7",
@@ -3684,8 +3684,8 @@
   "id": "rbxassetid://122142668010893"
  },
  "chars_126.png": {
-  "hash": "175158c73e9c34cfea5276214cb9fc5a",
-  "id": "rbxassetid://129115247824360"
+  "hash": "743b4426df8fa3f163ead7b214a37326",
+  "id": "rbxassetid://123652229265576"
  },
  "chars_127.png": {
   "hash": "ba226503b329e8032033f7c66a5dbbeb",
@@ -3796,8 +3796,8 @@
   "id": "rbxassetid://72051461903309"
  },
  "chars_mask_126.png": {
-  "hash": "e1ec01ea9f446759ee2f7b01d7435d4c",
-  "id": "rbxassetid://93078000416255"
+  "hash": "e70caa7b54bd02dee0cff43a6a718eed",
+  "id": "rbxassetid://134739631390708"
  },
  "chars_mask_127.png": {
   "hash": "b285c2d77c9d16e7b7474c985b1def57",
@@ -4792,16 +4792,16 @@
   "id": "rbxassetid://84649122593160"
  },
  "chars_mask_159.png": {
-  "hash": "01795bd8c08f3301757762eef5023717",
-  "id": "rbxassetid://131855076788197"
+  "hash": "72a8ddcb66db79af9f6270065cabc41c",
+  "id": "rbxassetid://120081862270293"
  },
  "chars_158.png": {
   "hash": "c89a6e7f9bafe195bc3aa2952f5e7a21",
   "id": "rbxassetid://120111628438022"
  },
  "chars_159.png": {
-  "hash": "b24ac4e0b0d13207ed9fcc5d24eb45ae",
-  "id": "rbxassetid://89865437883139"
+  "hash": "79f0b9eb6a39415de17bbaf233d2897b",
+  "id": "rbxassetid://101487048322485"
  },
  "chars_mask_156.png": {
   "hash": "936d23aae43fb3001aabbbaae2820f48",
@@ -4920,11 +4920,39 @@
   "id": "rbxassetid://140027502590872"
  },
  "wskin_fx.png": {
-  "hash": "78dae51c4e90e04ed105bf8dbcd5b7ec",
-  "id": "rbxassetid://85635411197180"
+  "hash": "3c1687b77d637b3e72a9f4440cc22ad0",
+  "id": "rbxassetid://127539378700969"
  },
  "wskin_spray.png": {
   "hash": "a032276ad5a93b9ef299ee079c81c273",
   "id": "rbxassetid://96527333094091"
+ },
+ "folk_bg_kite.png": {
+  "hash": "88c4494135c121e739962079c2a5a752",
+  "id": "rbxassetid://135674499399579"
+ },
+ "folk_kit.png": {
+  "hash": "100785feeaab7537d6eca69c17828cf1",
+  "id": "rbxassetid://125751039963484"
+ },
+ "yut_bg.png": {
+  "hash": "0540b83e60576a5cb8ff2326590489f4",
+  "id": "rbxassetid://120805464736214"
+ },
+ "folk_bg_tuho.png": {
+  "hash": "f91206261ad57370b1a82aab973404b3",
+  "id": "rbxassetid://83405072971953"
+ },
+ "yut_board.png": {
+  "hash": "18826b65a557525a3c8221106ed2e25e",
+  "id": "rbxassetid://122490269270785"
+ },
+ "folk_bg_jegi.png": {
+  "hash": "6895525695c65b0d6902ef78c35868fd",
+  "id": "rbxassetid://87399222916646"
+ },
+ "wskin_saekdong.png": {
+  "hash": "daebdd5df7069a478718526ac4b5b78c",
+  "id": "rbxassetid://121357979988410"
  }
 }

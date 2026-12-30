@@ -432,10 +432,10 @@ function Ops.bind(Net)
 		-- 골라 받기(2026-11-30 사용자 "한번에 받는게 아니라 내가 받고싶은것만 눌러서 받을수 있어야해"): 버닝 · 여정 · 패스의 받기는 a = 받을 칸(없거나 꼴이 다르면 받지 않는다 — 모두 받는 길은 없다)
 		if action == "hunt" then
 			local allWas = wn.hunt.all
-			local coin, bad, opened = Winter.huntClaim(wn, s.acct, h, now, band)
+			local coin, bad, opened, yeop = Winter.huntClaim(wn, s.acct, h, now, band)
 			if coin then
 				require(script.Parent.snowTogether).add(wn.hunt.all - allWas) -- 모두 함께 눈사람(2026-12-01): 받은 「치우기」의 수를 모든 서버의 합에
-				ok, msg = true, Format.fill(WW.huntGot, { n = coin })
+				ok, msg = true, if (yeop or 0) > 0 then Format.fill(WW.huntGot2, { n = coin, m = yeop }) else Format.fill(WW.huntGot, { n = coin })
 				Analytics.custom(s, "WinterHunt", coin, tostring(wn.hunt.all))
 				for _, b in opened do
 					fire("Megaphone", s.player, Format.fill(WW.buffOpen, { what = Winter.buffText(b) }))

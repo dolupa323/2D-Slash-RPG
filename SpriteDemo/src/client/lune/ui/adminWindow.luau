@@ -1150,11 +1150,14 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 			-- 크리스마스 0시 인사(2026-12-24 S852 — server greet.luau): 12월 25일 0시에 저절로 나간다. 「나에게만」 = 글과 쿠폰을 미리 본다 · 「모두에게」 = 지금 보낸다(두 번 눌러야 나간다 — 되돌릴 수 없다)
 			y = row(p, y, "크리스마스", {
 				{ text = "산타 레이드 입장", id = "santaCall", w = 104, on = function() ask("santa") end },
+			})
+			-- 0시 인사(2026-12-24 S852 크리스마스 · 2026-12-30 S916 새해): 서버가 아직 끝나지 않은 첫 인사를 고른다(지금 = 2027년 1월 1일 0시의 새해 인사)
+			y = row(p, y, "0시 인사", {
 				{ text = "0시 인사 나에게만", id = "greetMe", w = 108, on = function() ask("greet", "me") end },
 				{ text = "0시 인사 모두에게", id = "greetAll", w = 108, on = function()
 					if os.clock() - greetAt > AdminWindow.GREET_SURE then
 						greetAt = os.clock()
-						status:set("지금 모든 서버에 인사와 쿠폰을 보낸다 — 한 번 더 누르면 나간다")
+						status:set("지금 모든 서버에 인사와 선물을 보낸다 — 한 번 더 누르면 나간다")
 						status:color(C.gold)
 						return
 					end

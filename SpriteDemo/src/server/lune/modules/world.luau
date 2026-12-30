@@ -406,7 +406,7 @@ function World.winterJourney(s, done)
 	end
 	local WW = require(lune.sim.winter).WORDS
 	for _, m in done do
-		fire("Megaphone", s.player, Format.fill(WW.journeyNew, { name = m.name }))
+		fire("Megaphone", s.player, Format.fill(if require(lune.sim.winter).missionPhase(m.id) >= 2 then WW.journeyNew2 else WW.journeyNew, { name = m.name }))
 		Analytics.custom(s, "WinterJourney", 1, m.id)
 	end
 	sendSelf(s)

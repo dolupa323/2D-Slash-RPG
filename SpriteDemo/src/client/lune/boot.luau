@@ -4850,7 +4850,7 @@ function Boot.start()
 			Hud.setLocked(skillsLocked(true)) -- (S696: 판을 닫으면 스킬 칸 · 폰의 기술 단추를 바로 맞춘다 — 다음 내 상태를 기다리지 않는다)
 		end,
 	})
-	require(script.Parent.folkView).init({ -- 민속놀이(제기차기 · 연날리기 · 투호 · 널뛰기 — 2026-12-23 S846 「설날 대축제」)
+	require(script.Parent.folkView).init({ -- 민속놀이(제기차기 · 연날리기 · 투호 — 2026-12-23 S846 「설날 대축제」)
 		invoke = function(action: string, a: any)
 			local ok, res = pcall(Net.Invoke, "Folk", action, a)
 			if ok and res and res.view then

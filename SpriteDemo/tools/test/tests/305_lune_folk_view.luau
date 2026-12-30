@@ -1,7 +1,7 @@
 -- 「설날 대축제」의 화면(2026-12-23 S846 — client/lune/folkView.luau · ui/folkTab.luau · ui/seolWindow.luau · ui/winterWindow.luau의 둘째 축제)
 --  진짜 Ui · 진짜 도트 글씨 · 진짜 Sprite · 진짜 서버(folkGame.luau)로 짓고 키 · 손가락을 눌러 본다(시험 254와 같은 가짜 환경).
 --  ① 놀이마다: 판 열기(창을 닫고 화면을 덮는다) · 준비 동안의 누름은 받지 않는다 · 키로 끝까지 · 서버가 다시 센 점수 = 화면의 점수 · 결과판 · 「한 번 더」 · 「나가기」
---  ② 폰: 화면의 왼쪽 반 · 오른쪽 반(제기차기 · 널뛰기) · 아무 데나(연날리기 · 투호) · 누른 채 판 밖에서 떼도 뗀 것으로
+--  ② 폰: 화면의 왼쪽 반 · 오른쪽 반(제기차기) · 아무 데나(연날리기 · 투호) · 누른 채 판 밖에서 떼도 뗀 것으로
 --  ③ 화면 크기가 바뀌어도 이어진다 · 여섯 직업(궁수까지)의 동작 · 소품의 그림
 --  ④ 창: 둘째 축제는 「놀이」가 맨 앞 · 놀이를 고르고 「시작」 · 「윷판 열기」 · 상점 두 칸 · 여섯 장의 여정 · 달집 · 설 연휴 선물 창
 --  ⑤ 한국어 · 영문 · 스페인어 · 태국어 · 일본어: 새 글이 잘리지 않는다 · 한글이 남지 않는다
@@ -17,8 +17,25 @@ do
 	local G = req("ReplicatedStorage/shared/lune/config/game")
 	eq(D.view[1] * D.zoom, G.VIEW_W, "보이는 판의 폭 x 배율 = 게임 화면의 폭")
 	eq(D.view[2] * D.zoom, G.VIEW_H, "보이는 판의 높이 x 배율 = 게임 화면의 높이")
-	for _, l in { D.art.far, D.art.near } do
-		expect(l.w * 2 >= D.view[1] + l.w, l.img .. ": 두 장을 이으면 화면을 덮는다(흐르는 동안에도)")
+	-- 놀이마다 제 배경 · 그림 조각(2026-12-30 S916)
+	local ASSETS = req("ReplicatedStorage/shared/lune/data/assets.generated")
+	local KIT = req("ReplicatedStorage/shared/lune/data/seol.generated").kit
+	for _, g in D.games do
+		expect(ASSETS[D.art.back[g.id]] ~= nil and ASSETS[D.art.back[g.id]] ~= "", g.name .. ": 배경 그림이 올라가 있다 " .. tostring(D.art.back[g.id]))
+		expect(KIT.parts[D.hud.life[g.id]] ~= nil, g.name .. ": 남은 목숨의 그림")
+		expect((g.ground or D.ground) >= 140 and (g.ground or D.ground) <= 170, g.name .. ": 땅의 윗줄")
+	end
+	for _, img in { KIT.img, "yut_bg.png", "yut_board.png" } do
+		expect(ASSETS[img] ~= nil and ASSETS[img] ~= "", "그림이 올라가 있다 " .. img)
+	end
+	for _, id in D.art.town.list do
+		expect(KIT.parts[id] ~= nil, "지나가는 마을의 조각 " .. id)
+	end
+	for _, p in { "jegi0", "jegi1", "jegi2", "spot0", "spot1", "ring0", "ring11", "key_l", "key_r", "mark", "hand", "warn", "field", "hit0", "hit1", "hit2" } do
+		expect(KIT.parts[p] ~= nil, "그림 조각 " .. p)
+	end
+	for _, a in { "pig", "dog", "sheep", "cow", "horse" } do
+		expect((KIT.runs[a] or 0) >= 12, "달리는 짐승은 열두 장 — " .. a)
 	end
 end
 
@@ -309,14 +326,14 @@ for _, w in { "riven", "axion", "reaper", "salamander", "mooni", "bow" } do
 		expect(c and c.clips[clip] and #c.clips[clip].frames > 0, w .. ": 민속놀이가 쓰는 동작 " .. clip)
 	end
 end
-for _, a in { "kite", "jegi", "jar", "arrow", "arrow_u", "arrow_d", "arrow_dd", "arrow_v", "coin", "pouch", "cloud", "flag", "lamp", "silk", "straw", "plank_t", "moon", "puff", "bird" } do
+for _, a in { "kite", "jegi", "jar", "arrow", "arrow_u", "arrow_d", "arrow_dd", "arrow_v", "coin", "pouch", "cloud", "flag", "silk", "bird" } do
 	expect(CHARS.chars["amb_fk_" .. a] and CHARS.chars["amb_fk_" .. a].clips.idle, "소품의 그림 " .. a)
 end
 
 -- ① 놀이마다 키로 끝까지
 for _, g in D.games do
 	local id = g.id
-	who = if id == "neol" then "bow" else "riven"
+	who = if id == "kite" then "bow" else "riven"
 	local wins0 = winsN
 	local R = open(id)
 	expect(winsN == wins0 + 1, id .. ": 열린 창을 닫는다")
@@ -344,13 +361,13 @@ for _, g in D.games do
 	expect(press("FolkQuit"), id .. ": 「그만」")
 	expect(not FV.active() and lastEnd == nil, id .. ": 준비 중에 그만두면 그냥 닫힌다")
 end
-expect((sfx.fk_perf or 0) > 0 and (sfx.fk_kick or 0) + (sfx.fk_coin or 0) > 0 and (sfx.fk_in or 0) > 0 and (sfx.fk_jump or 0) > 0 and (sfx.fk_throw or 0) > 0, "놀이의 소리가 난다")
+expect((sfx.fk_perf or 0) > 0 and (sfx.fk_kick or 0) + (sfx.fk_coin or 0) > 0 and (sfx.fk_in or 0) > 0 and (sfx.fk_throw or 0) > 0, "놀이의 소리가 난다")
 do
 	local MUSIC = req("ReplicatedStorage/shared/lune/data/music.generated")
 	for k in sfx do
 		expect(MUSIC.sfx[k] ~= nil and MUSIC.sfx[k].id ~= "", "소리 " .. k .. "가 올라가 있다")
 	end
-	for _, k in { "yt_throw", "yt_move", "yt_catch", "fk_moon", "fk_pouch", "fk_cut", "fk_miss", "fk_drop" } do
+	for _, k in { "yt_throw", "yt_move", "yt_catch", "fk_pouch", "fk_cut", "fk_miss", "fk_drop" } do
 		expect(MUSIC.sfx[k] ~= nil and MUSIC.sfx[k].id ~= "", "소리 " .. k .. "가 올라가 있다")
 	end
 	expect(MUSIC.tracks[D.music] ~= nil and MUSIC.tracks[D.music].id ~= "", "놀이의 곡이 올라가 있다")
@@ -380,7 +397,7 @@ for _, g in D.games do
 	expect(not FV.active(), g.id .. ": 닫힌다")
 end
 touch = false
-expect(closedN >= 8, "닫을 때마다 게임에 알린다(스킬 칸을 되돌린다)")
+expect(closedN >= 6, "닫을 때마다 게임에 알린다(스킬 칸을 되돌린다)")
 
 -- ③ 화면 크기가 바뀌어도
 do
@@ -520,10 +537,50 @@ for _, code in LANGS do
 			for _, c in Winter.JOURNEY.chapters do
 				n += if named("Chapter_" .. c.id) then 1 else 0
 			end
-			eq(n, 6, code .. ": 여정 여섯 장")
-			WW.chapter = 6
+			-- (2026-12-30 S916: 설날 여정 다섯 장으로 새로 시작 · 「지난 여정」 = 눈꽃 여정 다섯 장)
+			eq(n, 5, code .. ": 설날 여정 다섯 장")
+			expect(named("Chapter_s1") ~= nil and named("Chapter_c1") == nil, code .. ": 처음에는 설날 여정")
+			local k = 0
+			for _, c in Winter.JOURNEY.chapters do
+				if c.phase == 2 then
+					k += 1
+					WW.chapter = k
+					view.refresh()
+					for _, m in c.missions do
+						expect(named("Mission_" .. m.id) ~= nil, code .. ": 미션 " .. m.id)
+					end
+				end
+			end
+			expect(press("JourneyOld"), code .. ": 「지난 여정」")
+			expect(named("Chapter_c1") ~= nil and named("Chapter_s1") == nil, code .. ": 눈꽃 여정이 그대로 있다")
+			expect(press("JourneyOld"), code .. ": 「설날 여정으로」")
+			expect(named("Chapter_s1") ~= nil, code .. ": 설날 여정으로 돌아온다")
+			WW.chapter = nil
+		elseif t == "snow" then
+			local P2 = Winter.DATA.hunt.p2
+			for _, b in P2.buffs do
+				expect(named("Buff_" .. b.at) ~= nil, code .. ": 설날의 새 버프 " .. b.at)
+			end
+			acct.wn.hunt.all2, acct.wn.hunt.all = 11, 30
+			vnow = nil
 			view.refresh()
-			expect(named("Mission_fk_n20") ~= nil, code .. ": 여섯째 장의 미션")
+			acct.wn.hunt.all2, acct.wn.hunt.all = 0, 0
+			vnow = nil
+		elseif t == "pass" then
+			for _, k in { 1, 10, 20 } do -- (아직 받을 수 없는 칸을 누르면 그 보상의 글)
+				local cell = named("PassCell_paid_" .. k)
+				expect(cell ~= nil, code .. ": 패스 칸 " .. k)
+				for i = #CREATED, 1, -1 do
+					local x = CREATED[i]
+					if rawget(x, "Name") == "Look" and rawget(x, "Parent") == cell then
+						x.Activated:Fire()
+						break
+					end
+				end
+				if code == "ko" then
+					expect(hasText(Format.fill(Winter.WORDS.passCell, { n = k, line = Winter.WORDS.paid, what = Winter.giftText(Winter.DATA.pass.phases[2].paid[k]) })), "누른 칸의 보상을 글로 — " .. k)
+				end
+			end
 		elseif t == "more" then
 			expect(named("MoreSnow_1") ~= nil, code .. ": 달집의 단계 단추")
 		end
@@ -542,7 +599,7 @@ for _, code in LANGS do
 	expect(press("Take") and did[1] and did[1][2] == "dayTake", code .. ": 「받기」")
 	sv.destroy()
 	g:Destroy()
-	-- 놀이의 화면 글(네 놀이의 안내 · 결과)
+	-- 놀이의 화면 글(세 놀이의 안내 · 결과)
 	for _, gm in D.games do
 		for _, tch in { false, true } do
 			touch = tch

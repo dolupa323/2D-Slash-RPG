@@ -100,6 +100,10 @@ do
 				elseif r.k == "ntag" then
 					expect(KIT.parts[r.id] ~= nil, tag .. ": 이름표의 그림이 UI 키트에 " .. tostring(r.id))
 				end
+			elseif r.k == "chair" or r.k == "wskin" or r.k == "horn" then -- (2026-12-30 S916 「설날 대축제」의 새 보상)
+				local q = Winter.lookOf(r.k, r.id)
+				expect(q ~= nil and q.name ~= nil, tag .. ": 있는 꾸밈 " .. tostring(r.id))
+				expect(KIT.parts.pics.icons[Winter.partIcon(r)] ~= nil and KIT.parts.icons.icons[Winter.partIcon(r)] ~= nil, tag .. ": 제 아이콘(18 · 24점) " .. tostring(r.id))
 			else
 				expect(false, tag .. ": 모르는 보상의 꼴 " .. tostring(r.k))
 			end
@@ -140,8 +144,9 @@ do
 		expect(P1.fest == "첫눈 축제" and P1.name == "첫눈 패스" and P2.fest == "설날 대축제" and P2.name == "설날 패스", "두 축제: 「첫눈 축제」의 첫눈 패스 · 「설날 대축제」의 설날 패스(2026-12-23 S846 — 그 전 「오로라 새해」)")
 		expect(P1.rank ~= P2.rank and P1.cal ~= P2.cal, "등급 · 달력의 이름도 축제마다 다르다")
 		expect(P1.paid[18][1].id == "pet_fox_snow" and P1.paid[20][1].id == "mount_wolf_snow" and P1.free[20][1].id == "firstfest", "첫눈 패스: 펫 18 · 탈것 20 · 칭호 「첫눈 축제의 주인공」 20")
-		expect(P2.paid[17][1].id == "ticket_star17" and P2.paid[18][1].id == "ntag_seol" and P2.paid[20][1].id == "dsk_saekdong" and P2.free[18][1].id == "bub_seol" and P2.free[20][1].id == "snowlord", "설날 패스: 17성권 17 · 이름표 18 · 데미지 스킨 20 · 말풍선 18 · 칭호 20")
-		local KEY = { pet = true, mount = true, title = true, dskin = true, ntag = true, bubble = true }
+		-- (2026-12-30 S916 사용자 "패스도 손보고  보상들도 다 개선하고": 끝 = 이 패스에만 있는 「색동 무기」)
+		expect(P2.paid[15][1].id == "ntag_seol" and P2.paid[17][1].id == "ticket_star17" and P2.paid[18][1].id == "dsk_saekdong" and P2.paid[20][1].id == "wskin_saekdong" and P2.free[20][1].id == "bub_seol" and P2.free[20][2].id == "snowlord", "설날 패스: 이름표 15 · 17성권 17 · 데미지 스킨 18 · 색동 무기 20 · 말풍선과 칭호 20")
+		local KEY = { pet = true, mount = true, title = true, dskin = true, ntag = true, bubble = true, wskin = true, horn = true, chair = true }
 		for n, ph in D.pass.phases do
 			for _, line in { "free", "paid" } do
 				for k = 1, D.pass.steps do
@@ -1047,7 +1052,7 @@ do
 	local function hitOn(name)
 		local out = nil
 		for _, hh in hits do
-			if alive(hh) and type(hh.parent) == "table" and hh.parent.Name == name then
+			if alive(hh) and type(hh.parent) == "table" and hh.parent.Name == name and hh.Name ~= "Look" then -- (「Look」 = 보상을 글로 보는 누름 — 받는 누름이 아니다: 2026-12-30 S916)
 				out = hh
 			end
 		end
@@ -1411,7 +1416,7 @@ do
 	local J = Winter.JOURNEY
 	local now = FROM + 3600
 	-- 자료: 다섯 장 · 장마다 칭호 + 펫 · 탈것 · 그 그림이 UI 키트에
-	expect(#J.chapters == 6 and J.chapters[6].phase == 2, "여정: 다섯 장 + 둘째 축제의 「설날 나들이」(2026-12-23 S846)")
+	expect(#J.chapters == 10 and J.chapters[5].phase == nil and J.chapters[6].phase == 2 and J.chapters[10].phase == 2, "눈꽃 여정 다섯 장 + 설날 여정 다섯 장(2026-12-30 S916 — 시험 356)")
 	local ids = {}
 	for _, ch in J.chapters do
 		local title, ride = false, false
@@ -1422,7 +1427,7 @@ do
 				expect(KIT.parts.icons.icons["ride_" .. r.id] ~= nil and KIT.parts.pics.icons["ride_" .. r.id] ~= nil, "여정: 장 보상의 그림(18 · 24점) " .. r.id)
 			end
 		end
-		expect(title and ride, "여정: 장 보상 = 한정 칭호 + 펫 · 탈것 " .. ch.id)
+		expect(ch.phase == 2 or (title and ride), "여정: 장 보상 = 한정 칭호 + 펫 · 탈것 " .. ch.id)
 		for _, m in ch.missions do
 			expect(ids[m.id] == nil, "여정: 미션 이름이 겹치지 않는다 " .. m.id)
 			ids[m.id] = true

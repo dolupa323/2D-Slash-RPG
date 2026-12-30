@@ -308,7 +308,7 @@ pixelText.SetMarks(KIT.font.thai)
 
 local INFO = setmetatable({}, { __mode = "k" }) -- [틀] = { parent, kind, press }
 local frames, texts, buttons = {}, {}, {}
-local FRAME_PROPS = { Name = true, Visible = true, Position = true, Size = true, BackgroundColor3 = true, BackgroundTransparency = true, ZIndex = true, Parent = true }
+local FRAME_PROPS = { Name = true, Visible = true, Position = true, Size = true, BackgroundColor3 = true, BackgroundTransparency = true, ZIndex = true, ClipsDescendants = true, Parent = true }
 local function strict(t, what)
 	return setmetatable(t, { __index = function(_, k)
 		error(("%s에 없는 칸 「%s」을 읽었다"):format(what, tostring(k)), 2)
@@ -367,6 +367,9 @@ local function isColor(c)
 end
 MOCK("Client/lune/ui/ui", strict({
 	COLOR = COLOR,
+	measure = function(text, font)
+		return (pixelText.Measure(text, font or "small"))
+	end,
 	group = function(parent, x, y, w, h, name)
 		return frame(name or "Group", parent, x, y, w, h, "group")
 	end,
@@ -381,7 +384,7 @@ MOCK("Client/lune/ui/ui", strict({
 		for k in opts do
 			assert(TEXT_OPTS[k], "Ui.text에 없는 opts." .. tostring(k))
 		end
-		assert(opts.font == nil or opts.font == "small" or opts.font == "body", "글씨 이름")
+		assert(opts.font == nil or opts.font == "small" or opts.font == "body" or opts.font == "title", "글씨 이름")
 		assert(opts.color == nil or isColor(opts.color), "Ui.text의 색은 Color3")
 		assert(opts.align == nil or opts.align == "left" or opts.align == "center" or opts.align == "right", "align")
 		local label = { Frame = frame("Text", parent, x, y, width, 12, "text"), Width = 40, Height = 12 }
@@ -453,6 +456,40 @@ MOCK("ReplicatedStorage/shared/lune/net/net", {
 	end,
 	OnClient = function(name, fn) onClient[name] = fn end,
 })
+-- 사람 · 펫을 세우는 틀 · 화면의 배율은 가짜로(그림 조각 kitArt는 진짜 — 없는 조각의 이름을 쓰면 아래에서 걸린다: 2026-12-30 S916)
+MOCK("Client/lune/stage", { uiScale = 5 / 3, uiW = 1152, uiH = 648 })
+MOCK("Client/lune/ui/winterScene", { world = function(parent, x, y, w, h, dot)
+	return frame("World", parent, x, y, w, h, "group"), dot
+end, sizeOf = function() return 24, 26 end })
+local CHARS = req("ReplicatedStorage/shared/lune/data/chars.generated").chars
+MOCK("Client/lune/sprite", { has = function(id) return CHARS[id] ~= nil end, sizeOn = function(n) return n end, frameAt = function() return 1 end, new = function(_, id)
+	assert(CHARS[id] ~= nil, "없는 캐릭터 " .. tostring(id))
+	return { char = CHARS[id], set = function() end, destroy = function() end }
+end })
+do
+	local make = Instance.new
+	Instance.new = function(c)
+		local i = make(c)
+		rawset(i, "Destroy", function() end)
+		return i
+	end
+end
+local KitArt = req("Client/lune/kitArt")
+local noPart = {}
+do
+	local new0 = KitArt.new
+	KitArt.new = function(...)
+		local it = new0(...)
+		local set0 = it.set
+		it.set = function(name, ...)
+			if not KitArt.KIT.parts[name] then
+				noPart[tostring(name)] = true
+			end
+			return set0(name, ...)
+		end
+		return it
+	end
+end
 local YW = req("Client/lune/ui/yutWindow")
 local opened = {}
 YW.init(req("ReplicatedStorage/shared/lune/net/net"), { open = function(id) table.insert(opened, id) end })
@@ -520,7 +557,14 @@ end
 local function inside(tag, w, h, body)
 	for _, f in frames do
 		local inf = INFO[f]
-		if not inf.gone and shown(f) and inf.kind ~= "hit" and f ~= body then
+		-- (그림의 층 「Art」의 것은 점의 자리(배율이 따로)라 여기서 재지 않는다 · 뜨는 글 「Pop」은 잠깐 떴다 사라진다)
+		local skip = false
+		local up = f
+		while up do
+			skip = skip or up.Name == "Art" or up.Name == "Sky" or up.Name == "Pop"
+			up = INFO[up].parent
+		end
+		if not skip and not inf.gone and shown(f) and inf.kind ~= "hit" and f ~= body then
 			local x, y = absXY(f)
 			expect(x >= -8 and y >= 0 and x + inf.w <= w and y + inf.h <= h, ("%s: 창 안에 「%s」(%d, %d, %d x %d)"):format(tag, f.Name, x, y, inf.w, inf.h))
 		end
@@ -570,7 +614,14 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	local t = YG.tables[YG.at[1]]
 	expect(t and t.phase == "play", code .. ": 시작")
 	expect(hasText(W.began), code .. ": 「판이 시작되었습니다」")
-	local nFrames = #frames
+	local function nButtons(): number -- 누르는 것의 수(짐승 · 색종이 같은 이펙트의 틀은 세지 않는다)
+		local n = 0
+		for _, f in frames do
+			n += if INFO[f].kind == "button" or INFO[f].kind == "hit" then 1 else 0
+		end
+		return n
+	end
+	local nFrames = nButtons()
 	-- 갈 곳 네모는 말들 위
 	local gz, pz = math.huge, -math.huge
 	for _, f in frames do
@@ -640,7 +691,7 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	end
 	eq(t.phase, "end", code .. ": 판이 끝난다")
 	expect(myThrows > 0 and myMoves > 0, ("%s: 창의 단추로 던지고(%d) 옮겼다(%d)"):format(code, myThrows, myMoves))
-	eq(#frames, nFrames, code .. ": 두는 동안 새 틀을 짓지 않는다(누른 것이 사라지지 않게)")
+	eq(nButtons(), nFrames, code .. ": 두는 동안 단추를 다시 짓지 않는다(누른 것이 사라지지 않게)")
 	tick(0.25)
 	-- 끝난 판: 등수 · 이긴 판
 	expect(hasText(Format.fill(W.rank, { n = 1 })) and hasText(Format.fill(W.rank, { n = 3 })), code .. ": 자리마다 등수")
@@ -687,6 +738,7 @@ for _, code in { "ko", "en", "es", "th", "ja" } do
 	expect(#opened == 1 and opened[1] == "yut", code .. ": 창이 닫혀 있어도 내 판이 시작되면 창을 연다")
 	expect(YW.last and YW.last.phase == "play", code .. ": 받은 판을 둔다(창을 열면 그것부터)")
 end
+eq(next(noPart), nil, "없는 그림 조각을 쓰지 않는다 — " .. tostring(next(noPart)))
 Lang.set("ko")
 pixelText.SetTranslator(nil)
 toClient = nil

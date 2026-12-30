@@ -328,6 +328,7 @@ return {
 		{ id = "etc_pepero", tab = "etc", kind = "event", name = "빼빼로", short = "빼빼로", icon = "etc_pepero", stack = 9999, sell = 1, text = "못받은 유저들을 위한 빼빼로다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
 		{ id = "etc_warmer", tab = "etc", kind = "event", name = "손난로", short = "손난로", icon = "etc_warmer", stack = 9999, sell = 1, text = "항상 따뜻하길 바래요.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
 		{ id = "etc_xmascake", tab = "etc", kind = "event", name = "크리스마스 케이크", short = "크리스마스 케이크", icon = "etc_xmascake", stack = 9999, sell = 1, text = "크리스마스에 접속하셨군요. 올해도 혼자시죠? 1인용이라 아무도 안 뺏어 먹어요.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
+		{ id = "etc_tteokguk", tab = "etc", kind = "event", name = "떡국", short = "떡국", icon = "etc_tteokguk", stack = 9999, sell = 1, text = "새해 복 많이 받으세요. 따끈할 때 드세요.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
 		{ id = "etc_snow", tab = "etc", kind = "event", name = "눈꽃", short = "눈꽃", icon = "etc_snow", stack = 9999, sell = 1, text = "겨울 이벤트 「눈꽃 달밤」의 재화. 이벤트 창의 「눈꽃 상점」에서 선물과 바꾼다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
 		{ id = "etc_yeop", tab = "etc", kind = "event", name = "엽전", short = "엽전", icon = "etc_yeop", stack = 9999, sell = 1, text = "「설날 대축제」의 재화. 이벤트 창의 「설날 장터」에서 선물과 바꾼다.", lv = false, heal = false, from = false, quest = false, need = false, amount = false, paid = false, dust = false, bound = false, same = false, box = false, cos = false, random = false },
 		{ id = "etc_fh_heart", tab = "etc", kind = "coin", name = "거인의 심장핵", short = "거인의 심장핵", icon = "etc_fh_heart", stack = 9999, sell = 1, text = "잠재운 용암 거인의 가슴에서 떨어진 분홍 심장 조각. 아직 뛴다.", lv = false, heal = false, from = "용암 거인(격파할 때마다 하나)", quest = false, need = false, amount = false, paid = false, dust = false, bound = true, same = false, box = false, cos = false, random = false },
@@ -3317,6 +3318,24 @@ return {
 						},
 						notes = {
 							{ "크리스마스에 접속하셨군요. 올해도 혼자시죠? 1인용이라 아무도 안 뺏어 먹어요.", "text" },
+							{ "상점에 팔면 하나에 달돈 1", "dim" },
+						},
+					},
+				},
+				{
+					"etc_tteokguk",
+					12,
+					3,
+					{
+						name = "떡국",
+						tone = "text",
+						sub = "기타 아이템",
+						rows = {
+							{ "가진 수", "3개", "text" },
+							{ "한 칸에", "9999개까지", "dim" },
+						},
+						notes = {
+							{ "새해 복 많이 받으세요. 따끈할 때 드세요.", "text" },
 							{ "상점에 팔면 하나에 달돈 1", "dim" },
 						},
 					},

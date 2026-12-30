@@ -31,8 +31,8 @@ end
 
 -- ---------- ① 자료 ----------
 -- (2026-12-19 S804f: Lv.200 1 ~ 3등의 「만월 왕좌」 금 · 은 · 동(free top200 · top200_2 · top200_3)이 더해졌다 — 상자 · 상점에서 나오지 않고 경매장 물건도 없다(팔 수 없다) · 시험 299)
-local FREE = { chair_top200_throne = "top200", chair_top200_throne_s = "top200_2", chair_top200_throne_b = "top200_3" }
-eq(#CH.list, 23, "의자 스물(상자) + Lv.200 왕좌 셋")
+local FREE = { chair_top200_throne = "top200", chair_top200_throne_s = "top200_2", chair_top200_throne_b = "top200_3", chair_tteokguk = "seol" } -- (seol = 설날 여정 3장의 보상 — 2026-12-30 S916)
+eq(#CH.list, 24, "의자 스물(상자) + Lv.200 왕좌 셋 + 설날의 떡국 밥상")
 local per = { rare = 0, epic = 0, unique = 0, legendary = 0 }
 local many = nil -- 자리가 가장 많은 의자(회전목마)
 for _, q in CH.list do
@@ -55,7 +55,7 @@ for _, q in CH.list do
 		eq(#st.off, q.frames, ("%s 자리 %d: 장마다 옮김"):format(q.id, k))
 	end
 	local g = Items.goods("bm_cos_" .. q.id)
-	eq(q.free, FREE[q.id], q.id .. ": 받는 길(free — Lv.200 왕좌만)")
+	eq(q.free, FREE[q.id], q.id .. ": 받는 길(free — Lv.200 왕좌 · 설날의 의자만)")
 	if q.free then
 		expect(g == nil, q.id .. ": 순위 선물은 경매장 물건이 없다(팔 수 없다)")
 	else
@@ -69,7 +69,7 @@ for _, q in CH.list do
 end
 eq(per.rare, 8, "레어 여덟")
 eq(per.epic, 6, "에픽 여섯")
-eq(per.unique, 4, "유니크 넷")
+eq(per.unique, 5, "유니크 넷 + 설날의 떡국 밥상")
 eq(per.legendary, 5, "레전드리 다섯(상자 둘 + Lv.200 왕좌 셋)")
 eq(many.id, "chair_carousel", "자리가 가장 많은 의자 = 회전목마")
 eq(#many.seats, 4, "회전목마 자리 넷")

@@ -213,20 +213,30 @@ return {
 				{ at = 20, xp = 10 },
 				{ at = 30, boss = 5 },
 			},
+			p2 = {
+				name = "설날 사냥 버프",
+				coin2 = 100,
+				buffs = {
+					{ at = 3, money = 10 },
+					{ at = 7, drop = 10 },
+					{ at = 11, mob = 10 },
+					{ at = 15, xp = 10 },
+					{ at = 20, boss = 5 },
+				},
+			},
 		},
 		boss = { normal = 100, hard = 200, pile = 20 },
 		shop = {
-			{ id = "sl_mount", kind = "mount", ride = "mount_sl_ram", cost = 2200, phase = 2, cur = "coin2" },
-			{ id = "sl_mount2", kind = "mount", ride = "mount_sl_kite", cost = 1800, phase = 2, cur = "coin2" },
-			{ id = "sl_pet", kind = "pet", ride = "pet_sl_tiger", cost = 1200, phase = 2, cur = "coin2" },
-			{ id = "sl_dskin", kind = "dskin", dskin = "dsk_yeop", cost = 900, phase = 2, cur = "coin2" },
-			{ id = "sl_ntag", kind = "ntag", ntag = "ntag_bok", cost = 700, phase = 2, cur = "coin2" },
-			{ id = "sl_bubble", kind = "bubble", bubble = "bub_bangpae", cost = 600, phase = 2, cur = "coin2" },
+			{ id = "sl_mount", kind = "mount", ride = "mount_sl_ram", cost = 2500, phase = 2, cur = "coin2" },
+			{ id = "sl_star", kind = "goods", goods = "ticket_star17", n = 1, cost = 3000, limit = 1, phase = 2, cur = "coin2" },
+			{ id = "sl_pet", kind = "pet", ride = "pet_sl_tiger", cost = 1500, phase = 2, cur = "coin2" },
+			{ id = "sl_dskin", kind = "dskin", dskin = "dsk_yeop", cost = 1000, phase = 2, cur = "coin2" },
+			{ id = "sl_ntag", kind = "ntag", ntag = "ntag_bok", cost = 800, phase = 2, cur = "coin2" },
 			{ id = "sl_title", kind = "title", title = "seolstyle", cost = 500, phase = 2, cur = "coin2" },
 			{ id = "sl_title2", kind = "title", title = "yeoprich", cost = 300, phase = 2, cur = "coin2" },
-			{ id = "sl_yunseul", kind = "goods", goods = "yunseul_nt", n = 1, cost = 150, limit = 3, per = "week", phase = 2, cur = "coin2" },
-			{ id = "sl_exp", kind = "goods", goods = "bm_exp_nt", n = 1, cost = 50, limit = 10, per = "week", phase = 2, cur = "coin2" },
-			{ id = "sl_drop", kind = "goods", goods = "bm_drop", n = 1, cost = 60, limit = 5, per = "week", phase = 2, cur = "coin2" },
+			{ id = "sl_yunseul", kind = "goods", goods = "yunseul_nt", n = 1, cost = 120, limit = 5, per = "week", phase = 2, cur = "coin2" },
+			{ id = "sl_exp", kind = "goods", goods = "bm_exp_nt", n = 1, cost = 40, limit = 14, per = "week", phase = 2, cur = "coin2" },
+			{ id = "sl_drop", kind = "goods", goods = "bm_drop", n = 1, cost = 50, limit = 7, per = "week", phase = 2, cur = "coin2" },
 			{
 				id = "sl_dust",
 				kind = "dust",
@@ -479,7 +489,7 @@ return {
 					fest = "설날 대축제",
 					rank = "복 등급",
 					cal = "설날 달력",
-					line = "민속놀이 · 설날 장터 · 설날 패스 · 설날 달력",
+					line = "민속놀이 · 설날 여정 · 설날 패스 · 설날 달력",
 					look = {
 						sky = {
 							{ "#1a1434", 0, 20 },
@@ -496,127 +506,131 @@ return {
 					to = { 2027, 2, 10 },
 					free = {
 						{
-							{ k = "potion", n = 20 },
+							{ k = "item", id = "etc_yeop", n = 100 },
 						},
 						{
-							{ k = "item", id = "scroll_return", n = 3 },
+							{ k = "item", id = "bm_exp_nt", n = 2 },
 						},
 						{
-							{ k = "item", id = "etc_yeop", n = 50 },
+							{ k = "box", id = "dustBox", n = 1 },
 						},
 						{
-							{ k = "item", id = "bm_exp_nt", n = 1 },
+							{ k = "item", id = "bm_drop", n = 1 },
+						},
+						{
+							{ k = "item", id = "yunseul_nt", n = 3 },
+						},
+						{
+							{ k = "item", id = "etc_yeop", n = 100 },
+						},
+						{
+							{ k = "item", id = "bm_exp_nt", n = 2 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "item", id = "bm_drop", n = 1 },
+						},
+						{
+							{ k = "item", id = "etc_yeop", n = 400 },
+							{ k = "box", id = "moneyBag", n = 1 },
+						},
+						{
+							{ k = "item", id = "etc_yeop", n = 100 },
+						},
+						{
+							{ k = "item", id = "bm_exp_nt", n = 2 },
+						},
+						{
+							{ k = "box", id = "dustBox", n = 1 },
+						},
+						{
+							{ k = "item", id = "bm_drop", n = 1 },
+						},
+						{
+							{ k = "title", id = "wintercross" },
+							{ k = "item", id = "yunseul_nt", n = 3 },
+						},
+						{
+							{ k = "item", id = "etc_yeop", n = 100 },
+						},
+						{
+							{ k = "item", id = "bm_exp_nt", n = 2 },
+						},
+						{
+							{ k = "item", id = "etc_yeop", n = 500 },
+						},
+						{
+							{ k = "item", id = "bm_drop", n = 1 },
+						},
+						{
+							{ k = "bubble", id = "bub_seol" },
+							{ k = "title", id = "snowlord" },
+							{ k = "item", id = "yunseul_nt", n = 5 },
+						},
+					},
+					paid = {
+						{
+							{ k = "item", id = "etc_yeop", n = 200 },
 						},
 						{
 							{ k = "box", id = "dustBox", n = 2 },
 						},
 						{
-							{ k = "potion", n = 20 },
+							{ k = "item", id = "bm_exp", n = 3 },
 						},
 						{
-							{ k = "item", id = "scroll_return", n = 3 },
+							{ k = "box", id = "moneyBag", n = 2 },
 						},
 						{
-							{ k = "item", id = "etc_yeop", n = 50 },
+							{ k = "item", id = "yunseul", n = 5 },
 						},
 						{
-							{ k = "item", id = "bm_exp_nt", n = 1 },
+							{ k = "item", id = "etc_yeop", n = 200 },
 						},
 						{
-							{ k = "item", id = "etc_yeop", n = 300 },
+							{ k = "box", id = "dustBox", n = 2 },
 						},
 						{
-							{ k = "potion", n = 20 },
+							{ k = "item", id = "bm_exp", n = 3 },
 						},
 						{
-							{ k = "item", id = "scroll_return", n = 3 },
-						},
-						{
-							{ k = "item", id = "etc_yeop", n = 50 },
-						},
-						{
-							{ k = "item", id = "bm_exp_nt", n = 1 },
-						},
-						{
-							{ k = "title", id = "wintercross" },
-						},
-						{
-							{ k = "potion", n = 20 },
-						},
-						{
-							{ k = "item", id = "scroll_return", n = 3 },
-						},
-						{
-							{ k = "bubble", id = "bub_seol" },
-						},
-						{
-							{ k = "item", id = "bm_exp_nt", n = 1 },
-						},
-						{
-							{ k = "title", id = "snowlord" },
-							{ k = "item", id = "yunseul_nt", n = 2 },
-						},
-					},
-					paid = {
-						{
-							{ k = "item", id = "etc_yeop", n = 100 },
-						},
-						{
-							{ k = "box", id = "dustBox", n = 1 },
-						},
-						{
-							{ k = "box", id = "moneyBag", n = 1 },
-						},
-						{
-							{ k = "item", id = "bm_exp", n = 2 },
+							{ k = "box", id = "moneyBag", n = 2 },
 						},
 						{
 							{ k = "box", id = "dustBox", n = 5 },
-						},
-						{
-							{ k = "item", id = "etc_yeop", n = 100 },
-						},
-						{
-							{ k = "box", id = "dustBox", n = 1 },
-						},
-						{
-							{ k = "box", id = "moneyBag", n = 1 },
-						},
-						{
-							{ k = "item", id = "bm_exp", n = 2 },
-						},
-						{
 							{ k = "item", id = "bm_exp", n = 5 },
 						},
 						{
-							{ k = "item", id = "etc_yeop", n = 100 },
+							{ k = "item", id = "etc_yeop", n = 200 },
 						},
 						{
-							{ k = "box", id = "dustBox", n = 1 },
+							{ k = "box", id = "dustBox", n = 2 },
 						},
 						{
-							{ k = "box", id = "moneyBag", n = 1 },
+							{ k = "item", id = "bm_exp", n = 3 },
 						},
 						{
-							{ k = "item", id = "bm_exp", n = 2 },
-						},
-						{
-							{ k = "box", id = "dustBox", n = 3 },
-						},
-						{
-							{ k = "item", id = "etc_yeop", n = 100 },
-						},
-						{
-							{ k = "item", id = "ticket_star17", n = 1 },
+							{ k = "box", id = "moneyBag", n = 2 },
 						},
 						{
 							{ k = "ntag", id = "ntag_seol" },
 						},
 						{
-							{ k = "item", id = "bm_exp", n = 2 },
+							{ k = "item", id = "etc_yeop", n = 200 },
+						},
+						{
+							{ k = "item", id = "ticket_star17", n = 1 },
 						},
 						{
 							{ k = "dskin", id = "dsk_saekdong" },
+						},
+						{
+							{ k = "box", id = "moneyBag", n = 2 },
+						},
+						{
+							{ k = "wskin", id = "wskin_saekdong" },
 						},
 					},
 					big = { 5, 10, 15, 17, 18, 20 },
@@ -869,13 +883,13 @@ return {
 					},
 				},
 				{
-					id = "c6",
+					id = "s1",
 					phase = 2,
-					name = "설날 나들이",
+					name = "까치 소식",
 					lv = "",
 					give = {
-						{ k = "title", id = "seoltrip" },
 						{ k = "pet", id = "pet_sl_magpie" },
+						{ k = "title", id = "seoltrip" },
 					},
 					missions = {
 						{
@@ -884,7 +898,7 @@ return {
 							id2 = "jegi",
 							name = "「제기차기」 한 판 하기",
 							give = {
-								{ k = "item", id = "etc_yeop", n = 60 },
+								{ k = "item", id = "etc_yeop", n = 80 },
 							},
 						},
 						{
@@ -893,7 +907,7 @@ return {
 							id2 = "kite",
 							name = "「연날리기」 한 판 하기",
 							give = {
-								{ k = "item", id = "etc_yeop", n = 60 },
+								{ k = "item", id = "etc_yeop", n = 80 },
 							},
 						},
 						{
@@ -902,16 +916,7 @@ return {
 							id2 = "tuho",
 							name = "「투호」 한 판 하기",
 							give = {
-								{ k = "item", id = "etc_yeop", n = 60 },
-							},
-						},
-						{
-							id = "fk_neol",
-							k = "folk",
-							id2 = "neol",
-							name = "「널뛰기」 한 판 하기",
-							give = {
-								{ k = "item", id = "etc_yeop", n = 60 },
+								{ k = "item", id = "etc_yeop", n = 80 },
 							},
 						},
 						{
@@ -920,17 +925,226 @@ return {
 							id2 = "yut",
 							name = "「윷놀이」 한 판 끝까지 두기",
 							give = {
-								{ k = "item", id = "etc_yeop", n = 80 },
+								{ k = "item", id = "etc_yeop", n = 100 },
+								{ k = "item", id = "bm_exp_nt", n = 1 },
+							},
+						},
+					},
+				},
+				{
+					id = "s2",
+					phase = 2,
+					name = "설빔 장만",
+					lv = "",
+					give = {
+						{ k = "bubble", id = "bub_bangpae" },
+						{ k = "item", id = "etc_yeop", n = 300 },
+					},
+					missions = {
+						{
+							id = "s2_kill",
+							k = "sum",
+							what = "kill",
+							n = 1500,
+							name = "내 레벨의 몬스터 1500마리 잡기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 100 },
+								{ k = "item", id = "bm_exp_nt", n = 2 },
 							},
 						},
 						{
-							id = "fk_n20",
-							k = "folkn",
-							n = 20,
-							name = "민속놀이 모두 합쳐 20판",
+							id = "s2_daily",
+							k = "sum",
+							what = "daily",
+							n = 7,
+							name = "일일 의뢰 7개 끝내기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 120 },
+								{ k = "box", id = "dustBox", n = 1 },
+							},
+						},
+						{
+							id = "s2_rift",
+							k = "sum",
+							what = "rift",
+							n = 5,
+							name = "수정 틈 토벌 5번 끝내기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 120 },
+							},
+						},
+						{
+							id = "s2_hunt",
+							k = "sum",
+							what = "hunt",
+							n = 4,
+							name = "눈 치우기 4번",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 120 },
+								{ k = "item", id = "bm_drop", n = 1 },
+							},
+						},
+					},
+				},
+				{
+					id = "s3",
+					phase = 2,
+					name = "떡국 한 상",
+					lv = "",
+					give = {
+						{ k = "chair", id = "chair_tteokguk" },
+						{ k = "item", id = "yunseul_nt", n = 3 },
+					},
+					missions = {
+						{
+							id = "s3_kill",
+							k = "sum",
+							what = "kill",
+							n = 4000,
+							name = "내 레벨의 몬스터 4000마리 잡기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 150 },
+								{ k = "item", id = "bm_exp_nt", n = 3 },
+							},
+						},
+						{
+							id = "s3_dungeon",
+							k = "sum",
+							what = "dungeon",
+							n = 6,
+							name = "던전 6번 끝내기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 150 },
+								{ k = "box", id = "dustBox", n = 1 },
+							},
+						},
+						{
+							id = "s3_boss",
+							k = "sum",
+							what = "boss",
+							n = 1,
+							name = "주간 보스 쓰러뜨리기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 150 },
+								{ k = "item", id = "yunseul_nt", n = 1 },
+							},
+						},
+						{
+							id = "s3_folk",
+							k = "sum",
+							what = "folk",
+							n = 12,
+							name = "민속놀이 모두 합쳐 12판",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 150 },
+							},
+						},
+					},
+				},
+				{
+					id = "s4",
+					phase = 2,
+					name = "민속놀이 명인",
+					lv = "",
+					give = {
+						{ k = "horn", id = "horn_lantern" },
+						{ k = "item", id = "etc_yeop", n = 500 },
+					},
+					missions = {
+						{
+							id = "s4_jegi",
+							k = "score",
+							id2 = "jegi",
+							n = 300,
+							name = "「제기차기」 한 판에 300점",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 180 },
+							},
+						},
+						{
+							id = "s4_kite",
+							k = "score",
+							id2 = "kite",
+							n = 400,
+							name = "「연날리기」 한 판에 400점",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 180 },
+							},
+						},
+						{
+							id = "s4_tuho",
+							k = "score",
+							id2 = "tuho",
+							n = 100,
+							name = "「투호」 한 판에 100점",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 180 },
+							},
+						},
+						{
+							id = "s4_yut",
+							k = "sum",
+							what = "yut",
+							n = 5,
+							name = "윷놀이 5판 끝까지 두기",
 							give = {
 								{ k = "item", id = "etc_yeop", n = 200 },
-								{ k = "item", id = "yunseul_nt", n = 1 },
+								{ k = "item", id = "bm_exp_nt", n = 3 },
+							},
+						},
+					},
+				},
+				{
+					id = "s5",
+					phase = 2,
+					name = "새해 해돋이",
+					lv = "",
+					give = {
+						{ k = "mount", id = "mount_sl_kite" },
+						{ k = "title", id = "seolsun" },
+					},
+					missions = {
+						{
+							id = "s5_kill",
+							k = "sum",
+							what = "kill",
+							n = 10000,
+							name = "내 레벨의 몬스터 10000마리 잡기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 250 },
+								{ k = "item", id = "bm_exp_nt", n = 5 },
+							},
+						},
+						{
+							id = "s5_hunt",
+							k = "sum",
+							what = "hunt",
+							n = 12,
+							name = "눈 치우기 12번",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 250 },
+								{ k = "box", id = "dustBox", n = 2 },
+							},
+						},
+						{
+							id = "s5_boss",
+							k = "sum",
+							what = "boss",
+							n = 3,
+							name = "주간 보스 3번 쓰러뜨리기",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 250 },
+								{ k = "item", id = "yunseul_nt", n = 3 },
+							},
+						},
+						{
+							id = "s5_folk",
+							k = "sum",
+							what = "folk",
+							n = 30,
+							name = "민속놀이 모두 합쳐 30판",
+							give = {
+								{ k = "item", id = "etc_yeop", n = 300 },
 							},
 						},
 					},
@@ -1045,8 +1259,8 @@ return {
 				{ k = "item", id = "bm_exp_nt", n = 1 },
 			},
 			stamp2 = {
-				{ k = "item", id = "etc_yeop", n = 200 },
-				{ k = "item", id = "bm_exp_nt", n = 1 },
+				{ k = "item", id = "etc_yeop", n = 300 },
+				{ k = "item", id = "bm_exp_nt", n = 3 },
 			},
 			phaseWeeks = 4,
 			phaseOf = { 1, 1, 1, 1, 2, 2, 2, 2, 2, 2 },
@@ -1079,23 +1293,23 @@ return {
 					{
 						at = 1,
 						give = {
-							{ k = "item", id = "etc_yeop", n = 150 },
-							{ k = "item", id = "bm_exp_nt", n = 1 },
+							{ k = "item", id = "etc_yeop", n = 300 },
+							{ k = "item", id = "bm_exp_nt", n = 3 },
 						},
 					},
 					{
 						at = 2,
 						give = {
-							{ k = "item", id = "etc_yeop", n = 300 },
-							{ k = "item", id = "yunseul_nt", n = 1 },
+							{ k = "item", id = "etc_yeop", n = 600 },
+							{ k = "item", id = "yunseul_nt", n = 3 },
 						},
 					},
 					{
 						at = 3,
 						give = {
 							{ k = "title", id = "aurorakeeper" },
-							{ k = "item", id = "yunseul_nt", n = 2 },
-							{ k = "item", id = "bm_drop", n = 3 },
+							{ k = "item", id = "yunseul_nt", n = 5 },
+							{ k = "item", id = "bm_drop", n = 5 },
 						},
 					},
 				},
@@ -1124,23 +1338,23 @@ return {
 				goals = { 500, 1500, 3500, 7000, 12000 },
 				gifts = {
 					{
-						{ k = "item", id = "etc_yeop", n = 100 },
-					},
-					{
-						{ k = "item", id = "etc_yeop", n = 150 },
-						{ k = "item", id = "bm_exp_nt", n = 1 },
-					},
-					{
 						{ k = "item", id = "etc_yeop", n = 200 },
-						{ k = "item", id = "yunseul_nt", n = 1 },
+					},
+					{
+						{ k = "item", id = "etc_yeop", n = 250 },
+						{ k = "item", id = "bm_exp_nt", n = 3 },
 					},
 					{
 						{ k = "item", id = "etc_yeop", n = 300 },
-						{ k = "item", id = "bm_exp_nt", n = 2 },
+						{ k = "item", id = "yunseul_nt", n = 2 },
 					},
 					{
-						{ k = "item", id = "etc_yeop", n = 500 },
-						{ k = "item", id = "yunseul_nt", n = 2 },
+						{ k = "item", id = "etc_yeop", n = 400 },
+						{ k = "item", id = "bm_exp_nt", n = 5 },
+					},
+					{
+						{ k = "item", id = "etc_yeop", n = 600 },
+						{ k = "item", id = "yunseul_nt", n = 5 },
 					},
 				},
 			},
@@ -1225,7 +1439,8 @@ return {
 							name = "까치 소식",
 							at = 300,
 							give = {
-								{ k = "item", id = "etc_yeop", n = 50 },
+								{ k = "item", id = "etc_yeop", n = 100 },
+								{ k = "item", id = "bm_exp_nt", n = 1 },
 							},
 						},
 						{
@@ -1233,8 +1448,8 @@ return {
 							name = "색동옷",
 							at = 600,
 							give = {
-								{ k = "item", id = "etc_yeop", n = 100 },
-								{ k = "item", id = "bm_exp_nt", n = 1 },
+								{ k = "item", id = "etc_yeop", n = 200 },
+								{ k = "item", id = "bm_exp_nt", n = 3 },
 							},
 						},
 						{
@@ -1242,8 +1457,8 @@ return {
 							name = "복주머니",
 							at = 1000,
 							give = {
-								{ k = "item", id = "etc_yeop", n = 150 },
-								{ k = "item", id = "yunseul_nt", n = 1 },
+								{ k = "item", id = "etc_yeop", n = 300 },
+								{ k = "item", id = "yunseul_nt", n = 2 },
 							},
 						},
 						{
@@ -1251,8 +1466,8 @@ return {
 							name = "보름달",
 							at = 1400,
 							give = {
-								{ k = "item", id = "etc_yeop", n = 200 },
-								{ k = "box", id = "dustBox", n = 2 },
+								{ k = "item", id = "etc_yeop", n = 400 },
+								{ k = "box", id = "dustBox", n = 4 },
 							},
 						},
 						{
@@ -1261,7 +1476,7 @@ return {
 							at = 1800,
 							give = {
 								{ k = "title", id = "aurorapeak" },
-								{ k = "item", id = "yunseul_nt", n = 3 },
+								{ k = "item", id = "yunseul_nt", n = 6 },
 							},
 						},
 					},
@@ -1274,7 +1489,7 @@ return {
 					{ k = "coin", n = 30 },
 				},
 				each2 = {
-					{ k = "item", id = "etc_yeop", n = 25 },
+					{ k = "item", id = "etc_yeop", n = 40 },
 				},
 				big = {
 					{
@@ -1286,16 +1501,19 @@ return {
 						},
 					},
 					{
-						["7"] = {
-							{ k = "box", id = "dustBox", n = 3 },
+						["5"] = {
+							{ k = "item", id = "bm_exp_nt", n = 5 },
 						},
-						["14"] = {
-							{ k = "item", id = "etc_yeop", n = 200 },
-							{ k = "item", id = "bm_drop", n = 3 },
+						["10"] = {
+							{ k = "box", id = "dustBox", n = 4 },
+						},
+						["15"] = {
+							{ k = "item", id = "etc_yeop", n = 400 },
+							{ k = "item", id = "bm_drop", n = 5 },
 						},
 						["20"] = {
-							{ k = "item", id = "etc_yeop", n = 500 },
-							{ k = "item", id = "yunseul_nt", n = 3 },
+							{ k = "item", id = "etc_yeop", n = 800 },
+							{ k = "item", id = "yunseul_nt", n = 6 },
 						},
 					},
 				},
@@ -1359,13 +1577,13 @@ return {
 			{ id = "aurorakeeper" },
 			{ id = "aurorapeak" },
 			{ id = "seoltrip" },
+			{ id = "seolsun" },
 			{ id = "seolbok" },
 			{ id = "seolstyle" },
 			{ id = "yeoprich" },
 			{ id = "fkjegi" },
 			{ id = "fkkite" },
 			{ id = "fktuho" },
-			{ id = "fkneol" },
 			{ id = "snowfight" },
 			{ id = "merryxmas" },
 			{ id = "xmracer" },
@@ -1462,6 +1680,10 @@ return {
 			journeyHead = "눈꽃 여정 — 게임을 밟아 가며 받는 보상",
 			journeyHint = "레벨 · 전직 · 각성은 이벤트 동안 오른 것만 센다 · 계정에 한 번씩",
 			chapter = "{n}장 「{name}」 · Lv.{range}",
+			journeySeol = "설날 여정",
+			journeyOld = "지난 여정",
+			journeyBack = "설날 여정으로",
+			missionCount = "{n}/{max}",
 			chapterGift = "장을 모두 받으면",
 			missionDone = "완료",
 			missionGot = "받음",
@@ -1472,6 +1694,7 @@ return {
 			pickHint = "받을 칸을 누르면 그것만 받는다",
 			pickBad = "받을 수 없는 칸이다",
 			journeyNew = "눈꽃 여정 — 「{name}」 완료! 이벤트 창에서 받기",
+			journeyNew2 = "설날 여정 — 「{name}」 완료! 이벤트 창에서 받기",
 			take = "받기",
 			taken = "완료",
 			full = "가방이 차서 받지 못했다",
@@ -1526,6 +1749,15 @@ return {
 			buffDust = "달가루 +{n}%",
 			buffBoss = "보스 피해 +{n}%",
 			buffAt = "치우기 {n}번",
+			buffMoney = "달돈 +{n}%",
+			buffDrop = "드롭률 +{n}%",
+			buffMob = "일반 몬스터 피해 +{n}%",
+			buffHead2 = "{name} — 설날에 치운 수 {n}번",
+			buffNext = "다음 버프까지 {n}번",
+			buffAll = "모든 버프를 열었다",
+			buffOld = "첫눈 축제에서 연 버프 — {what}",
+			huntLine2 = "내 레벨의 몬스터 {n}마리마다 눈꽃 {coin} + 엽전 {yeop} + 경험치 쿠폰 1",
+			huntGot2 = "눈 치우기 — 눈꽃 +{n} · 엽전 +{m}",
 			buffOpen = "사냥 버프가 열렸다 — {what}",
 			bossLine = "주간 보스의 보상의 방에서도 눈꽃(노말 {a} · 하드 {b})",
 			buy = "구매",
@@ -1589,6 +1821,7 @@ return {
 			premiumGiftLuna = "「{name}」 — {from}님이 보낸 선물 · 이미 있거나 이벤트가 끝나 {n} 루나로 받았다",
 			missions = "이번 주의 미션",
 			passNone = "받을 보상이 없다",
+			passCell = "{n}단계 {line} — {what}",
 			banner = "눈꽃 달밤",
 			bannerSub = "{from} ~ {to} · {pass} · 달빛 버닝은 {until}까지 — 메뉴 「이벤트」",
 			date = "{m}월 {d}일",
@@ -1866,7 +2099,7 @@ return {
 					},
 					{
 						name = "설날 대축제",
-						line = "민속놀이 · 설날 장터 · 설날 패스 · 달빛 버닝",
+						line = "민속놀이 · 설날 여정 · 설날 장터 · 설날 패스",
 						tone = "seol",
 						pets = { "pet_sl_lamb", "pet_sl_magpie" },
 						icon = "etc_yeop",
