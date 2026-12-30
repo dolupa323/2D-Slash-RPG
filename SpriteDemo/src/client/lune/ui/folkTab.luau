@@ -171,11 +171,29 @@ local function picture(parent: Instance, x: number, y: number, w: number, h: num
 			end
 		end
 	else
-		-- 윷놀이: 멍석 위로 구르는 윷가락 넷 · 달려 지나가는 짐승
-		KitArt.image(world, "Room", "yut_bg.png", 0, 0, math.min(ww, 320), hh, 1, { 0, 70, math.min(ww, 320), hh })
+		-- 윷놀이(2026-12-30 S920): 새 놀이판 — 왼쪽 창에 내 캐릭터의 귀여운 말 · 오른쪽 창에 설날의 동무 · 가운데서 윷가락 넷이 구르고 짐승이 달려 지나간다
+		local TK = require(lune.data["yut.generated"]).art.tok
+		local function toy(who: string, px: number): (string, number) -> ()
+			local base = 0
+			for i, id in TK.order do
+				if id == who then
+					base = (i - 1) * TK.n * 4
+				end
+			end
+			local label = KitArt.image(world, "Toy", TK.img, px - TK.ax, gy + 1 - TK.ay, TK.cw, TK.ch, 4, { 0, 0, TK.cw, TK.ch })
+			return function(clip: string, i: number)
+				local cell = base + (if clip == "joy" then TK.n * 2 else 0) + i % TK.n
+				label.ImageRectOffset = Vector2.new(cell % TK.cols * TK.cw, math.floor(cell / TK.cols) * TK.ch)
+			end
+		end
+		local bw = math.min(ww, 300) -- (말판의 가운데 — 새 놀이판 yut_bg2: 한 점에 3화소 · 2026-12-30 S920)
+		KitArt.image(world, "Room", "yut_bg2.png", 0, 0, bw, hh, 1, { math.floor(160 - bw / 2) * 3, math.floor(64 - hh / 2) * 3, bw * 3, hh * 3 })
+		local me = WinterScene.me or WinterScene.ME_DEFAULT
+		local left = toy(if table.find(TK.order, me) then me else WinterScene.ME_DEFAULT, 22)
+		local right = toy("tiger", bw - 23)
 		local sticks = {}
 		for k = 1, 4 do
-			sticks[k] = KitArt.new(world, "st_flat_0", 4)
+			sticks[k] = KitArt.new(world, "st_flat_0", 5)
 		end
 		local beasts = { "pig", "dog", "sheep", "cow", "horse" }
 		local run = KitArt.new(world, "a_pig_0", 5)
@@ -190,12 +208,16 @@ local function picture(parent: Instance, x: number, y: number, w: number, h: num
 				if air and math.floor(c * 14 + k) % 2 == 0 then
 					kind = "round"
 				end
-				sticks[k].set(("st_%s_%d"):format(kind, if air then math.floor(c * 13 + k) % 8 else (k * 3) % 8), 216 + k * 17, hh / 2 + 4 - 4 * 24 * u * (1 - u), "c")
+				sticks[k].set(("st_%s_%d"):format(kind, if air then math.floor(c * 13 + k) % 8 else (k * 3) % 8), bw / 2 + (k - 2.5) * 17, hh / 2 + 1 - 4 * 24 * u * (1 - u), "c")
 			end
+			local turn = n % 2 == 0
+			left(if turn and c > 0.9 then "joy" else "idle", math.floor(t * (if turn and c > 0.9 then 12 else 9)))
+			right(if not turn and c > 0.9 then "joy" else "idle", math.floor(t * (if not turn and c > 0.9 then 12 else 9)) + 4)
 			local id2 = beasts[n % 5 + 1]
 			local p = (c - 0.9) / 1.5
 			if p > 0 and p < 1 then
-				run.set("a_" .. id2 .. "_" .. (math.floor(t * KitArt.KIT.runFps) % (KitArt.KIT.runs[id2] or 1)), -20 + 230 * p, gy + 2, "b")
+				run.set("a_" .. id2 .. "_" .. (math.floor(t * KitArt.KIT.runFps) % (KitArt.KIT.runs[id2] or 1)), 60 + (bw - 120) * p, gy + 4, "b")
+				run.fade(math.clamp(math.max(0.14 - p, p - 0.86) / 0.14, 0, 1))
 			else
 				run.hide()
 			end

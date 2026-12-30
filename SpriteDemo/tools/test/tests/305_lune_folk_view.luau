@@ -25,7 +25,7 @@ do
 		expect(KIT.parts[D.hud.life[g.id]] ~= nil, g.name .. ": 남은 목숨의 그림")
 		expect((g.ground or D.ground) >= 140 and (g.ground or D.ground) <= 170, g.name .. ": 땅의 윗줄")
 	end
-	for _, img in { KIT.img, "yut_bg.png", "yut_board.png" } do
+	for _, img in { KIT.img, "yut_bg2.png", "yut_bg4.png", "yut_kit.png", "yut_tok.png" } do
 		expect(ASSETS[img] ~= nil and ASSETS[img] ~= "", "그림이 올라가 있다 " .. img)
 	end
 	for _, id in D.art.town.list do

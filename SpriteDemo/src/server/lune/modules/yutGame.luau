@@ -11,6 +11,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lune = ReplicatedStorage:WaitForChild("shared"):WaitForChild("lune")
 local Yut = require(lune.sim.yut)
+-- 「달의 힘」(2026-12-30 S920): 시작할 때 저마다 윷의 힘 · 말의 힘 하나씩 — 「power」 요청(a = 힘 · b = { mine, foe, at, spot }) · 남이 아직 쓰지 않은 힘은 "?"로 보낸다(viewOf의 uid)
 local D = Yut.D
 
 local YutGame = {}
@@ -54,9 +55,13 @@ local function brief(t)
 end
 
 -- 그 판을 보는 사람들에게 보낼 것
-local function viewOf(t, now: number)
+local function viewOf(t, now: number, uid: number?)
 	local seats = {}
+	local my = nil
 	for i, s in t.seats do
+		if s.uid == uid and not s.bot then
+			my = i
+		end
 		seats[i] = { uid = s.uid, name = s.name, bot = s.bot, cls = s.cls, gone = if t.st then t.st.seats[i].gone else false }
 	end
 	return {
@@ -64,7 +69,7 @@ local function viewOf(t, now: number)
 		host = t.host,
 		phase = t.phase,
 		seats = seats,
-		st = if t.st then Yut.view(t.st) else nil,
+		st = if t.st then Yut.view(t.st, my) else nil,
 		left = if t.phase == "play" and t.due then math.max(0, t.due - now) else nil,
 		close = if t.phase == "end" and t.closeAt then math.max(0, t.closeAt - now) else nil,
 		ev = t.ev,
@@ -78,12 +83,11 @@ end
 local function push(t, deps)
 	t.seq = (t.seq or 0) + 1
 	local now = clock(deps)
-	local v = viewOf(t, now)
 	for _, s in t.seats do
 		if not s.bot and YutGame.at[s.uid] == t.id then
 			local sess = deps.session(s.uid)
 			if sess then
-				deps.fire("YutState", sess.player, v)
+				deps.fire("YutState", sess.player, viewOf(t, now, s.uid)) -- (사람마다 — 남의 「달의 힘」은 감춘다)
 			end
 		end
 	end
@@ -112,6 +116,8 @@ local function showTime(ev): number
 		return D.throwShow
 	elseif ev.kind == "move" then
 		return D.stepSec * #(ev.path or {}) + 0.2
+	elseif ev.kind == "power" then
+		return D.powerShow
 	end
 	return 0 -- (시작 · 나감 — 화면에 움직임이 없다)
 end
@@ -177,7 +183,7 @@ local function finish(t, deps)
 end
 
 -- 한 수(던지기 · 옮기기)를 판에 넣는다 — 사람이 누른 것 · 컴퓨터 · 시간이 넘은 사람 모두 이리로
-local function act(t, deps, kind: string, ri: any, from: any): boolean
+local function act(t, deps, kind: string, ri: any, from: any): boolean -- (kind "power" = 「달의 힘」: ri = 힘 · from = 고른 것)
 	local st = t.st
 	if not st or t.phase ~= "play" then
 		return false
@@ -189,12 +195,12 @@ local function act(t, deps, kind: string, ri: any, from: any): boolean
 		end
 		local sticks, res = Yut.roll(function()
 			return rng(deps)
-		end)
+		end, st.mod)
 		local ev = Yut.throw(st, sticks, res)
 		if not ev then
 			return false
 		end
-		t.ev = { kind = "throw", seat = seat, sticks = sticks, result = res, again = ev.again, lost = ev.lost, passed = ev.passed, n = (t.ev and t.ev.n or 0) + 1 }
+		t.ev = { kind = "throw", seat = seat, sticks = sticks, result = ev.result, again = ev.again, lost = ev.lost, passed = ev.passed, double = ev.double, saved = ev.saved, n = (t.ev and t.ev.n or 0) + 1 }
 	elseif kind == "move" then
 		if st.phase ~= "move" or type(ri) ~= "number" then
 			return false
@@ -218,10 +224,23 @@ local function act(t, deps, kind: string, ri: any, from: any): boolean
 			lost = ev.lost,
 			passed = ev.passed,
 			stack = #ev.ks,
+			mark = ev.mark, -- 「달빛 문」 "gate" · 「폭죽 함정」 "bomb"에 섰다
 		}
 		if ev.win then
 			finish(t, deps)
 		end
+	elseif kind == "power" then
+		if type(ri) ~= "string" then
+			return false
+		end
+		local ev = Yut.power(st, seat, ri, from, function()
+			return rng(deps)
+		end)
+		if not ev then
+			return false
+		end
+		ev.n = (t.ev and t.ev.n or 0) + 1
+		t.ev = ev
 	else
 		return false
 	end
@@ -234,6 +253,14 @@ end
 local function auto(t, deps): boolean
 	local st = t.st
 	if st.phase == "throw" then
+		if st.seats[Yut.current(st)].bot then -- (컴퓨터만 — 시간이 넘은 사람의 힘은 대신 쓰지 않는다)
+			local id, tar = Yut.botPower(st, function()
+				return rng(deps)
+			end)
+			if id and act(t, deps, "power", id, tar) then
+				return true
+			end
+		end
 		return act(t, deps, "throw")
 	end
 	local ri, from = Yut.bot(st)
@@ -313,7 +340,7 @@ function YutGame.list()
 	return out
 end
 
--- 「Yut」 요청: action = "list" | "make" | "join"(a = 판) | "leave" | "bot" | "botOut" | "start" | "throw" | "move"(a = 나온 윷의 몇째 · b = 밭 | "new")
+-- 「Yut」 요청: action = "list" | "make" | "join"(a = 판) | "leave" | "bot" | "botOut" | "start" | "throw" | "move"(a = 나온 윷의 몇째 · b = 밭 | "new") | "power"(a = 힘 · b = 고른 것)
 --  돌려주는 것 = { ok, msg = 알릴 글, list = 열린 판들, view = 내 판 }
 function YutGame.on(s, action: any, a: any, b: any, deps)
 	local uid = s.player.UserId
@@ -322,7 +349,7 @@ function YutGame.on(s, action: any, a: any, b: any, deps)
 		reply.list = YutGame.list()
 		local id = YutGame.at[uid]
 		local t = id and YutGame.tables[id]
-		reply.view = if t then viewOf(t, clock(deps)) else nil
+		reply.view = if t then viewOf(t, clock(deps), uid) else nil
 		return reply
 	end
 	local function no(msg: string)
@@ -413,13 +440,28 @@ function YutGame.on(s, action: any, a: any, b: any, deps)
 		end
 		push(t, deps)
 		return done()
-	elseif action == "throw" or action == "move" then
+	elseif action == "throw" or action == "move" or action == "power" then
 		if t.phase ~= "play" then
 			return no(W.gone)
 		end
 		local seat = Yut.current(t.st)
 		if t.seats[seat].uid ~= uid or t.st.seats[seat].bot then
 			reply.ok = false -- (내 차례가 아니다 — 말없이)
+			return done()
+		end
+		if action == "power" then
+			local tar = {}
+			if type(b) == "table" then
+				for _, k in { "mine", "foe", "at", "spot" } do
+					local v = b[k]
+					if type(v) == "number" and v == v and v >= 0 and v < 100 then
+						tar[k] = math.floor(v)
+					end
+				end
+			end
+			if type(a) ~= "string" or not act(t, deps, "power", a, tar) then
+				reply.ok = false
+			end
 			return done()
 		end
 		local from = b

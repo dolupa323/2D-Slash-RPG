@@ -1,6 +1,6 @@
 -- 「질주 탈것 상자」를 진짜 게임 전체에서(2026-12-30 S917)
 --  사용자: "그거 다하고나서 윤슬탈것 빠진자리에 새로운 탈것랜덤상자가 들어갈거야 그런데 나는탈것은 없어야해" · "스프라이트 시트는 아스트라+splite-gen 써서 만들어 장수 많게해서"
---  ① 자료: 여덟 가지 · 나는 탈것 없음 · 빠르기 · 대쉬가 다른 로벅스 탈것과 같다 · 등급마다 확률(합 100) · 이름 · 아이콘 · 서기 12장 · 달리기 12장 · 앞에 다시 그리는 판
+--  ① 자료: 여덟 가지 · 나는 탈것 없음 · 빠르기 · 대쉬가 다른 로벅스 탈것과 같다 · 등급마다 확률(합 100) · 이름 · 아이콘 · 서기 24장 · 달리기 24장(2026-12-30 S919 — 전: 12장) · 앞에 다시 그리는 판
 --  ② 산다(499 루나) → 가진 수 · 탄다 → 다른 사람에게도 보인다 · 저장 · 선물 ③ 상점: 윤슬 탈것 상자가 있던 자리(염색 상자 다음) · 카드를 누르면 여덟을 차례로 타 본다(이름 · 등급)
 --  ④ 확률 창 · 뽑기 연출 · 가방 설명에 등급
 local g = SCREEN_GAME({ seed = 357, who = "riven", admin = true, levels = { riven = 120 } })
@@ -42,14 +42,14 @@ do
 		expect(q.fly == nil and q.speed == nil and q.dash ~= nil, o.id .. ": 날지 않는다 · 빠르기는 보통 탈것과 같다 · 탄 채 대쉬")
 		eq(q.dash.dist, MOUNT.mount_wolf.dash and MOUNT.mount_wolf.dash.dist or RIDE.mountDash.dist, o.id .. ": 대쉬의 거리가 같다")
 		local ch = CHARS.chars[o.id]
-		expect(ch ~= nil and #ch.clips.idle.frames == 12 and #ch.clips.run.frames == 12 and #ch.clips.idle_front.frames == 12 and #ch.clips.run_front.frames == 12, o.id .. ": 서기 12장 · 달리기 12장")
+		expect(ch ~= nil and #ch.clips.idle.frames == 24 and #ch.clips.run.frames == 24 and #ch.clips.idle_front.frames == 24 and #ch.clips.run_front.frames == 24, o.id .. ": 서기 24장 · 달리기 24장")
 		for _, k in { "idle", "run" } do
-			for i = 2, 12 do
+			for i = 2, 24 do
 				expect(q.bob[k][i] == q.bob[k][1] and q.bobx[k][i] == q.bobx[k][1], o.id .. " " .. k .. ": 탄 영웅이 흔들리지 않는다")
 			end
 			local same = 0
-			for i = 1, 12 do
-				local a, c = ch.clips[k].frames[i], ch.clips[k].frames[i % 12 + 1]
+			for i = 1, 24 do
+				local a, c = ch.clips[k].frames[i], ch.clips[k].frames[i % 24 + 1]
 				if a[1] == c[1] and a[2] == c[2] and a[3] == c[3] then
 					same += 1
 				end

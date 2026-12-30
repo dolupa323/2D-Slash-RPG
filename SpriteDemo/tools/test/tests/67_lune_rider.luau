@@ -76,7 +76,7 @@ for _, m in RIDE.mounts do
 		elseif string.find(m.id, "^mount_deer") and not WINTER_NEW0[m.id] then 7
 		elseif m.id == "mount_k100_duck" then 10 -- (2026-12-16 S782 보라 오리 — Aether 뒤뚱 걸음 두 걸음이 한 바퀴 = 열 장 전부)
 		elseif m.id == "mount_remnant" then 7 -- (2026-12-30 S910 하드 잔재의 탈것 — Codex가 그린 한 걸음 7장)
-		elseif string.find(m.id, "^mount_rb_") then 12 -- (2026-12-30 S917 질주 탈것 상자의 여덟 — sprite-gen + Astra가 장마다 그린 열두 장)
+		elseif string.find(m.id, "^mount_rb_") then 24 -- (질주 탈것 상자의 여덟 — sprite-gen + Astra가 장마다 그린 스물네 장: 2026-12-30 S919 · S917은 열두 장)
 		elseif string.find(m.id, "^mount_top200_griffin") then 24 -- (2026-12-19 S804 Lv.200 달빛 그리폰 금 · 은 · 동 — Aether 날개 치며 달리기 24장 · 은 · 동은 금의 장 그대로)
 		else 6
 	eq(#c.clips.run.frames, runN, m.id .. (": 달리기 = %d장"):format(runN))
