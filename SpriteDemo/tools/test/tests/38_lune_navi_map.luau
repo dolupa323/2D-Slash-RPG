@@ -486,9 +486,11 @@ do
 			local f = frame("Scroll", parent, x, y, w, h)
 			f.contentH, f.barW, f.long = contentH, barW, contentH > h
 			f.CanvasPosition = Vector2.new(0, 0)
+			f.viewH = h
 			table.insert(scrolls, f)
 			return f
 		end,
+		scrollKeep = function(f, y) f.CanvasPosition = Vector2.new(0, math.clamp(y, 0, math.max(0, f.contentH - f.viewH))) end, -- (2026-12-31 S922)
 		group = function(parent, x, y, w, h, name) return frame(name, parent, x, y, w, h) end,
 		text = function(parent, text, x, y, width, opts)
 			table.insert(texts, { text = text, x = x, y = y, w = width, font = opts and opts.font or "small", parent = parent })

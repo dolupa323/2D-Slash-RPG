@@ -1613,6 +1613,9 @@ function Cash.pack(c)
 		for k, n in c.keep.extra do
 			out.extra[k] = n
 		end
+		if c.keep.giftOut and not out.giftOut then
+			out.giftOut = table.clone(c.keep.giftOut)
+		end
 	end
 	return out
 end
@@ -1748,6 +1751,8 @@ function Cash.unpack(data: any, baseChars: number?)
 	local goQ, goK = Cash.qtyOf(if typeof(go) == "table" then go.k else nil) -- (수를 적은 선물 "x<n>:<열쇠>"도 — 2026-12-14 S753: 그 꼴을 버리면 루나만 나가고 선물이 사라진다)
 	if typeof(go) == "table" and typeof(goK) == "string" and (PRODUCT[goK] or Cash.cosGiftOf(goK) or Cash.boxGiftOf(goK) or (goQ == 1 and string.match(goK, "^wnprem:%d+$") ~= nil)) and whole(go.uid, 1, 1e15) and typeof(go.to) == "string" and #go.to <= 60 and typeof(go.rid) == "string" and #go.rid <= 80 and whole(go.at, 0, 1e10) then
 		c.giftOut = { k = go.k, uid = go.uid, to = go.to, rid = go.rid, at = go.at }
+	elseif typeof(go) == "table" and typeof(go.k) == "string" and #go.k <= 80 and whole(go.uid, 1, 1e15) and typeof(go.to) == "string" and #go.to <= 60 and typeof(go.rid) == "string" and #go.rid <= 80 and whole(go.at, 0, 1e10) then
+		keep(c).giftOut = { k = go.k, uid = go.uid, to = go.to, rid = go.rid, at = go.at } -- (이 서버가 모르는 상품 — 2026-12-31 S922)
 	end
 	-- 관리자가 준 영구 패스(2026-12-06): 영구 패스의 열쇠 → 준 때만
 	c.given = {}

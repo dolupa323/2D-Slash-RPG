@@ -37,7 +37,8 @@ local function settleGold(week: number)
 				end
 			end
 		end
-		if okTop then
+		-- (판이 비어 보이면 적지 않고 다음에 다시 본다 — 2026-12-31 S922: Store.rankTop은 읽지 못해도 빈 표를 준다. 그대로 적으면 그 주 내내 황금왕이 없었다)
+		if okTop and user ~= 0 then
 			local ok, have = pcall(Store.goldKingSettle, week, { user = user, week = week, spent = spent, at = TitleServer.clock() })
 			if ok and typeof(have) == "table" then
 				gold = have

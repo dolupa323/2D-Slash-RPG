@@ -446,6 +446,9 @@ function exports.RefreshAll()
 	for label in live do
 		if label.Frame and label.Frame.Parent then
 			label:_render()
+			if label.Placed then
+				label.Placed() -- (가운데 · 오른쪽 맞춤: 바뀐 폭으로 다시 놓는다 — ui/ui.luau Ui.text · 2026-12-31 S922)
+			end
 		end
 	end
 end

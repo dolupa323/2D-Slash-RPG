@@ -269,7 +269,10 @@ function Frost.boss(room, mob, heroes, dt: number, events): boolean
 	if p then
 		local h = p.h
 		p.t -= dt
-		if not (h and alive(h)) then
+		if not (h and heroes[p.id] == h and alive(h)) then -- (방을 나간 사람도 — 2026-12-31 S922: 문으로 나간 뒤에도 붙들려 있다가 다른 맵에서 체력의 80%를 잃었다)
+			if h and heroes[p.id] ~= h then
+				h.iced = 0
+			end
 			freePrison(room, mob, events, "free")
 		else
 			h.iced = math.max(p.t, 0.05)

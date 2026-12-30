@@ -636,11 +636,11 @@ function MapWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		showWorldSide(pickedRegion or mineId or tiles[1].id)
 		if scroll and keepY then
-			scroll.CanvasPosition = Vector2.new(0, math.clamp(keepY, 0, contentH - MapWindow.ART_H))
+			Ui.scrollKeep(scroll, keepY)
 		elseif scroll and focusY then
 			-- 처음 보여 줄 자리: 내가 있는 지역(없으면 가야 할 지역)의 칸과 이름표가 틀의 가운데쯤에 오게
 			local want = focusY + math.floor((T.h + WM.WORLD.plateH) / 2) - math.floor(MapWindow.ART_H / 2)
-			scroll.CanvasPosition = Vector2.new(0, math.clamp(want, 0, contentH - MapWindow.ART_H))
+			Ui.scrollTo(scroll, want)
 		end
 		showBest(mineId, level)
 		goalTitle:set(if card then titleShown(card) else "지금 가야 할 곳이 없다")

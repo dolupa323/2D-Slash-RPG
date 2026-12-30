@@ -194,6 +194,13 @@ local function passLeft(t, line: string, step: number): number
 	return math.max(0, n)
 end
 
+local function more(list, t, key: string)
+	for id in (t.keep and t.keep[key]) or {} do
+		table.insert(list, id)
+	end
+	table.sort(list)
+	return list
+end
 function Winter.pack(t)
 	local got = {}
 	for _, r in D.burn.rewards do
@@ -203,6 +210,9 @@ function Winter.pack(t)
 	end
 	local shop = {}
 	for id, e in t.shop do
+		shop[id] = { k = e.k, n = e.n }
+	end
+	for id, e in (t.keep and t.keep.shop) or {} do
 		shop[id] = { k = e.k, n = e.n }
 	end
 	local function packPass(r)
@@ -227,7 +237,7 @@ function Winter.pack(t)
 		shop = shop,
 		pass = packPass(t.p[1]), -- 1차의 기록(그 전의 이름 그대로)
 		pass2 = if t.p[2] then packPass(t.p[2]) else nil, -- 2차의 기록(2026-12-01 밤)
-		jr = { done = idList(t.jr.done, MISSION), got = idList(t.jr.got, MISSION), gift = idList(t.jr.gift, CHAPTER), seen = seen, n = table.clone(t.jr.n) },
+		jr = { done = more(idList(t.jr.done, MISSION), t, "done"), got = more(idList(t.jr.got, MISSION), t, "got"), gift = more(idList(t.jr.gift, CHAPTER), t, "gift"), seen = seen, n = table.clone(t.jr.n) },
 		snow = t.snow or 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau)
 		xm = require(script.Parent.xmas).pack(t.xm), -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
 		sr = require(script.Parent.santa).pack(t.sr), -- 산타 레이드(2026-12-02 — sim/santa.luau: 그날 받은 수 · 쓰러뜨린 수 · 썰매)
@@ -244,6 +254,11 @@ for _, item in D.shop do
 end
 
 -- 저장된 것(없거나 · 다른 겨울의 것이거나 · 꼴이 이상하면 그 칸은 새 판의 값)
+-- 이 서버가 모르는 미션 · 상품(업데이트 뒤 아직 켜져 있는 옛 서버 — 2026-12-31 S922): 쓰지 않고 들고 있다가 그대로 다시 적는다
+local function strange(t)
+	t.keep = t.keep or { shop = {}, done = {}, got = {}, gift = {} }
+	return t.keep
+end
 function Winter.unpack(v: any)
 	local t = Winter.new()
 	if typeof(v) ~= "table" or v.id ~= D.id then
@@ -278,6 +293,8 @@ function Winter.unpack(v: any)
 		for id, e in v.shop do
 			if SHOP[id] and typeof(e) == "table" and typeof(e.k) == "string" and #e.k <= 16 and whole(e.n, 1, 1e6) then
 				t.shop[id] = { k = e.k, n = e.n }
+			elseif typeof(id) == "string" and #id <= 40 and not SHOP[id] and typeof(e) == "table" and typeof(e.k) == "string" and #e.k <= 16 and whole(e.n, 1, 1e6) then
+				strange(t).shop[id] = { k = e.k, n = e.n }
 			end
 		end
 	end
@@ -319,6 +336,8 @@ function Winter.unpack(v: any)
 				for _, id in jr[key] do
 					if typeof(id) == "string" and known[id] then
 						t.jr[key][id] = true
+					elseif typeof(id) == "string" and #id <= 40 then
+						strange(t)[key][id] = true
 					end
 				end
 			end

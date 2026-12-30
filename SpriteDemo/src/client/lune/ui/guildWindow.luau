@@ -208,7 +208,7 @@ function GuildWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 				scroll.Name = "GuildList"
 				listScroll = scroll
 				pcall(function()
-					scroll.CanvasPosition = Vector2.new(0, math.min(listPos, math.max(0, (#gl.rows - rowsN) * ROW)))
+					Ui.scrollKeep(scroll, listPos)
 				end)
 				local mine = got.apply and got.apply.gid
 				local mw = MarkView.column(gl.rows) -- (길드 마크의 칸 — S908)

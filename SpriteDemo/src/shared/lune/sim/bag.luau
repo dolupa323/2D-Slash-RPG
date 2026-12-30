@@ -214,6 +214,17 @@ function Bag.add(h, it): (number?, string?)
 	return at
 end
 
+-- 장비 하나를 창고의 빈 칸에 바로(가방이 가득해 못 받은 보상 — 2026-12-31 S922) → 넣었는가
+function Bag.toStore(h, it): boolean
+	local size = Bag.storeSize(h)
+	local at = if h.store and h.store.gear then freeIn(h.store.gear, size) else nil
+	if not at then
+		return false
+	end
+	h.store.gear[at] = stamp(h, it)
+	return true
+end
+
 -- ---------- 소비 · 기타 아이템(묶음) ----------
 -- 가방에 든 그 아이템의 수(모든 칸의 합)
 function Bag.count(h, id: any): number
@@ -1096,6 +1107,58 @@ local function unpackItem(row: any)
 	return it
 end
 
+-- 이 서버가 모르는 것(업데이트 뒤 아직 켜져 있는 옛 서버가 읽은 새 장비 · 새 아이템)은 버리지 않고 읽은 그대로 들고 있다가 저장할 때 다시 적는다(2026-12-31 S922).
+--  at = 들고 있을 표(h · h.store)의 keep = { { "gear" | "use" | "etc", 줄 } … } · 아는 서버가 읽으면 빈 칸에 넣는다(자리가 없으면 계속 들고 있는다). 많아야 KEEP_MAX줄
+local KEEP_MAX = 80
+local function strange(at, tab: string, row: any)
+	if typeof(row) ~= "table" or (typeof(row[1]) ~= "string") or #row[1] > 40 then
+		return
+	elseif tab ~= "gear" and (Items.goods(row[1]) or not whole(row[2], 1, 1e6)) then
+		return -- (아는 아이템인데 꼴이 이상하다 — 전처럼 버린다)
+	end
+	at.keep = at.keep or {}
+	if #at.keep < KEEP_MAX then
+		table.insert(at.keep, { tab, row })
+	end
+end
+-- 들고 있던 것 가운데 이제 아는 것을 빈 칸에
+local function restore(h, at, size: number, rows: any)
+	if typeof(rows) ~= "table" then
+		return
+	end
+	for i, e in rows do
+		if typeof(i) ~= "number" or i > KEEP_MAX or typeof(e) ~= "table" or typeof(e[2]) ~= "table" then
+			continue
+		end
+		local tab, row = e[1], e[2]
+		if tab == "gear" then
+			local it, to = unpackItem(row), freeIn(at.gear, size)
+			if it and to then
+				at.gear[to] = stamp(h, it)
+				continue
+			elseif it then
+				at.keep = at.keep or {}
+				table.insert(at.keep, { tab, row })
+				continue
+			end
+		elseif tab == "use" or tab == "etc" then
+			local def = Items.goods(row[1])
+			if def and (def.tab == "use" or def.tab == "etc") and whole(row[2], 1, 1e6) then
+				if roomIn(at[def.tab], size, def) >= row[2] then
+					putIn(at[def.tab], size, def, row[2])
+				else
+					at.keep = at.keep or {}
+					table.insert(at.keep, { tab, row })
+				end
+				continue
+			end
+		else
+			continue
+		end
+		strange(at, tab, row)
+	end
+end
+
 -- 칸들을 저장할 꼴로: 칸의 차례 그대로(빈 칸은 false), 맨 뒤의 빈 칸들은 뺀다
 local function packSlots(list, size: number, one)
 	local out, last = {}, 0
@@ -1124,6 +1187,7 @@ function Bag.pack(h)
 	for _, it in h.equip do
 		table.insert(out.equip, packItem(it))
 	end
+	out.keep = h.keep -- (이 서버가 모르는 것 — 위 strange)
 	-- 창고: 가방과 같은 꼴(탭마다 칸들)
 	out.store = Bag.packStore(h)
 	return out
@@ -1132,13 +1196,13 @@ end
 -- 창고만 저장할 꼴로. 창고는 계정의 캐릭터들이 같이 쓴다(사용자 2026-10-10) — 서버가 이것을 캐릭터가 아니라 계정에 적는다(sim/account.luau)
 function Bag.packStore(h)
 	local storeSize = Bag.storeSize(h)
-	return { gear = packSlots(h.store.gear, storeSize, packItem), use = packSlots(h.store.use, storeSize, packStack), etc = packSlots(h.store.etc, storeSize, packStack) }
+	return { gear = packSlots(h.store.gear, storeSize, packItem), use = packSlots(h.store.use, storeSize, packStack), etc = packSlots(h.store.etc, storeSize, packStack), keep = h.store.keep }
 end
 
 -- 저장된 묶음 칸들을 읽는다(꼴이 맞는 것만 — 없는 아이템 · 장비 · 수가 이상한 것은 버린다)
 --  다른 탭의 것(설계가 그 아이템의 탭을 바꿨다 — 2026-12-16 S787 윤슬 조각 기타 → 소비)은 버리지 않고 그 칸에 그대로 읽는다 → 아래 relocate가 맞는 탭으로 옮긴다
 --  (전에는 다른 탭의 것을 버렸다 — 탭을 바꾸면 가진 것이 사라졌다)
-local function unpackStacks(list, size: number, tab: string, rows: any)
+local function unpackStacks(list, size: number, tab: string, rows: any, at: any?)
 	if typeof(rows) ~= "table" then
 		return
 	end
@@ -1152,6 +1216,8 @@ local function unpackStacks(list, size: number, tab: string, rows: any)
 			if row[2] > def.stack then
 				table.insert(over, { def = def, n = row[2] - def.stack })
 			end
+		elseif at and row then
+			strange(at, tab, row)
 		end
 	end
 	for _, o in over do
@@ -1267,10 +1333,13 @@ function Bag.loadStore(h, store: any)
 		local it = unpackItem(gearRows[i])
 		if it then
 			h.store.gear[i] = stamp(h, it)
+		elseif gearRows[i] then
+			strange(h.store, "gear", gearRows[i])
 		end
 	end
-	unpackStacks(h.store.use, storeSize, "use", store.use)
-	unpackStacks(h.store.etc, storeSize, "etc", store.etc)
+	unpackStacks(h.store.use, storeSize, "use", store.use, h.store)
+	unpackStacks(h.store.etc, storeSize, "etc", store.etc, h.store)
+	restore(h, h.store, storeSize, store.keep)
 	relocate(h.store, storeSize) -- (탭이 바뀐 아이템 — S787)
 end
 
@@ -1281,6 +1350,7 @@ function Bag.unpack(h, data: any): boolean
 		return true -- 저장된 가방이 없다: Bag.init이 만든 것 그대로(창고도 빈 채로)
 	end
 	h.equip, h.nextItem = {}, 1
+	h.keep = nil
 	h.bagGrow = if whole(data.grow, 0, BAG.times) then data.grow else 0
 	h.bagPaid = if whole(data.paid, 0, 64) then data.paid else 0 -- 가방 확장권(유료)으로 늘린 번 — 생기기 전의 저장 = 0 · (16 → 64: 2026-11-05 확장권이 스무 장까지 — 128칸. 16을 넘으면 0으로 돌아가 칸을 잃었다)
 	h.dust = if whole(data.dust, 0, 9e15) then data.dust else 0
@@ -1307,6 +1377,8 @@ function Bag.unpack(h, data: any): boolean
 		local it = unpackItem(row)
 		if it and not Gem.is(it) and not h.equip[it.slot] and not it.broken and (Items.classOf(it) == nil or Items.classOf(it) == h.class) then -- (무기 · 보스 주화의 방어구 — 그 직업만: 2026-11-05)
 			h.equip[it.slot] = stamp(h, it)
+		elseif not it then
+			strange(h, "gear", row)
 		end
 	end
 	-- 장비 칸: 저장된 차례가 곧 칸이다(칸이 생기기 전의 저장은 빈 데 없이 앞에서부터 — 그대로 앞 칸들에 놓인다)
@@ -1314,13 +1386,16 @@ function Bag.unpack(h, data: any): boolean
 		local it = unpackItem(data.gear[i])
 		if it then
 			h.gear[i] = stamp(h, it)
+		elseif data.gear[i] then
+			strange(h, "gear", data.gear[i])
 		end
 	end
 	Bag.loadStore(h, data.store)
 	local legacy = typeof(data.use) ~= "table" or typeof(data.etc) ~= "table"
 	if not legacy then
-		unpackStacks(h.use, size, "use", data.use)
-		unpackStacks(h.etc, size, "etc", data.etc)
+		unpackStacks(h.use, size, "use", data.use, h)
+		unpackStacks(h.etc, size, "etc", data.etc, h)
+		restore(h, h, size, data.keep)
 		relocate(h, size) -- (탭이 바뀐 아이템 — S787)
 	end
 	return legacy

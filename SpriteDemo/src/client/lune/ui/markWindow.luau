@@ -255,7 +255,7 @@ function MarkWindow.build(body: Frame, ctx, w: number, _h: number)
 		end
 		pcall(function() -- (고른 무늬가 아래쪽이면 보이게)
 			local y = math.floor((pick.s - 1) / SYM_PER) * SYM_H
-			scroll.CanvasPosition = Vector2.new(0, math.clamp(y - SYM_H * 2, 0, math.max(0, rows * SYM_H - (AREA_H - 24))))
+			Ui.scrollTo(scroll, y - SYM_H * 2)
 		end)
 		paint = function()
 			for i, cell in cells do

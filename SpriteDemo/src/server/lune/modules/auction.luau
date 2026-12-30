@@ -700,6 +700,13 @@ local function onMarket(player, action: string, a: any, b: any, c: any, d: any)
 				-- 저장소가 답하지 않았다: 다시 읽어, 이 구매가 적혀 있으면 산 것이다 — 반드시 지금의 값으로(fresh). 캐시의 옛 값을 읽으면
 				--  적힌 구매를 「못 샀다」로 보고 돈을 돌려줘, 물건은 아무에게도 가지 않고 판 사람은 대금을 받았다(2026-10-27 — 시험 101이 재현)
 				local again, doc2 = Store.marketRead(a, true)
+				for _ = 1, 4 do -- (다시 읽기까지 실패하면 돈을 돌려주기 전에 더 물어본다 — 2026-12-31 S922: 적힌 구매를 못 샀다고 보면 물건이 사라진다)
+					if again then
+						break
+					end
+					task.wait(2)
+					again, doc2 = Store.marketRead(a, true)
+				end
 				local mineNow = if again then Market.boughtBy(doc2, b, userId, token) else nil
 				if mineNow then
 					wrote, why, entry, after = true, nil, mineNow, doc2

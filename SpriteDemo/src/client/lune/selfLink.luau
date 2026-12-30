@@ -172,6 +172,13 @@ function Ops.bind(Net, d)
 				EventTab.mine.chick = nil
 			end
 		end
+		-- 겨울 이벤트 · 「설날 대축제」의 받을 것이 바뀌었는데 그 창이 열려 있다(놀이 판 뒤에 열려 있는 것도): 새 판을 받아 온다
+		--  (2026-12-31 — 디스코드 제보 「대축제 여정이 안깨져요 / 윷놀이빼고 다했은데 여정이 안깨져있음」: 서버에는 끝낸 것으로 적혔는데 창은 열 때 받은 옛 판을 그대로 그렸다)
+		--  창을 연 채 사냥하면 「몇 마리」의 수도 10초마다 새로 받는다
+		if state.winterFetch and Windows.isOpen("winter") and (state.wnReadyWas ~= (me.wnReady or 0) or os.clock() - (state.wnAskedAt or 0) > 10) then
+			state.winterFetch()
+		end
+		state.wnReadyWas = me.wnReady or 0
 		-- 메인 화면의 「이벤트」 단추(2026-11-26 — hud.luau Hud.setEvent): 열린 이벤트가 있을 때만 · 받을 것(카운트다운 출석 · 겨울 이벤트)이 있으면 노란 점
 		Hud.setEvent(#require(lune.sim.eventTab).list() > 0, (me.cdReady or 0) + (me.wnReady or 0) + (me.xmReady or 0) + (me.ckReady or 0) > 0)
 		-- 크리스마스(2026-11-28): 받을 선물이 생기면(그날 처음) 화면 위의 큰 알림 한 번 — 「메리 크리스마스!」 · 「산타의 선물이 도착했다 — 메뉴 「이벤트」 → 「크리스마스」」

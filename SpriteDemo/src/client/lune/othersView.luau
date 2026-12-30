@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local COMBAT = require(ReplicatedStorage.shared.lune.data["combat.generated"])
 local CLASSES = require(ReplicatedStorage.shared.lune.data["classes.generated"])
 local Kitset = require(ReplicatedStorage.shared.lune.kitset)
+local Physics = require(ReplicatedStorage.shared.lune.sim.physics)
 local CHARS = require(ReplicatedStorage.shared.lune.data["chars.generated"])
 local Sprite = require(script.Parent.sprite)
 local Grave = require(script.Parent.grave)
@@ -54,6 +55,9 @@ function Others.new(heroLayer: Frame, tagLayer: Frame, myId: any, ladders: any, 
 	local self = setmetatable({}, Others)
 	self.ladders = ladders or {} -- 이 장면의 사다리(사다리 위에 있으면 오르기 동작 — 2026-10-16 밤)
 	self.scene = scene -- 이 장면의 칸(그 사람의 펫이 걷는 땅 — rideView)
+	self.stair = if typeof(scene) == "table" and scene.stairs then function(x: number, y: number): boolean
+		return Physics.stairAt(scene, x, y, 3) ~= nil
+	end else nil -- 계단 위인가(길드 하우스 — 2026-12-31 S922)
 	self.heroLayer, self.tagLayer, self.myId = heroLayer, tagLayer, myId
 	self.list = {} -- [번호] = 한 사람
 	self.fx = nil :: any -- 효과(effects.luau) — boot가 넣어 준다. 대쉬의 잔상 · 속도선을 여기에 그린다
@@ -176,7 +180,7 @@ function Others:apply(list, now: number)
 			if math.abs(o.toX - o.fromX) > 0.5 then
 				o.moveT = now
 			end
-			if math.abs(o.toY - o.fromY) > 1.5 then
+			if math.abs(o.toY - o.fromY) > 1.5 and not (self.stair and self.stair(o.toX, o.toY)) then -- (계단을 걷는 것은 뛴 것이 아니다 — 길드 하우스 · 2026-12-31 S922)
 				o.airT = now
 			end
 			if row[5] and not o.alive then

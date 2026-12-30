@@ -12287,6 +12287,8 @@ return {
 		["빈 밭에 폭죽을 놓습니다. 그 밭에 선 말은 처음으로 갑니다(한 번)."] = "Pon un petardo en una casilla vacía. La primera ficha que pare ahí vuelve al inicio.",
 		["저마다 「달의 힘」을 둘씩 받아 판을 뒤집는다"] = "Todos reciben dos poderes lunares para dar la vuelta a la partida",
 		["Lv.{lv} 「{quest}」을 마치면 배운다"] = "Completa '{2}' (Lv.{1})",
+		["장비 칸이 가득 차 창고에 넣었다"] = "Pestaña de equipo llena: guardado en el Almacén",
+		["창고도 가득 차 경매장 「완료」 탭에 맡겼다"] = "Almacén lleno: guardado en 'Listo' de la Casa de Subastas",
 		["보라 오리"] = "Pato Morado",
 		["나비넥타이를 맨 커다란 보라 오리 — 등에 금빛 안장 · 활짝 웃는 부리"] = "Un gran pato morado con pajarita: silla dorada en el lomo y un pico muy sonriente",
 		["누적 접속 #만 기념 쿠폰으로 받은 탈것 — 걷는 빠르기 그대로"] = "Montura del cupón de #10K visitas: misma velocidad que caminando",
@@ -12614,7 +12616,6 @@ return {
 		["설날 여정"] = "Viaje de Año Nuevo",
 		["지난 여정"] = "Viaje Nevado",
 		["설날 여정으로"] = "Viaje de Año Nuevo",
-		["설날 여정 — 「{name}」 완료! 이벤트 창에서 받기"] = "Viaje de Año Nuevo — ¡'{1}' completado! Reclámalo en la ventana del evento",
 		["달돈 +{n}%"] = "Monedas Lunares +{1}%",
 		["드롭률 +{n}%"] = "Botín +{1}%",
 		["일반 몬스터 피해 +{n}%"] = "Daño a mobs +{1}%",
@@ -12652,5 +12653,6 @@ return {
 		["너무 짧습니다(한글 · 일본어 · 중국어 #자 · 영문 #자부터)"] = "Demasiado corto (mínimo # caracteres coreanos/japoneses/chinos o # ingleses)",
 		["너무 깁니다(한글 · 일본어 · 중국어 #자 · 영문 #자까지)"] = "Demasiado largo (máximo # caracteres coreanos/japoneses/chinos o # ingleses)",
 		["일일 의뢰 게시판"] = "Tablón de Encargos Diarios",
+		["설날 여정 — {name} 완료! 이벤트 창에서 받기"] = "Viaje de Año Nuevo — {1}: ¡completado! Reclámalo en la ventana del evento",
 	},
 }

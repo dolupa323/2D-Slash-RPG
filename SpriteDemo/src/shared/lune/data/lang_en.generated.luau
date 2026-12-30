@@ -12917,7 +12917,6 @@ return {
 		["설날 여정"] = "New Year Journey",
 		["지난 여정"] = "Snow Journey",
 		["설날 여정으로"] = "New Year Journey",
-		["설날 여정 — 「{name}」 완료! 이벤트 창에서 받기"] = "New Year Journey — '{1}' done! Claim it in the event window",
 		["달돈 +{n}%"] = "Moon Coins +{1}%",
 		["드롭률 +{n}%"] = "Drop rate +{1}%",
 		["일반 몬스터 피해 +{n}%"] = "Mob damage +{1}%",
@@ -13010,5 +13009,8 @@ return {
 		["빈 밭에 폭죽을 놓습니다. 그 밭에 선 말은 처음으로 갑니다(한 번)."] = "Place a firecracker on an empty spot. The first piece to stop there starts over.",
 		["저마다 「달의 힘」을 둘씩 받아 판을 뒤집는다"] = "Everyone gets two Moon Powers to turn the game around",
 		["Lv.{lv} 「{quest}」을 마치면 배운다"] = "Finish '{2}' (Lv.{1}) to learn",
+		["장비 칸이 가득 차 창고에 넣었다"] = "Gear tab full - put in Storage",
+		["창고도 가득 차 경매장 「완료」 탭에 맡겼다"] = "Storage full too - kept in the Auction House 'Done' tab",
+		["설날 여정 — {name} 완료! 이벤트 창에서 받기"] = "New Year Journey — {1} done! Claim it in the event window",
 	},
 }

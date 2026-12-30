@@ -55,12 +55,26 @@ function Titles.owned(h): { string }
 end
 
 -- 저장된 것에서 되살린다(모르는 칭호 · 갖지 않은 칭호를 단 것은 버린다)
+-- 저장할 목록(가진 것 + 이 서버가 모르는 것)
+function Titles.save(h): { string }
+	local list = Titles.owned(h)
+	if h.titlesKeep then
+		list = table.clone(list)
+		for _, id in h.titlesKeep do
+			table.insert(list, id)
+		end
+	end
+	return list
+end
 function Titles.unpack(h, list: any, worn: any)
-	h.titles = {}
+	h.titles, h.titlesKeep = {}, nil
 	if typeof(list) == "table" then
 		for i, id in list do
 			if typeof(i) == "number" and i <= 40 and typeof(id) == "string" and BY[id] then
 				h.titles[id] = true
+			elseif typeof(i) == "number" and i <= 60 and typeof(id) == "string" and #id <= 40 then
+				h.titlesKeep = h.titlesKeep or {} -- (이 서버가 모르는 칭호 — 들고 있다가 다시 적는다: 2026-12-31 S922 · Titles.save)
+				table.insert(h.titlesKeep, id)
 			end
 		end
 	end
@@ -110,15 +124,25 @@ function Titles.listOf(set: any): { string }
 	return list
 end
 
--- 창고의 칭호: 저장 꼴(목록) ↔ 집합. 모르는 칭호는 버린다(Titles.unpack과 같다)
+-- 창고의 칭호: 저장 꼴(목록) ↔ 집합. 이 서버가 모르는 칭호는 보이지 않지만 버리지 않고 다시 적는다(2026-12-31 S922)
 function Titles.packBox(set: any): { string }
-	return Titles.listOf(set)
+	local list, more = Titles.listOf(set), {}
+	for id in (if typeof(set) == "table" then set else {}) do
+		if not BY[id] then
+			table.insert(more, id)
+		end
+	end
+	table.sort(more)
+	for _, id in more do
+		table.insert(list, id)
+	end
+	return list
 end
 function Titles.unpackBox(list: any): { [string]: boolean }
 	local set = {}
 	if typeof(list) == "table" then
 		for i, id in list do
-			if typeof(i) == "number" and i <= #Titles.LIST and typeof(id) == "string" and BY[id] then
+			if typeof(i) == "number" and i <= #Titles.LIST + 40 and typeof(id) == "string" and #id <= 40 then
 				set[id] = true
 			end
 		end

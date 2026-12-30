@@ -234,6 +234,9 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 					WinterWindow.tab = id
 					note, asking = nil, nil
 					view.refresh()
+					if ctx.winterFetch and id ~= "folk" then
+						ctx.winterFetch() -- (창을 연 채 사냥 · 놀이를 했으면 수가 옛것이다 — 2026-12-31 S922)
+					end
 				end
 			end)
 			item.frame.Name = "Tab_" .. id

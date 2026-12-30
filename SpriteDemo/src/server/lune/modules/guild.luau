@@ -277,6 +277,7 @@ local function dropApp(gid: string, key: string)
 		return a, true
 	end)
 end
+Guild.applyGone = dropApp -- (캐릭터를 지웠다 — charsOps.luau · 2026-12-31 S922)
 -- 내가 넣은 신청을 거둔다(다른 길드에 들어가거나 · 만들거나 · 다른 길드에 신청할 때)
 local function dropMine(s)
 	local ap = s.hero.gapply

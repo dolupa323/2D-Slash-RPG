@@ -56,7 +56,9 @@ end
 local function boardOf(week: number, n: number)
 	local b = boards[week]
 	local past = week < weekNow()
-	if b and (past or os.clock() - b.at < D.rank.refresh) and #b.rows >= math.min(n, b.n) then
+	-- (2026-12-31 S922: 비석 · 석상이 10줄만 읽어 둔 판을 「충분하다」고 보아 11 ~ 20위 길드가 0포인트를 받고 찍어 둔 길드 스킬까지 깎였다 → 물은 줄 수(b.n)로 본다 ·
+	--  지난주의 판은 그 주가 끝난 뒤에 읽은 것(b.past)만 그대로 쓴다)
+	if b and (if past then b.past else os.clock() - b.at < D.rank.refresh) and (b.n >= n or #b.rows < b.n) then
 		return b.rows
 	end
 	local read, rows = true, {}
@@ -79,7 +81,7 @@ local function boardOf(week: number, n: number)
 	if not read then
 		return b and b.rows or nil -- (못 읽었다: 있던 것 — 없으면 nil = 다음에 다시)
 	end
-	boards[week] = { at = os.clock(), rows = rows, n = n }
+	boards[week] = { at = os.clock(), rows = rows, n = n, past = past }
 	return rows
 end
 local function rankSet(week: number, gid: string, score: number)
@@ -95,10 +97,13 @@ local function rankSet(week: number, gid: string, score: number)
 	end
 end
 
+local rechecked: { [string]: boolean } = {} -- 순위 0을 한 번 더 본 「길드:주」
 -- 포인트가 이번 주의 것이 아니면 지난주의 순위로 정한다(순위판을 못 읽었으면 그대로 두고 다음에)
 local function settle(gid: string, x)
 	local week = weekNow()
-	if x.sp.wk == week then
+	-- (순위 0으로 정해진 길드는 이 서버에서 한 번 더 본다 — 위의 잘못으로 0포인트가 된 길드를 되돌린다: 2026-12-31 S922)
+	local again = x.sp.wk == week and x.sp.rank == 0 and not rechecked[gid .. ":" .. week]
+	if x.sp.wk == week and not again then
 		return x
 	end
 	local need = math.ceil(D.rank.first / D.rank.step) + 1 -- (이 순위 아래는 0포인트라 읽지 않아도 된다)
@@ -113,8 +118,14 @@ local function settle(gid: string, x)
 			break
 		end
 	end
+	if again then
+		rechecked[gid .. ":" .. week] = true
+		if rank == 0 or GW.points(rank) <= 0 then
+			return x -- (정말 순위가 없었다)
+		end
+	end
 	local ok, _, doc = change(gid, function(old)
-		return GW.txSettle(old, week, rank)
+		return GW.txSettle(old, week, rank, again)
 	end)
 	return if ok and doc then doc else (cache[gid] and cache[gid].x) or x
 end
@@ -447,10 +458,11 @@ function War.finish(s, total: number): number
 		local _, mineD = GW.mine(x, run.key, run.week)
 		best = math.max(dps, mineD)
 	end
-	local why = if best > dps then Format.fill(W.runEndKeep or W.runEndSub, { n = Format.comma(dps), m = Format.comma(best) }) else Format.fill(W.runEndSub, { n = Format.comma(dps) })
+	-- (0시를 넘겨 주가 바뀐 판은 적히지 않는다 — 「올렸다」고 하지 않는다: 2026-12-31 S922)
+	local why = if not ok then W.fail elseif best > dps then Format.fill(W.runEndKeep or W.runEndSub, { n = Format.comma(dps), m = Format.comma(best) }) else Format.fill(W.runEndSub, { n = Format.comma(dps) })
 	-- 끝났다는 알림: 화면 위의 큰 알림으로(ItemDone의 action "gboss" — 화면 boot.luau가 Guide.banner로 띄운다 · 2026-11-24 밤)
 	pcall(function()
-		Guild.raw.hooks().fire("ItemDone", s.player, { action = "gboss", ok = true, why = why })
+		Guild.raw.hooks().fire("ItemDone", s.player, { action = "gboss", ok = ok == true, why = why })
 	end) -- (the player may have left · the number with commas, not 만 · 억: the server always writes Korean and an English screen cannot translate those units)
 	return dps
 end

@@ -106,6 +106,25 @@ function Ui.scroll(parent: Instance, x: number, y: number, w: number, h: number,
 	return f
 end
 
+-- 굴린 자리(CanvasPosition)는 화면의 화소다 — 창의 배율(UIScale)을 타지 않는다(2026-12-31 S922 Studio에서 다시 쟀다: 배율 2에서 50을 넣으면 화면에서 50화소 움직이고, 끝 = 화소로 센 속 − 보이는 높이).
+--  Ui.scrollK = 창의 점 하나가 몇 화소인가 · Ui.scrollTo = 창의 점 y가 맨 위에 오게(끝을 넘지 않게) · Ui.scrollKeep = 보던 자리(화소)로 되돌린다
+function Ui.scrollK(f: ScrollingFrame): number
+	local ok, k = pcall(function()
+		return f.AbsoluteSize.Y / f.Size.Y.Offset
+	end)
+	return if ok and typeof(k) == "number" and k > 0 and k == k and k < math.huge then k else 1
+end
+local function scrollMost(f: ScrollingFrame, k: number): number
+	return math.max(0, (f.CanvasSize.Y.Offset - f.Size.Y.Offset) * k)
+end
+function Ui.scrollTo(f: ScrollingFrame, y: number)
+	local k = Ui.scrollK(f)
+	f.CanvasPosition = Vector2.new(0, math.clamp(math.floor(y * k + 0.5), 0, scrollMost(f, k)))
+end
+function Ui.scrollKeep(f: ScrollingFrame, px: number)
+	f.CanvasPosition = Vector2.new(0, math.clamp(px, 0, scrollMost(f, Ui.scrollK(f))))
+end
+
 -- 속의 높이가 나중에 바뀌는 목록: 속 · 굴리기 · 막대를 한 번에 맞춘다(2026-12-28 S881 — 디스코드 제보 「계승창 버그」: "보스장비가 5개까지만 표시되고 그 뒤에건 안보여요").
 --  Ui.scroll은 지을 때의 속이 보이는 높이와 같으면 굴리기를 꺼 둔다 → 뒤에 CanvasSize만 늘리면 굴릴 수 없다(가방 칭호 탭 12-05 · 계승 · 대장간의 강화 목록이 모두 이 고장). 시험 341이 모든 창을 본다
 function Ui.setCanvas(f: ScrollingFrame, contentH: number, barW: number?)
@@ -318,6 +337,7 @@ function Ui.text(parent: Instance, text: string, x: number, y: number, width: nu
 		end
 		label.Frame.Position = UDim2.fromOffset(px, item.y + (if label.Shrunk then 1 else 0)) -- (작은 글씨로 바뀐 글은 한 점 아래 — 본문 글씨 12점 · 작은 글씨 10점의 가운데를 맞춘다)
 	end
+	label.Placed = if item.align ~= "left" then place else nil
 	function item.set(_, value: string)
 		label:SetText(value)
 		place()

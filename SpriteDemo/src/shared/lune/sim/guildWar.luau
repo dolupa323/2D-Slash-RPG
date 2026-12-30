@@ -217,9 +217,10 @@ end
 
 -- ---------- 스킬 포인트 ----------
 -- 이번 주의 포인트를 정한다(지난주의 순위 rank — 없으면 0): 찍어 둔 것이 포인트를 넘으면 뒤의 스킬부터 깎는다
-function GW.txSettle(v: any, week: number, rank: number)
+--  again = 이번 주에 순위 0으로 정해진 것을 다시 정한다(2026-12-31 S922 — server guildWar.luau settle). 깎였던 길드 스킬은 돌아온 포인트로 다시 찍는다
+function GW.txSettle(v: any, week: number, rank: number, again: boolean?)
 	local x = GW.clean(v)
-	if x.sp.wk == week then
+	if x.sp.wk == week and not (again and x.sp.rank == 0) then
 		return nil, false
 	end
 	x.sp = { wk = week, pts = GW.points(rank), rank = if whole(rank, 1, 1e6) then rank else 0 }

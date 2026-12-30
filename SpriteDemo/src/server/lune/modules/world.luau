@@ -85,6 +85,13 @@ local LOAD_KICK = "저장소가 지금 답하지 않습니다. 잠시 뒤에 다
 local function holdAccount(userId: number): boolean
 	return Store.lock == nil or Store.lock(userId) == true
 end
+-- 잡고 있던 계정이 아직 이 서버의 것인가(저장하기 전에 — 2026-12-31 S922 Store.relock)
+local function stillHeld(userId: number): boolean
+	if Store.relock == nil then
+		return holdAccount(userId)
+	end
+	return Store.relock(userId) == true
+end
 local function kick(player, text: string)
 	pcall(function()
 		player:Kick(text)
@@ -1441,6 +1448,8 @@ local function leaveWorld(s)
 		Analytics.finish(s) -- 모아 둔 달돈의 기록을 보낸다
 		saveAccount(s)
 		-- 체력 · 다시 쓰기(2~4차 · 버프) · 물약 대기는 저장하지 않는다 — 캐릭터 고르기를 오가 가득 찬 체력 · 다 돈 다시 쓰기로 돌아오지 않게 이 세션에 잠깐 둔다(2026-10-18 검토)
+		--  (2026-12-31 S922: 보스전에서 쓴 각성기의 잠금(99,999초)은 나가며 푼다 — 전에는 다시 쓰기만 옮겨 적고 「잠금」은 잊어, 같은 캐릭터로 돌아오면 27시간 넘게 쓰지 못했다)
+		require(lune.sim.awaken).release(s.hero, nil, World.now)
 		if s.cid then
 			s.keep = s.keep or {}
 			s.keep[s.cid] = { at = World.now, hp = s.hero.hp, alive = s.hero.alive, cds = table.clone(s.hero.cds or {}), potionWait = s.hero.potionWait }
@@ -1511,6 +1520,11 @@ function World.removePlayer(player)
 		end
 		forgetIn(rooms[s.field], s.field, s.hero) -- 나간 사람의 늦게 드는 타를 버린다(Room:forget)
 	end
+	-- (2026-12-31 S922: 나갈 때도 잠금을 다시 본다 — 오래 멈췄다 되살아난 서버가, 그 사이 다른 서버에서 놀고 저장한 것을 옛 것으로 덮었다)
+	if s and s.held and not s.guest and not stillHeld(player.UserId) then
+		s.guest, s.held = true, false
+		warn(("[lune] %d의 계정의 잠금을 잃었다 — 나가며 저장하지 않는다"):format(player.UserId))
+	end
 	if s and s.hero then
 		marketIdle(s)
 		pcall(Analytics.finish, s)
@@ -1533,7 +1547,7 @@ end
 function World.saveAll(onlyDirty: boolean?)
 	for _, s in sessions do
 		if s.held and not s.guest then
-			if not holdAccount(s.player.UserId) then
+			if not stillHeld(s.player.UserId) then
 				s.guest, s.locked, s.held = true, true, false
 				warn(("[lune] %d의 계정의 잠금을 잃었다 — 저장하지 않고 내보낸다"):format(s.player.UserId))
 				kick(s.player, LOCK_KICK)
@@ -3256,6 +3270,12 @@ function World.stepSession(s, dt: number)
 		if s.cid and s.name and s.name ~= "" and not s.guest and not isBot(s.player) and not s.giftBusy and s.giftKey ~= tostring(s.cid) .. ":" .. s.name then
 			s.giftKey, s.giftBusy = tostring(s.cid) .. ":" .. s.name, true
 			local giftHero = s.hero -- (2026-11-19 검토: 꺼내 오는 것은 저장소를 기다린다 — 그 사이 캐릭터 고르기로 나가면 이미 싸 둔(저장한) 캐릭터에 넣어 선물이 사라졌고, 다른 캐릭터로 들어오면 그 캐릭터의 가방에 들어갔다)
+			task.spawn(function() -- (2026-12-31 S922: 대소문자만 바꿔 이름 장부에서 풀린 이름 — 비어 있으면 다시 내 것으로)
+				local key = Account.nameKey(s.name)
+				if Store.nameOwner(key) == nil then
+					Store.claimName(key, s.player.UserId, os.time())
+				end
+			end)
 			task.spawn(function()
 				local Gifts = require(script.Parent.gifts)
 				local got, kept = Gifts.take(s.player.UserId, Account.nameKey(s.name), function(id, n)
@@ -3840,6 +3860,16 @@ function World.tick(dt: number)
 end
 -- 1초마다(2026-12-28 S877): 파티를 맺은 사람들이 같은 맵 · 채널에 있는데 사냥터가 다르면 파티의 앞사람의 사냥터로 합치고, 파티에서 나온 사람은 따로 된 사냥터로 옮긴다.
 --  그 자리 그대로(moveTo — 막을 치고 다시 그린다 · 채널을 바꿀 때와 같다). 쓰러짐 · 연출 · 불러오는 중이면 다음 1초에 다시 본다
+-- 그 사냥터의 바닥에 이 사람의 물건이 있는가
+function World.fieldMine(s): boolean
+	local room = rooms[s.field]
+	for _, d in (room and room.drops) or {} do
+		if d.owner == s.hero.id and d.kind ~= "money" and d.kind ~= "dust" then
+			return true
+		end
+	end
+	return false
+end
 function World.fieldTick()
 	local W = require(lune.sim.channel).FIELD.words
 	for _, s in sessions do
@@ -3848,6 +3878,11 @@ function World.fieldTick()
 			if h and s.field == s.scene then
 				s.unfield = nil -- (사냥터가 아니다 — 갈라놓을 것이 없다)
 			end
+			continue
+		end
+		-- (2026-12-31 S922: 바닥에 내 물건이 있으면 10초까지 기다렸다 옮긴다 — 초대를 받는 순간 막 떨어진 장비가 옛 사냥터에 남아 사라졌다)
+		if (s.fieldWait or 0) < 10 and World.fieldMine(s) then
+			s.fieldWait = (s.fieldWait or 0) + 1
 			continue
 		end
 		local uid, word = s.player.UserId, nil
@@ -3868,7 +3903,7 @@ function World.fieldTick()
 				end
 			end
 		end
-		s.unfield = nil
+		s.unfield, s.fieldWait = nil, nil
 		if word then
 			moveTo(s, s.scene, h.x, h.y)
 			s.fieldWord = word -- 화면이 열린 뒤에 머리 위 한 줄로(arrived — 막이 닫힌 동안 띄우면 보지 못한다)

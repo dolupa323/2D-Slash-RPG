@@ -759,10 +759,32 @@ function Room:bossAway(mob)
 	end
 	self:bossSpotsOff(mob)
 	mob.chain, mob.chainPat, mob.quick, mob.aim, mob.alt = nil, 0, 1, 0, 0
+	-- 시간이 다 돼 사라질 때도 쓰러졌을 때처럼 사람에게 남은 것을 거둔다: 폭풍 · 검은 깃(2026-12-11 S719 점검) · 얼음 감옥 · 서리 낙인 · 붉은 낙인 · 검은 맥박의 핏줄 · 검은 모래(2026-12-31 S922 — 문 앞에 나와서도 7 ~ 16초 회복하지 못했다)
+	self.gimQ = self.gimQ or {}
 	if mob.wing then
-		-- 풀려난 검은 날개: 시간이 다 돼 사라질 때 폭풍 · 검은 깃을 거둔다(그림이 남지 않게 — 2026-12-11 S719 점검)
-		self.gimQ = self.gimQ or {}
 		Wing.stop(self, mob, self.gimQ)
+	end
+	if mob.seal then
+		Seal.pulseStop(self, mob, self.gimQ)
+	end
+	if mob.frost then
+		Frost.stop(self, mob, self.gimQ)
+	end
+	if mob.sand then
+		Sand.stop(self, mob, self.gimQ)
+	end
+	if mob.root then
+		Root.stop(self, mob, self.gimQ)
+	end
+	if mob.whale then
+		Whale.stop(self, mob, self.gimQ)
+	elseif mob.cart then
+		Cart.stop(self, mob, self.gimQ)
+	end
+	for _, h in self.heroes or {} do
+		if (h.healBan or 0) > 0 then
+			h.healBan, h.healBanWhy = 0, nil
+		end
 	end
 end
 

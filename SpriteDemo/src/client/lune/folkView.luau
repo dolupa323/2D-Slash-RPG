@@ -888,6 +888,12 @@ function FolkView.update(dt: number)
 	if not ui or not R then
 		return
 	end
+	-- 뗀 소식이 오지 않은 손가락(누른 채 Roblox 메뉴를 열었다)은 놓은 것으로 — 그대로 두면 그 판 내내 누름이 먹지 않는다(2026-12-31 S922)
+	for src in table.clone(R.holds) do
+		if typeof(src) == "Instance" and (src.UserInputState == Enum.UserInputState.End or src.UserInputState == Enum.UserInputState.Cancel) then
+			hold(src, false)
+		end
+	end
 	local now = os.clock()
 	local st = R.st
 	local draw = DRAW[R.game]

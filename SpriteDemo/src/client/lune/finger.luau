@@ -184,13 +184,12 @@ function Finger.reveal(pred: (Instance) -> boolean): boolean
 			end
 			if p then
 				local sf = p :: ScrollingFrame
-				-- 화면의 점(배율이 곱해진 것)을 스크롤 틀의 점(CanvasPosition — 배율 전)으로 나눠 바꾸고, 끝을 넘지 않게(2026-12-16 S789:
-				--  전에는 배율을 곱한 채 넣어 가방의 다섯째 줄을 지나쳐 내렸다 — 디버그 AI가 25째 칸을 찾지 못함)
+				-- 굴린 자리는 화면의 화소다(ui/ui.luau Ui.scrollK — 2026-12-31 S922 Studio에서 쟀다. 12-16에는 시험 틀이 배율을 곱해 주는 것에 맞춰 나눠 두었다)
 				local k = if sf.Size.Y.Offset > 0 then sf.AbsoluteSize.Y / sf.Size.Y.Offset else 1
 				k = if k > 0 then k else 1
-				local top = (d.AbsolutePosition.Y - sf.AbsolutePosition.Y) / k + sf.CanvasPosition.Y
-				local most = math.max(0, sf.CanvasSize.Y.Offset - sf.Size.Y.Offset)
-				sf.CanvasPosition = Vector2.new(sf.CanvasPosition.X, math.clamp(top - 4, 0, most))
+				local top = d.AbsolutePosition.Y - sf.AbsolutePosition.Y + sf.CanvasPosition.Y
+				local most = math.max(0, (sf.CanvasSize.Y.Offset - sf.Size.Y.Offset) * k)
+				sf.CanvasPosition = Vector2.new(sf.CanvasPosition.X, math.clamp(top - 4 * k, 0, most))
 				return true
 			end
 			return false

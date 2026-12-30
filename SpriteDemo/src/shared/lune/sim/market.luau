@@ -845,6 +845,9 @@ end
 --  되찾는 줄: 판 사람이 나 · 판 사람이 닫지 않았다(닫힌 줄은 끝내기가 시작된 것 — 이미 돌려받았을 수 있어 둘이 될 수 있다) · 보관 기간 안 · 꼴이 맞다.
 --  got = 0: 그 줄들은 고치기 전에는 아무도 살 수 없었다(사기도 isBoard가 막았다) — 그 뒤에 팔린 것은 대금으로 받는다. d = 그때 낸 보증금.
 --  ended = 기간이 끝났다(아무도 볼 수 없어 안 팔린 것 — 서버가 보증금을 돌려준다)
+--  2026-12-31 S922: 고치기 전(ORPHAN_TILL — 2026-12-21 0시)에 올린 것만. 그 뒤의 줄은 버려진 것이 아니라 막 끝낸 판매다 — 저장소가 잠깐 답하지 않거나 서버를 바로 옮기면
+--   끝난 판매를 「되찾아」 대금 · 물건을 두 번 주었다
+Market.ORPHAN_TILL = 1797778800
 function Market.orphans(doc: any, board: string, userId: number, book, now: number)
 	local out = {}
 	if typeof(doc) ~= "table" or typeof(doc.list) ~= "table" then
@@ -852,7 +855,7 @@ function Market.orphans(doc: any, board: string, userId: number, book, now: numb
 	end
 	for _, e in doc.list do
 		if typeof(e) == "table" and e.u == userId and typeof(e.id) == "string" and #e.id <= 60 and book.list[e.id] == nil and e.c ~= 1
-			and typeof(e.l) == "number" and whole(e.e, 0, 9e12) and whole(e.t, 0, 9e12) and now < e.e + Market.KEEP
+			and typeof(e.t) == "number" and e.t < Market.ORPHAN_TILL and typeof(e.l) == "number" and whole(e.e, 0, 9e12) and whole(e.t, 0, 9e12) and now < e.e + Market.KEEP
 			and Market.unpack(e.it) and Market.priceOk(e.p) then
 			table.insert(out, {
 				id = e.id,
@@ -914,6 +917,12 @@ function Market.unpackBook(data: any)
 					if #book.keep < 20 then
 						table.insert(book.keep, { id = r.id, b = r.b, it = r.it, p = r.p, t = r.t, e = r.e, got = if whole(r.got, 0, 9e9) then r.got else 0, d = if whole(r.d, 0, 9e9) then r.d else 0, hold = false })
 					end
+				end
+			elseif typeof(r) == "table" and typeof(r.id) == "string" and #r.id <= 60 and typeof(r.it) == "table" and whole(r.p, 0, 9e15) and whole(r.t, 0, 9e12) and (r.b == nil or (typeof(r.b) == "string" and #r.b <= 40)) then
+				-- 이 서버가 모르는 물건(업데이트 뒤 아직 켜져 있는 옛 서버 — 2026-12-31 S922): 그대로 들고 있다가 다시 적는다
+				book.keep = book.keep or {}
+				if #book.keep < 40 then
+					table.insert(book.keep, { id = r.id, b = r.b or "", it = r.it, p = r.p, t = r.t, e = if whole(r.e, 0, 9e12) then r.e else 0, got = if whole(r.got, 0, 9e9) then r.got else 0, d = if whole(r.d, 0, 9e9) then r.d else 0, hold = r.hold == true })
 				end
 			end
 		end

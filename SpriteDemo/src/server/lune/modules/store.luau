@@ -61,10 +61,16 @@ end
 
 -- 읽는다. 돌려주는 것: 읽었는가, 읽은 값(없으면 nil), 읽기에 실패했는가(라이브 — 부른 쪽이 「없음」으로 다루면 안 된다).
 --  Studio에서 읽지 못했으면(API 접근이 꺼져 있을 때) 그 뒤로는 메모리만 쓴다(실패가 아니라 메모리 모드)
-local function read(which: string, key: string): (boolean, any, boolean)
+--  fresh = 지금의 값으로(UseCache = false — 그냥 읽으면 로블록스가 한 서버에서 4초 동안 같은 값을 준다)
+local function read(which: string, key: string, fresh: boolean?): (boolean, any, boolean)
 	local ds = getStore(which)
 	if ds and not offline then
 		local ok, result = try(function()
+			if fresh then
+				local opts = Instance.new("DataStoreGetOptions")
+				opts.UseCache = false
+				return ds:GetAsync(key, opts)
+			end
 			return ds:GetAsync(key)
 		end)
 		if ok then
@@ -85,7 +91,8 @@ end
 -- 저장된 계정을 읽는다. 없으면 nil.
 -- 저장된 계정을 읽는다 → 계정(없으면 nil), 읽기에 실패했는가(true면 nil을 「새 계정」으로 다루면 안 된다 — 저장된 것을 빈 계정으로 덮어쓴다)
 function Store.loadAccount(userId: number): (any, boolean)
-	local ok, result, failed = read("account", "acct_" .. userId)
+	-- (지금의 값으로 — 2026-12-31 S922: 친구에게 선물하려고 막 읽은 계정의 옛 값으로 그 친구가 시작하지 않게)
+	local ok, result, failed = read("account", "acct_" .. userId, true)
 	if ok then
 		return result, false
 	end
@@ -174,6 +181,31 @@ function Store.lock(userId: number): boolean
 			end
 			mine = true
 			return { job = job, at = now }
+		end)
+	end)
+	if not ok then
+		warn(("[lune] %d의 잠금을 확인하지 못했다(막지 않는다): %s"):format(userId, tostring(err)))
+		return true
+	end
+	return mine
+end
+
+-- 잡고 있던 잠금을 새로 고친다 → 아직 이 서버의 것인가. 다른 서버의 이름이 적혀 있으면(잡고 있든 · 잡았다가 이미 풀었든) 잃은 것이다 —
+--  그 사이 다른 서버에서 놀고 저장했다(2026-12-31 S922: 전에는 풀린 잠금을 「비었다」로 보고 다시 잡아, 멈췄다 되살아난 서버가 새 저장을 옛 것으로 덮었다)
+function Store.relock(userId: number): boolean
+	local ds = getStore("account")
+	if offline or not ds then
+		return true
+	end
+	local mine, job = true, jobId()
+	local ok, err = try(function()
+		ds:UpdateAsync("lock_" .. userId, function(old)
+			if typeof(old) == "table" and old.job ~= job then
+				mine = false
+				return nil
+			end
+			mine = true
+			return { job = job, at = os.time() }
 		end)
 	end)
 	if not ok then
@@ -1150,6 +1182,19 @@ function Store.giftAdd(userId: number, gift): boolean?
 		return true, true
 	end)
 	return ok
+end
+-- 캐릭터의 이름이 바뀌었다: 상자에 남은 선물의 받는 이름도 새 이름으로(2026-12-31 S922 — 전에는 옛 이름을 찾아 영영 못 받았다)
+function Store.giftRename(userId: number, from: string, to: string): boolean?
+	return (giftUpdate(userId, function(list)
+		local n = 0
+		for _, g in list do
+			if g.name == from then
+				g.name = to
+				n += 1
+			end
+		end
+		return n > 0, n
+	end))
 end
 -- 그 캐릭터(이름)의 선물을 모두 꺼낸다 → 해냈는가, { { id, n } … }
 function Store.giftTake(userId: number, name: string): (boolean?, { any })

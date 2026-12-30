@@ -208,6 +208,11 @@ function Hud.init()
 	Hud.menuRoot = Stage.placeRect(root, "Menu", UI.hud.menu)
 	-- 화면 틀의 격자가 바뀌면 단추의 간격도 바뀐다(가장 작은 격자에서는 스킬 칸에 닿지 않게 촘촘하다)
 	Stage.onResize(Hud.placeMenu)
+	Stage.onResize(function() -- (화면이 바뀌면 왼쪽 아이콘 줄 · 버프 · 체력 막대도 새 Roblox 단추 띠에 맞춰 다시 놓는다 — 2026-12-31 S922: 창을 키우면 아이콘이 Roblox 단추 밑으로 들어갔다)
+		if Hud.sideRoot then
+			Hud.setTouch(Hud.touch == true)
+		end
+	end)
 	-- 버프 자리(오른쪽 위): 켜 둔 사출기 · 직업의 장치(영혼 · 열기 · 수정)가 그림으로, 그 아래에 수(공방 「기본 · UI」 탭의 3번 칸)
 	Hud.buffRoot = Stage.placeRect(root, "Buffs", UI.hud.buffs)
 	Hud.buffs = {}

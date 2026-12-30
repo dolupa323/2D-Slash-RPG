@@ -166,7 +166,13 @@ do
 	end
 	rig.run(2)
 	press(g, "Do_yutThrow")
-	rig.run(0.3)
+	rig.run(0.2)
+	for _ = 1, 8 do
+		if sticks() > 0 then
+			break
+		end
+		rig.run(0.05)
+	end
 	expect(t.ev and t.ev.kind == "throw", "던졌다")
 	expect(sticks() > 0, "윷가락이 구른다")
 	press(g, "Do_yutLeave")

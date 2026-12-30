@@ -915,6 +915,8 @@ return {
 			boxIn = "{s}초 뒤 보상의 방으로",
 			boxGot = "남은 보상 — 달가루 {n} · 달돈 {m}",
 			boxGotGoods = "남은 보상 — {list}",
+			boxStore = "장비 칸이 가득 차 창고에 넣었다",
+			boxHold = "창고도 가득 차 경매장 「완료」 탭에 맡겼다",
 			boxShort = "가방이 가득 차 「{item}」 {n}개를 받지 못했다",
 			payGoods = "{item} {n}개",
 			payMore = " 외 {n}가지",

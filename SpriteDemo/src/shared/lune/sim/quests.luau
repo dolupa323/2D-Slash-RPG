@@ -821,16 +821,21 @@ end
 
 -- ---------- 길잡이(알리미가 적는다 — 메이플스토리의 전구 구실) ----------
 -- 다음에 할 메인: 아직 받지 않은 첫 메인. 돌려주는 것: 퀘스트, "open"(지금 받을 수 있다) · "level"(레벨이 모자란다). 앞의 메인을 하는 중이면 nil
+--  2026-12-31 S922: 끝까지 훑는다 — 지역의 메인이 나란히 있을 때(백석 도성 옆의 은모래 사막 · 얼음 산맥) 앞의 것이 레벨을 기다리면, 지금 받을 수 있는 뒤의 메인을 「아직 없다」고 했다.
+--   받을 수 있는 것이 있으면 그것(자료의 차례로 첫째) · 없으면 레벨만 모자란 것 가운데 레벨이 가장 낮은 것
 function Q.nextMain(book, level: number)
+	local wait = nil
 	for _, def in D.list do
 		if def.kind == "main" and def.playable and not book[def.id] and not notMine(book, def) then
 			if Q.state(book, level, def.id) == "open" then
 				return def, "open"
-			elseif level < def.lv and (not def.after or past(book, def.after)) then
-				return def, "level"
+			elseif level < def.lv and (not def.after or past(book, def.after)) and (not wait or def.lv < wait.lv) then
+				wait = def
 			end
-			return nil
 		end
+	end
+	if wait then
+		return wait, "level"
 	end
 	return nil
 end
@@ -1161,8 +1166,12 @@ function Q.view(book)
 end
 
 -- ---------- 저장 ----------
+local UNKNOWN = setmetatable({}, { __mode = "k" }) -- [장부] = { [모르는 퀘스트] = 저장된 줄 }
 function Q.pack(book)
 	local out = {}
+	for id, row in UNKNOWN[book] or {} do
+		out[id] = row
+	end
 	for id, st in book do
 		if byId[id] then
 			local counts = {}
@@ -1175,7 +1184,7 @@ function Q.pack(book)
 	return out
 end
 
--- 저장된 것을 되살린다(모르는 퀘스트 · 이상한 수는 버린다)
+-- 저장된 것을 되살린다(이상한 수는 버린다 · 이 서버가 모르는 퀘스트는 쓰지 않고 들고 있다가 그대로 다시 적는다 — 업데이트 뒤 아직 켜져 있는 옛 서버: 2026-12-31 S922)
 function Q.unpack(data: any)
 	local book = {}
 	if typeof(data) ~= "table" then
@@ -1196,6 +1205,9 @@ function Q.unpack(data: any)
 				end
 			end
 			book[id] = st
+		elseif not def and typeof(id) == "string" and #id <= 40 and typeof(row) == "table" then
+			UNKNOWN[book] = UNKNOWN[book] or {}
+			UNKNOWN[book][id] = row
 		end
 	end
 	return book

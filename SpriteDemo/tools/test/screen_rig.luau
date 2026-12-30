@@ -920,7 +920,7 @@ function SCREEN_RIG()
 				px, py, pw, ph, ps = pl.ax, pl.ay, pl.aw, pl.ah, pl.as
 				if pl.class == "ScrollingFrame" then
 					local cp = p.CanvasPosition
-					px, py = px - cp.X * ps, py - cp.Y * ps
+					px, py = px - cp.X, py - cp.Y -- (굴린 자리는 화면의 화소 — 배율을 타지 않는다: 2026-12-31 S922 Studio에서 쟀다)
 				end
 			end
 			local own = if d.uiscale then rawget(d.uiscale, "__d").props.Scale or 1 else 1

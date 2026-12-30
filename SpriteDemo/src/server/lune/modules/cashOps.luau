@@ -361,8 +361,10 @@ local function onCash(player, a: any, b: any)
 		end
 		local old = c.name
 		c.name, s.name = b, b
-		if old ~= "" then
+		--  (2026-12-31 S922: 장부는 소문자로 적는다 — 「moon」 → 「Moon」은 같은 칸이라, 방금 적은 이름을 도로 놓아 주면 주인 없는 이름이 됐다)
+		if old ~= "" and Account.nameKey(old) ~= Account.nameKey(b) then
 			pcall(Store.freeName, Account.nameKey(old), player.UserId)
+			task.spawn(pcall, Store.giftRename, player.UserId, Account.nameKey(old), Account.nameKey(b)) -- 아직 받지 않은 관리자의 선물 · 인사의 남은 것도 새 이름으로
 		end
 		markName(s)
 		s.rankSent = nil

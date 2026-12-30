@@ -39,6 +39,9 @@ function GainLog.init(root: Frame)
 		rows[i] = Ui.text(box, "", 0, (i - 1) * L.lineH, r.w, { outline = true })
 		shown[i] = { text = "", color = nil }
 	end
+	Stage.onResize(function()
+		GainLog.setTouch(GainLog.touch == true) -- (2026-12-31 S922 — hud.luau와 같다)
+	end)
 end
 
 -- 스마트폰 단추가 켜졌다 · 꺼졌다: 자리를 옮긴다

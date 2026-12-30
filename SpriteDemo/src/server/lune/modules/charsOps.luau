@@ -178,6 +178,9 @@ local function onCharsInner(player, action: string, a: any, b: any, burn: any) -
 		if typeof(c.hero) == "table" and typeof(c.hero.guild) == "string" then
 			task.spawn(require(script.Parent.guild).charDeleted, player.UserId, c.id, c.hero.guild) -- 길드에서도 뺀다(2026-11-24)
 		end
+		if typeof(c.hero) == "table" and typeof(c.hero.gapply) == "table" and typeof(c.hero.gapply.g) == "string" then
+			task.spawn(require(script.Parent.guild).applyGone, c.hero.gapply.g, Rank.charKey(player.UserId, c.id)) -- 넣어 둔 가입 신청도 거둔다(2026-12-31 S922 — 길드장이 받으면 없는 캐릭터가 길드원이 됐다)
+		end
 		-- 달빛 버닝 캐릭터를 지우면 버닝의 자리가 빈다(2026-12-01 밤 사용자 "버닝캐릭터를 지우면 다시 버닝캐릭터를 생성할수있는데 수령한 버닝보상을 또받지는못해"):
 		--  새 캐릭터를 다시 「버닝으로」 만들 수 있다 · 이미 받은 레벨 달성 보상(acct.wn.burnGot)은 그대로 남아 다시 받지 못한다. 지우는 창이 그것을 알린다(client title.luau)
 		if acct.wn and acct.wn.burn == c.id then

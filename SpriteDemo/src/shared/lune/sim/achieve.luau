@@ -90,7 +90,13 @@ local function keysOf(set): { string }
 end
 
 function Achieve.pack(a)
-	return { c = table.clone(a.c), kinds = keysOf(a.kinds), seen = keysOf(a.seen), star = a.star, done = keysOf(a.done), got = keysOf(a.got) }
+	local out = { c = table.clone(a.c), kinds = keysOf(a.kinds), seen = keysOf(a.seen), star = a.star, done = keysOf(a.done), got = keysOf(a.got) }
+	for key, list in a.keep or {} do -- (이 서버가 모르는 업적 — 2026-12-31 S922)
+		for _, k in list do
+			table.insert(out[key], k)
+		end
+	end
+	return out
 end
 
 -- 저장된 것(없거나 꼴이 이상한 것은 버린다)
@@ -131,6 +137,14 @@ function Achieve.unpack(v: any)
 	setOf(v.got, a.got, function(k)
 		return a.done[k] == true
 	end)
+	for _, key in { "done", "got" } do
+		for i, k in (if typeof(v[key]) == "table" then v[key] else {}) do
+			if typeof(i) == "number" and i <= 2000 and typeof(k) == "string" and #k <= 40 and Achieve.BY[k] == nil then
+				a.keep = a.keep or { done = {}, got = {} }
+				table.insert(a.keep[key], k)
+			end
+		end
+	end
 	a.star = if whole(v.star, 0, 99) then v.star else 0
 	return a
 end

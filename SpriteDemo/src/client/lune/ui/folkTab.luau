@@ -293,7 +293,7 @@ function FolkTab.build(f: Frame, ctx, w: number, h: number, tell: (string, Color
 		local mul = (v and v.mul) or 1
 		Ui.text(f, Format.fill(W.reward, { d = Folk.daily(sel), min = def.coin.min * mul, max = def.coin.max * mul }), rx, y, rw, { color = C.dim })
 		local best = (mine and mine.best) or 0
-		Ui.text(f, if best > 0 then Format.fill(W.best, { n = best }) else W.bestNone, rx, y + 14, rw - btnW - 8, { color = if best > 0 then C.accent else C.dim })
+		Ui.text(f, if best > 0 or (mine and (mine.f or 0) > 0) then Format.fill(W.best, { n = best }) else W.bestNone, rx, y + 14, rw - btnW - 8, { color = if best > 0 then C.accent else C.dim }) -- (0점으로 끝낸 판도 해 본 것 — 2026-12-31 S922)
 		local go
 		go = Ui.button(f, W.start, rx + rw - btnW, y + 12, btnW, function()
 			if not ctx.folkStart then

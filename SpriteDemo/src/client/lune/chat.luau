@@ -333,6 +333,7 @@ function Chat.sendOpen(text: string): boolean
 		local reason = if ok then why else "other"
 		if reason then
 			Chat.note(Log.failText(reason))
+			Chat.giveBack(text) -- (귓속말과 같게 — 2026-12-31 S922)
 		end
 	end)
 	paint()

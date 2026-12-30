@@ -3739,6 +3739,10 @@ local function listen()
 			state.deadT = 0
 			state.seqRun, state.skillBuf = nil, nil -- 쓰던 시퀀스 · 미리 눌러 둔 기술은 여기서 끝난다(2026-12-12 S735: 쓰러진 동안은 아래의 「쓰러지면 멈춘다」까지 가지 않아, 일어나자마자 남은 버프가 이어서 나갔다)
 			-- (2026-11-19 검토 ③: 열린 창 · 룬 해방 판도 닫는다 — 지도 · 스킬 창처럼 넓은 창(층 150)이 「마을로 돌아가기」 상자(HUD의 층 100)를 가렸고, 쓰러진 동안은 창의 키도 듣지 않아 × 를 눌러야 했다)
+			pcall(function()
+				require(script.Parent.leaveAsk).clear() -- (「캐릭터 선택」의 상자도 — 2026-12-31 S922)
+			end)
+			pcall(closeMenus) -- (펼쳐 둔 「전체 메뉴」도 — 2026-12-31 S922: 「마을로 돌아가기」 상자를 덮었다)
 			for _ = 1, 12 do
 				if not Windows.closeTop() then
 					break
@@ -4565,9 +4569,10 @@ function Boot.start()
 			if state.closeMore then
 				state.closeMore()
 			end
-			for _, w in Windows.all() do
-				if Windows.isOpen(w.id) then
-					Windows.close(w.id)
+			-- (2026-12-31 S922: Windows.all()은 여는 키가 있는 창만 준다 — 출석 · 이벤트 · 공지 · 설정 창이 상점 위에 남아 카드를 덮었다)
+			for _ = 1, 12 do
+				if not Windows.closeTop() then
+					break
 				end
 			end
 			state.busy = true
@@ -4868,6 +4873,12 @@ function Boot.start()
 			if ok and res and res.view then
 				state.fk = res.view
 			end
+			if ok and res and action == "end" and Windows.isOpen("winter") then
+				if state.me then
+					Windows.refresh(state.me) -- (「놀이」 탭의 「오늘 n/2판」 · 내 최고 · 전체 순위)
+				end
+				state.winterFetch() -- (「여정」 · 「패스」의 수도 바뀌었다 — 창은 놀이 판 뒤에 열려 있다: 2026-12-31 S922)
+			end
 			return if ok then res else nil
 		end,
 		hero = function()
@@ -5151,7 +5162,7 @@ function Boot.start()
 				task.wait(1)
 				-- (다른 창을 쓰는 동안은 기다린다 — 2026-12-14 S746 디버그 AI가 찾음: 들어오고 몇 초 뒤 이 창이 스스로 뜨면서 그때 열어 둔 스킬 창(넓은 창)을 닫았다.
 				--  스킬을 칸에 끌어 놓던 사람의 창이 갑자기 사라진다)
-				if not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead and not state.attendLater and not Windows.anyOpen() then
+				if not Tutorial.isDream(state.sceneKey) and not CineView.active() and not state.dead and not state.attendLater and not Windows.anyOpen() and not state.paused and not CashShop.isOpen() and not state.fighting() then
 					local W, D = Countdown.WORDS, Countdown.DATA
 					local now = state.cd or v
 					local date = Format.fill(W.date, { m = D.open[2], d = D.open[3] })
@@ -5449,8 +5460,12 @@ function Boot.start()
 			local Gem = require(lune.sim.gem)
 			GainLog.item(Gem.name(p.gem))
 			Guide.banner(Gem.gotText(p.gem), "", 4)
-		elseif p and typeof(p.gemShort) == "table" then
-			Guide.banner(require(lune.sim.gem).W.bagFull, "", 3)
+		end
+		-- 장비 칸이 가득 차 창고(at "store") · 경매장 「완료」 탭("hold")에 넣어 둔 것(2026-12-31 S922 — 서버 World.stash)
+		if p and typeof(p.kept) == "table" then
+			local ku = if p.kept.item then require(lune.sim.items).unique(p.kept.item) else nil
+			local name = if ku then ku.name elseif typeof(p.kept.gem) == "table" then require(lune.sim.gem).name(p.kept.gem) else ""
+			Guide.banner(if p.kept.at == "store" then WW.boxStore else WW.boxHold, name, 6)
 		end
 	end)
 	-- 보상의 방의 상자(2026-10-28 — sim/weekly.luau의 boxView): 열렸다 · 남은 시간
@@ -6172,6 +6187,22 @@ function Boot.start()
 				Music.play("bgm_shop")
 			elseif state.sceneKey then
 				Music.scene(state.sceneKey)
+			end
+		end
+		-- 따라잡지 못한 시간(느린 화면 · 창을 최소화했다 돌아왔다)만큼 다시 쓰기 · 물약의 끝을 당긴다(2026-12-31 S922): state.clock은 걸음으로 세는 시계라 그동안 멈춰,
+		--  서버에서는 끝난 쿨타임이 화면에만 남아 눌러도 나가지 않았다
+		do
+			local wall = os.clock()
+			local slept = wall - (state.frameWall or wall) - dt
+			state.frameWall = wall
+			local lost = math.max(0, state.acc + dt - STEP * MAX_STEPS) + (if slept > 0.25 then slept else 0)
+			if lost > 0 then
+				for id, at in state.cds do
+					state.cds[id] = at - lost
+				end
+				if state.potionUntil then
+					state.potionUntil -= lost
+				end
 			end
 		end
 		state.acc = math.min(state.acc + dt, STEP * MAX_STEPS)

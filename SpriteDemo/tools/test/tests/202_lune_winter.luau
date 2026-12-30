@@ -1071,6 +1071,7 @@ do
 	local function viewOf(acct, cid, now)
 		return Winter.view(acct.wn, acct, cid, now)
 	end
+	Winter.clock = function() return FROM + 3600 end -- (창이 스스로 보는 시계도 그날로 — 2026-12-31 S922: 진짜 시계면 설날 대축제가 열린 날부터 이 시험이 실패했다)
 	for _, code in { "ko", "en" } do
 		Lang.set(code)
 		pixelText.SetTranslator(Lang.t)

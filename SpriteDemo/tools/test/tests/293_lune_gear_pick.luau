@@ -56,6 +56,7 @@ end
 local began, moved = sig(), sig()
 local lastInput = Enum.UserInputType.MouseMovement
 SERVICE("UserInputService", { InputBegan = began, InputChanged = moved, GetLastInputType = function() return lastInput end, GetMouseLocation = function() return Vector2.new(100, 60) end })
+SERVICE("GuiService", { GetGuiInset = function() return Vector2.new(0, 0) end })
 local stageUi = frame("StageUi")
 MOCK("Client/lune/stage", { ratio = 2.5, uiScale = 2, ui = stageUi })
 MOCK("Client/lune/ui/ui", {

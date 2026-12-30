@@ -36,6 +36,39 @@ local drawKeyHints, openService, phoneMark, state -- (boot.luau의 같은 이름
 -- boot.luau의 Boot.start()가 부른다: d = boot.luau의 것들
 function Ops.bind(d)
 	drawKeyHints, openService, phoneMark, state = d.drawKeyHints, d.openService, d.phoneMark, d.state
+	-- 겨울 이벤트 · 「설날 대축제」의 판을 서버에서 다시 받아 그린다 — 창을 열 때 · 탭을 바꿀 때 · 받을 것이 바뀌었을 때(selfLink) · 놀이 한 판이 끝났을 때.
+	--  겹쳐 부르면 맨 나중 것만 받고, 바뀐 것이 없으면 창을 다시 그리지 않는다(누르던 단추가 사라지지 않게 — 2026-12-31 S922)
+	local function same(a: any, b: any): boolean
+		if typeof(a) ~= "table" or typeof(b) ~= "table" then
+			return a == b
+		end
+		for k, v in a do
+			if not same(v, b[k]) then
+				return false
+			end
+		end
+		for k in b do
+			if a[k] == nil then
+				return false
+			end
+		end
+		return true
+	end
+	local asked = 0
+	state.winterFetch = function()
+		asked += 1
+		local mine = asked
+		state.wnAskedAt = os.clock()
+		task.spawn(function()
+			local ok, res = pcall(Net.Invoke, "Winter", "view", false)
+			if ok and res and res.view and mine == asked and not same(state.wn, res.view) then
+				state.wn = res.view
+				if state.me then
+					Windows.refresh(state.me)
+				end
+			end
+		end)
+	end
 	for _, name in { "drawKeyHints", "openService", "phoneMark", "state" } do
 		assert(d[name] ~= nil, "windowsCtx: boot.luau가 " .. name .. "을 넘기지 않았다")
 	end
@@ -381,21 +414,14 @@ function Ops.bind(d)
 			return state.wn
 		end,
 		winterFetch = function()
-			task.spawn(function()
-				local ok, res = pcall(Net.Invoke, "Winter", "view", false)
-				if ok and res and res.view then
-					state.wn = res.view
-					if state.me then
-						Windows.refresh(state.me)
-					end
-				end
-			end)
+			state.winterFetch()
 		end,
 		winterDo = function(action: string, a: any?)
 			local ok, res = pcall(Net.Invoke, "Winter", action, if a == nil then false else a)
 			if not ok or not res then
 				return nil
 			end
+			asked += 1 -- (이보다 먼저 물어 둔 판은 버린다 — 막 받은 것이 되돌아가 보이지 않게: 2026-12-31 S922)
 			state.wn = res.view
 			if res.cash and res.cash.list then
 				state.cash = res.cash -- 새로 받은 탈것 · 펫 · 스킨 · 남은 루나

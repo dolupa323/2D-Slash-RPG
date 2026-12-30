@@ -888,6 +888,9 @@ function Hero.shiftClock(h, delta: number)
 	if typeof(h.actUntil) == "number" then
 		h.actUntil += delta
 	end
+	if typeof(h.shieldTold) == "number" then -- 무니 「보호막」의 글을 띄운 때(2026-12-31 S922 — 옮기지 않아 새 방에서 글이 뜨지 않았다)
+		h.shieldTold += delta
+	end
 	if typeof(h.warpMark) == "number" then -- 몸을 옮기는 스킬을 쓴 때(sim/caster.luau — 2026-12-02 점검에서 넣음)
 		h.warpMark += delta
 	end
@@ -1241,7 +1244,7 @@ function Hero.pack(h)
 		look = Dye.clean(h.look), -- 무기 · 로브 색(2026-10-22)
 		wskin = h.wskin, -- 낀 캐시 무기(2026-11-03 — 아직 정하지 않았으면 nil: 서버가 계정에 껴 두었던 것으로 한 번 채운다 · Cash.heroWskin)
 		horn = h.horn or nil, -- 낀 뿔 염색(2026-12-30 S914)
-		titles = Titles.owned(h), -- 가진 칭호(2026-10-26)
+		titles = Titles.save(h), -- 가진 칭호(2026-10-26)
 		title = h.title or false, -- 단 칭호
 		guild = h.guild or false, -- 든 길드의 번호 · 이름(2026-11-24 — 기준은 길드의 문서: server/lune/modules/guild.luau가 들어올 때 맞춰 본다)
 		gname = h.gname or false,

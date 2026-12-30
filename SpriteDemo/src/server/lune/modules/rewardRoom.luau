@@ -217,6 +217,7 @@ function Ops.world.boxSettle(room, opt: any?)
 			local j = rng:NextInteger(1, i)
 			takers[i], takers[j] = takers[j], takers[i]
 		end
+		local given = false
 		for _, s in takers do
 			if Bag.add(s.hero, it) then
 				s.dirty = true
@@ -224,8 +225,12 @@ function Ops.world.boxSettle(room, opt: any?)
 					sendBag(s)
 					fire("WeekPay", s.player, { item = it.u, mine = true })
 				end
+				given = true
 				break
 			end
+		end
+		if not given and takers[1] then
+			World.stash(takers[1], it, { item = it.u }, hush(takers[1])) -- (모두 장비 칸이 가득하다 — 2026-12-31 S922: 전에는 아무 말 없이 사라졌다)
 		end
 	end
 	-- 줍지 않은 보스의 탈것(S910): 받을 사람 가운데 아직 없는 하나(차례를 섞어)의 계정에 — 버려지지 않게
@@ -271,6 +276,24 @@ function Ops.world.ridePay(s, id: string, bossId: string?, mode: string?): boole
 	return true
 end
 
+-- 가방의 장비 칸이 가득해 못 넣은 것(장비 · 젬): 창고의 빈 칸에 → 창고도 가득하면 경매장 「완료」 탭에 맡겨 둔다(거기서 수령한다 — 산 것과 같은 칸). what = 알림에 적을 것 { item | gem }
+--  (2026-12-31 S922 — 어디에 둘지는 제가 정한 것)
+function Ops.world.stash(s, it, what: any, quiet: boolean?)
+	local at = "store"
+	if not Bag.toStore(s.hero, it) then
+		local Market = require(lune.sim.market)
+		local now = os.time()
+		at = "hold"
+		s.acct.market.list["h_" .. Market.nextToken(s.acct.market, now)] = { hold = true, it = Market.pack(it), p = 0, t = now, e = now }
+	end
+	s.dirty = true
+	if not quiet then
+		sendBag(s)
+		what.at = at
+		fire("WeekPay", s.player, { kept = what })
+	end
+end
+
 -- 주간 보스의 룬 하나를 그 사람의 가방에(2026-12-16 S792 — 방이 닫힐 때 · 먼저 떠날 때 줍지 않은 제 룬). 가방의 장비 탭이 가득 차면 넣지 못한다(소비 아이템과 같다 — 알린다)
 function Ops.world.gemPay(s, it, quiet: boolean?)
 	local Gem = require(lune.sim.gem)
@@ -280,8 +303,8 @@ function Ops.world.gemPay(s, it, quiet: boolean?)
 			sendBag(s)
 			fire("WeekPay", s.player, { gem = Gem.view(it) })
 		end
-	elseif not quiet then
-		fire("WeekPay", s.player, { gemShort = Gem.view(it) })
+	else
+		World.stash(s, it, { gem = Gem.view(it) }, quiet)
 	end
 end
 

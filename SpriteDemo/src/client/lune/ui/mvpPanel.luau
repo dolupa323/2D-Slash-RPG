@@ -63,11 +63,11 @@ function MvpPanel.show(v)
 		end
 		-- 피해 · 기믹 · 쓰러짐(분야의 「최고」는 그 글을 민트로)
 		local best = r.best or {}
-		Ui.text(row, ("%s %d%%"):format(Wd.dmg, math.floor((r.dmg or 0) * 100 + 0.5)), 140, 3, 80, { color = if best.dmg then C.accent else C.dim })
-		bar(row, 140, 19, 72, r.dmg or 0, C.red)
-		Ui.text(row, ("%s %d%%"):format(Wd.gim, math.floor((r.gim or 0) * 100 + 0.5)), 228, 3, 64, { color = if best.gim then C.accent else C.dim })
-		bar(row, 228, 19, 52, r.gim or 0, C.gold)
-		Ui.text(row, ("%s %d"):format(Wd.life, r.deaths or 0), 290, 3, 50, { color = if best.life then C.accent else C.dim })
+		Ui.text(row, ("%s %d%%"):format(Wd.dmg, math.floor((r.dmg or 0) * 100 + 0.5)), 136, 3, 70, { color = if best.dmg then C.accent else C.dim })
+		bar(row, 136, 19, 62, r.dmg or 0, C.red)
+		Ui.text(row, ("%s %d%%"):format(Wd.gim, math.floor((r.gim or 0) * 100 + 0.5)), 207, 3, 78, { color = if best.gim then C.accent else C.dim })
+		bar(row, 207, 19, 66, r.gim or 0, C.gold)
+		Ui.text(row, ("%s %d"):format(Wd.life, r.deaths or 0), 286, 3, 54, { color = if best.life then C.accent else C.dim })
 	end
 	local foot = MvpPanel.HEAD + #rows * rh
 	if not v.mvp then

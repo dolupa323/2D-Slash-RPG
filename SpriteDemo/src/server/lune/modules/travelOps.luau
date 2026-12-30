@@ -101,7 +101,7 @@ local function onReturn(player)
 	-- 주간 보스의 방에서 싸우는 동안(2026-10-27 데스 카운트 — sim/weekly.luau): 마을로 가지 않는다. 하나 쓰고 그 방의 처음 자리에서 일어난다(「일어나기」) ·
 	--  다 썼으면(「나가기」) 보스의 문 앞으로. 파티원의 소생으로 일어난 사람은 여기에 오지 않는다(줄지 않는다)
 	local wroom = rooms[s.field]
-	if wroom and wroom.weekly and wroom.weekly.state == "clear" then
+	if wroom and wroom.weekly and (wroom.weekly.state == "clear" or wroom.weekly.state == "fail") then -- (fail = 시간이 다 됐다: 곧 모두 문 앞으로 간다 — 2026-12-31 S922 전에는 혼자 마을로 떨어졌다)
 		-- (2026-11-19 검토: 보스가 쓰러질 때 쓰러져 있던 사람이 보상의 방으로 옮겨지기 전에 단추를 누르면 마을로 가 버려 보상의 방에 들지 못했다 — 그 방의 처음 자리에서 일어난다 · 데스 카운트는 쓰지 않는다)
 		local sc = SCENES.scenes[s.scene]
 		moveTo(s, s.scene, sc.spawn.x, sc.spawn.y)

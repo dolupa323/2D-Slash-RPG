@@ -307,7 +307,12 @@ a.hero.alive, a.hero.hp = false, 0
 run(2.2)
 expect(a.field ~= b.field, "쓰러진 동안은 옮기지 않는다")
 a.hero.alive, a.hero.hp = true, a.hero.maxHp
-run(1.1)
+for _ = 1, 12 do -- (바닥에 제 물건이 있으면 10초까지 기다렸다 옮긴다 — 2026-12-31 S922)
+	run(1.1)
+	if a.field == b.field then
+		break
+	end
+end
 eq(a.field, b.field, "일어나면 파티장(이번에는 B)의 사냥터로")
 open(a)
 

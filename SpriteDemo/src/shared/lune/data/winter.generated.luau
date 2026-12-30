@@ -1694,7 +1694,7 @@ return {
 			pickHint = "받을 칸을 누르면 그것만 받는다",
 			pickBad = "받을 수 없는 칸이다",
 			journeyNew = "눈꽃 여정 — 「{name}」 완료! 이벤트 창에서 받기",
-			journeyNew2 = "설날 여정 — 「{name}」 완료! 이벤트 창에서 받기",
+			journeyNew2 = "설날 여정 — {name} 완료! 이벤트 창에서 받기",
 			take = "받기",
 			taken = "완료",
 			full = "가방이 차서 받지 못했다",

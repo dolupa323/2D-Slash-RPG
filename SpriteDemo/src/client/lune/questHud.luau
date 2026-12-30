@@ -283,8 +283,8 @@ function QuestHud.set(book, names, level: number?, daily: any?)
 	local winH, allH = info.view - top - Panel.LIST_BOTTOM, height - top - Panel.LIST_BOTTOM
 	local list = Ui.scroll(panel, 0, top, W, winH, allH, Panel.SCROLL_W)
 	QuestHud.list = list
-	QuestHud.scrollY = math.clamp(QuestHud.scrollY, 0, math.max(0, allH - winH))
-	list.CanvasPosition = Vector2.new(0, QuestHud.scrollY)
+	Ui.scrollKeep(list, QuestHud.scrollY)
+	QuestHud.scrollY = list.CanvasPosition.Y
 	for i, row in rows do
 		local ry = row.y - top
 		if row.kind == "quest" then

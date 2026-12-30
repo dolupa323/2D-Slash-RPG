@@ -787,6 +787,8 @@ do
 			table.insert(scrolls, f)
 			return f
 		end,
+		scrollTo = function(f, y) f.CanvasPosition = Vector2.new(0, math.clamp(y, 0, math.max(0, f.contentH - f.view))) end, -- (2026-12-31 S922 — 진짜는 화면의 화소로 센다)
+		scrollKeep = function(f, y) f.CanvasPosition = Vector2.new(0, math.clamp(y, 0, math.max(0, f.contentH - f.view))) end,
 		text = function(parent, text, x, y, width, opts)
 			local item = { value = text, shown = true, width = width, lines = (opts and opts.lines) or 1, font = (opts and opts.font) or "small" }
 			function item.set(_, v) item.value = v end

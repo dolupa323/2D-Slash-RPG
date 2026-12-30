@@ -79,7 +79,7 @@ function GearPick.start(tool: string)
 		Ui.worldIcon(g, def.icon, 0, 0, GearPick.SIZE).ZIndex = 2 -- (끌기 그림과 같다 — ui/quickEdit.luau DragGhost)
 		cursor = g
 		if UIS.GetMouseLocation then
-			place(UIS:GetMouseLocation())
+			place(UIS:GetMouseLocation() - game:GetService("GuiService"):GetGuiInset()) -- (GetMouseLocation은 Roblox 단추 띠까지 센다 — 2026-12-31 S922)
 		end
 		if UIS.InputChanged then
 			table.insert(conns, UIS.InputChanged:Connect(function(input)
