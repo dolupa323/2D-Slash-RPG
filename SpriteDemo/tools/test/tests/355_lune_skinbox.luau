@@ -4,6 +4,7 @@
 --  ① 자료: 값 · 유저참여형 · 등급마다의 확률(합 100 · 높은 등급일수록 낮다) · 이름 · 아이콘 · 용머리 · 판의 자리 ② 윤슬 탈것 상자는 살 수도 선물할 수도 없다 · 가진 것 · 안 연 상자는 그대로
 --  ③ 루나로 산다 → 값만큼 빠진다 · 가진 수 · 바로 낀다 · 캐릭터마다 · 저장 · 꺼내 팔기 ④ 화면: 내 그림 · 다른 사람 · 여섯 직업의 모든 동작 · 뿔 밖에는 색을 입히지 않는다 ⑤ 가방 · 상점 · 뽑기 연출 ⑥ 관리자의 잔재 라이딩
 local g = SCREEN_GAME({ seed = 355, who = "riven", admin = true, levels = { riven = 120 } })
+g.openHeld() -- (2026-12-31 S923: 아직 내놓지 않은 상자다 — 닫혀 있는 것은 시험 364 · 여기서는 열어 놓고 본다)
 local rig, state, World, Windows = g.rig, g.state, g.World, g.Windows
 local ME = rig.player
 local DYE = g.sreq("ReplicatedStorage/shared/lune/data/dye.generated")

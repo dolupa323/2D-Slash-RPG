@@ -4,6 +4,7 @@
 --  ② 산다(499 루나) → 가진 수 · 탄다 → 다른 사람에게도 보인다 · 저장 · 선물 ③ 상점: 윤슬 탈것 상자가 있던 자리(염색 상자 다음) · 카드를 누르면 여덟을 차례로 타 본다(이름 · 등급)
 --  ④ 확률 창 · 뽑기 연출 · 가방 설명에 등급
 local g = SCREEN_GAME({ seed = 357, who = "riven", admin = true, levels = { riven = 120 } })
+g.openHeld() -- (2026-12-31 S923: 아직 내놓지 않은 상자다 — 닫혀 있는 것은 시험 364 · 여기서는 열어 놓고 본다)
 local rig, World, Windows = g.rig, g.World, g.Windows
 local ME = rig.player
 local BM = g.sreq("ReplicatedStorage/shared/lune/data/bm.generated")

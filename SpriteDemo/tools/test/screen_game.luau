@@ -360,7 +360,25 @@ local function makeGuild(name: string): boolean
 	return false
 end
 
+-- 만들어 두고 아직 내놓지 않은 상품(공방 bm.js BM_HOLD)을 이 시험에서만 연다(2026-12-31 S923) — 서버 · 화면의 자료 둘 다
+local function openHeld()
+	for _, req in { sreq, creq } do
+		local BM = req("ReplicatedStorage/shared/lune/data/bm.generated")
+		for _, p in BM.products do
+			if table.find(BM.shop.hold.ids, p.id) then
+				p.built = true
+			end
+		end
+		local look = BM.shop.rows.look
+		table.clear(look)
+		for _, id in BM.shop.hold.full do
+			table.insert(look, id)
+		end
+	end
+end
+
 return {
+	openHeld = openHeld,
 	makeGuild = makeGuild,
 	rig = rig, state = state, World = World, SCENES = SCENES, Weekly = Weekly, Input = Input, Windows = Windows, Stage = Stage, Boot = Boot,
 	session = session, ui = ui, atTitle = atTitle, enterAs = enterAs, findButton = findButton, dump = dump,

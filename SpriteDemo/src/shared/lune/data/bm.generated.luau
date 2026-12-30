@@ -363,7 +363,7 @@ return {
 			limit = false,
 			stock = false,
 			rid = 0,
-			built = true,
+			built = false,
 			icon = "bm_wskinbox",
 			line = "유저참여형 — 무기 스킨 하나",
 			effect = false,
@@ -384,7 +384,7 @@ return {
 			limit = false,
 			stock = false,
 			rid = 0,
-			built = true,
+			built = false,
 			icon = "bm_wskinbox2",
 			line = "유저참여형 — 무기 스킨 하나",
 			effect = false,
@@ -394,9 +394,9 @@ return {
 			contents = false,
 			sale = { season = 2, from = 1801062000, till = 1803481200, toM = 2, toD = 24 },
 		},
-		{ id = "hornbox", name = "염색 뽑기 상자", kind = "product", robux = 299, luna = 299, trade = false, touch = "none", limit = false, stock = false, rid = 0, built = true, icon = "bm_hornbox", line = "유저참여형 — 뿔 염색 하나", effect = false, of = false, n = 1, random = true, contents = false },
+		{ id = "hornbox", name = "염색 뽑기 상자", kind = "product", robux = 299, luna = 299, trade = false, touch = "none", limit = false, stock = false, rid = 0, built = false, icon = "bm_hornbox", line = "유저참여형 — 뿔 염색 하나", effect = false, of = false, n = 1, random = true, contents = false },
 		{ id = "mountbox", name = "윤슬 탈것 상자", kind = "product", robux = 499, luna = 499, trade = false, touch = "none", limit = false, stock = false, rid = 3730007674, built = false, icon = "bm_mountbox", line = "탈것 하나 — 가진 탈것이 나오면 하나 더", effect = false, of = false, n = 1, random = true, contents = false },
-		{ id = "mountbox2", name = "질주 탈것 상자", kind = "product", robux = 499, luna = 499, trade = false, touch = "none", limit = false, stock = false, rid = 0, built = true, icon = "bm_mountbox2", line = "땅을 달리는 탈것 하나 — 겹치면 하나 더", effect = false, of = false, n = 1, random = true, contents = false },
+		{ id = "mountbox2", name = "질주 탈것 상자", kind = "product", robux = 499, luna = 499, trade = false, touch = "none", limit = false, stock = false, rid = 0, built = false, icon = "bm_mountbox2", line = "땅을 달리는 탈것 하나 — 겹치면 하나 더", effect = false, of = false, n = 1, random = true, contents = false },
 		{ id = "yunseul", name = "윤슬 조각", kind = "product", robux = 49, luna = 49, trade = true, touch = "time", limit = false, stock = false, rid = 3730007947, built = true, icon = "yunseul", line = "장비의 추가 옵션을 새로 굴린다", effect = false, of = false, n = 1, random = true, contents = false },
 		{
 			id = "starter",
@@ -1203,6 +1203,10 @@ return {
 	},
 	shop = {
 		title = "달빛 상점",
+		hold = {
+			ids = { "wskinbox", "wskinbox2", "hornbox", "mountbox2" },
+			full = { "wskinbox", "wskinbox2", "hornbox", "mountbox2", "bubblebox", "dmgskin", "tagskin", "chairbox", "mount_wolf", "mount_deer", "mount_boar", "mount_golem", "mount_golem_gold", "wskin_gold", "wskin_lava", "wskin_frost", "wskin_shadow" },
+		},
 		tabs = {
 			{ "conv", "편의" },
 			{ "pet", "펫" },
@@ -1215,7 +1219,7 @@ return {
 			conv = { "starter", "xp125", "drop125", "bagx", "storex", "charx", "rename", "exp", "drop", "yunseul" },
 			pet = { "petbox", "winterpetbox" },
 			money = { "money", "dust" },
-			look = { "wskinbox", "wskinbox2", "hornbox", "mountbox2", "bubblebox", "dmgskin", "tagskin", "chairbox", "mount_wolf", "mount_deer", "mount_boar", "mount_golem", "mount_golem_gold", "wskin_gold", "wskin_lava", "wskin_frost", "wskin_shadow" },
+			look = { "bubblebox", "dmgskin", "tagskin", "chairbox", "mount_wolf", "mount_deer", "mount_boar", "mount_golem", "mount_golem_gold", "wskin_gold", "wskin_lava", "wskin_frost", "wskin_shadow" },
 		},
 		sub = {
 			look = {
@@ -1223,7 +1227,7 @@ return {
 				{
 					id = "box",
 					name = "뽑기 상자",
-					ids = { "wskinbox", "wskinbox2", "hornbox", "mountbox2", "bubblebox", "dmgskin", "tagskin", "chairbox" },
+					ids = { "bubblebox", "dmgskin", "tagskin", "chairbox" },
 				},
 				{
 					id = "mount",
@@ -1269,7 +1273,7 @@ return {
 			floor = 70,
 			minLoad = 0.3,
 			key = "Backquote",
-			words = { title = "달빛 상점", leave = "나가기", loading = "달빛 상점으로 가는 중", back = "돌아가는 중", townOnly = "달빛 상점은 마을에서만 들어갈 수 있다", preview = "미리보기", hint = "펫 · 탈것 · 무기 스킨 · 염색을 누르면 여기에서 본다", mine = "보유", reset = "원래대로" },
+			words = { title = "달빛 상점", leave = "나가기", loading = "달빛 상점으로 가는 중", back = "돌아가는 중", townOnly = "달빛 상점은 마을에서만 들어갈 수 있다", preview = "미리보기", hint = "펫 · 탈것 · 캐시 무기를 누르면 여기에서 본다", mine = "보유", reset = "원래대로" },
 		},
 	},
 }

@@ -9,6 +9,14 @@ runTest("설날 여정: 놀이를 끝내면 열려 있던 창에서도 바로 �
 	local WW = g.creq("Client/lune/ui/winterWindow")
 	local Folk = g.sreq("ReplicatedStorage/shared/lune/sim/folk")
 	local Winter = g.sreq("ReplicatedStorage/shared/lune/sim/winter")
+	local PT = g.creq("Client/modules/ui/pixelText")
+	-- (그려 둔 글의 목록은 약한 표라 청소되면 화면에 있어도 빠진다 — 시험 동안 붙들어 둔다: 2026-12-31 S923)
+	local kept, newText = {}, PT.new
+	PT.new = function(...)
+		local label = newText(...)
+		table.insert(kept, label)
+		return label
+	end
 	rig.run(2)
 	World.jump(ME, "town")
 	rig.run(3)
@@ -58,7 +66,6 @@ runTest("설날 여정: 놀이를 끝내면 열려 있던 창에서도 바로 �
 	end
 	expect(Windows.isOpen("winter"), "창은 놀이 판 뒤에 열린 채 남는다")
 	do -- 「놀이」 탭도 새로 그렸다: 마지막에 한 투호까지 셋 모두 「오늘 1/2판」
-		local PT = g.creq("Client/modules/ui/pixelText")
 		local n = 0
 		for _, e in rig.painted() do
 			local par = e.t.Parent
