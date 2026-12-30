@@ -49,8 +49,12 @@ function WinterScene.sizeOf(id: string): (number, number)
 end
 
 -- 한 점 = 창 dot점이 되는 틀(화면의 정수 화소로 반올림 — 염색 미리보기와 같은 셈) → 틀 · 한 점의 창 점
-function WinterScene.world(parent: Instance, x: number, y: number, ww: number, hh: number, dot: number): (Frame, number)
-	local dotPx = math.max(1, math.floor(dot * Stage.uiScale + 0.5))
+--  fit = 이 크기를 넘지 않게 내림(2026-12-31 S924 — 칸에 꼭 맞춘 크기를 반올림하면 커져서 「꼬마 호랑이」의 귀가 장터 카드 위에서 잘렸다)
+function WinterScene.world(parent: Instance, x: number, y: number, ww: number, hh: number, dot: number, fit: boolean?): (Frame, number)
+	local dotPx = math.max(1, math.floor(dot * Stage.uiScale + (if fit then 0.01 else 0.5)))
+	if fit and dot * Stage.uiScale < 1 then
+		dotPx = dot * Stage.uiScale -- (폰에서 긴 탈것(눈썰매 98점)은 한 점 = 한 화소로도 넘친다 — 그때만 조금 줄인다)
+	end
 	local ratio = dotPx / Stage.uiScale
 	local f = Instance.new("Frame")
 	f.Name = "World"

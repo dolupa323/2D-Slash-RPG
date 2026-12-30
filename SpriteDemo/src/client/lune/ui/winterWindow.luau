@@ -18,6 +18,8 @@ local Format = require(lune.ui.format)
 local Ui = require(script.Parent.ui)
 local Sprite = require(script.Parent.Parent.sprite)
 local FolkTab = require(script.Parent.folkTab) -- 「놀이」 탭(민속놀이 — 「설날 대축제」 동안만 · 2026-12-23 S846)
+local Titles = require(lune.sim.titles)
+local Kit = require(script.Parent.kit)
 local WinterScene = require(script.Parent.winterScene) -- (그림 띠 · 펫을 세우는 틀 — 이벤트 창 · 카운트다운 창과 같은 판, 2026-11-28)
 
 local WinterWindow = {}
@@ -109,6 +111,11 @@ function WinterWindow.owned(item, me, cash, v): (boolean, number, number?)
 	return false, 0, nil
 end
 
+-- 데미지 스킨의 숫자판(UI 키트의 부품 이름 — 없으면 nil)
+local function skinPart(id: any): string?
+	local q = require(lune.sim.event).dskin(id)
+	return q and q.part
+end
 -- 보상 하나의 그림(펫 · 탈것 · 물건 — 칭호 · 장비는 없다) · 수(없으면 nil)
 local function partOf(r, level: number?): (string?, number?)
 	local icon = Winter.partIcon(r, level)
@@ -829,27 +836,39 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			local owned, n, lim = WinterWindow.owned(item, me, cash, v)
 			local c = card(list, cx, cy, cw, chh)
 			c.Name = "Item_" .. item.id
-			local pic = Ui.box(c, 4, 5, cw - 8, 46, hex(L.night))
+			local pic = Ui.box(c, 4, 3, cw - 8, 49, hex(L.night)) -- (2026-12-31 S924: 46 → 49 — 키 큰 펫도 위가 잘리지 않고 크게)
 			pic.ClipsDescendants = true
 			local rideId = (item.kind == "pet" or item.kind == "mount") and item.ride
 			if rideId and Sprite.has(rideId) then
-				Ui.box(pic, 0, 40, cw - 8, 6, hex(L.snow.mid))
+				Ui.box(pic, 0, 44, cw - 8, 5, hex(L.snow.mid))
 				local sw, sh = sizeOf(rideId)
-				local dot = math.max(0.5, math.min(K.dot, (cw - 14) / math.max(1, sw), 38 / math.max(1, sh)))
-				local wf, ratio = world(pic, 0, 0, cw - 8, 46, dot)
-				stand(pageSprites, wf, rideId, ((cw - 8) / 2) / ratio, 41 / ratio, 3)
+				local dot = math.max(0.5, math.min(K.dot, (cw - 14) / math.max(1, sw), 44 / math.max(1, sh))) -- (44 = 칸의 위 끝에서 발까지 — 38로 재고 반올림하던 것: 2026-12-31 S924)
+				local wf, ratio = world(pic, 0, 0, cw - 8, 49, dot, true)
+				stand(pageSprites, wf, rideId, ((cw - 8) / 2) / ratio, 45 / ratio, 3)
 			elseif item.kind == "bubble" then
 				-- 말풍선 꾸밈(2026-11-28): 그 모습 그대로의 말풍선 하나(머리 위의 것 · 뽑기 연출과 같은 그림 — client chatBubbles.luau Bubbles.sample)
-				require(script.Parent.Parent.chatBubbles).sample(pic, item.bubble, W.bubbleSample, math.floor((cw - 8) / 2), 44) -- (꼬리 끝 44 — 38이면 왼쪽 위 무늬가 칸 위로 잘렸다)
+				require(script.Parent.Parent.chatBubbles).sample(pic, item.bubble, W.bubbleSample, math.floor((cw - 8) / 2), 46) -- (꼬리 끝 46 — 38이면 왼쪽 위 무늬가 칸 위로 잘렸다)
 			elseif item.kind == "ntag" then
 				-- 이름표 테두리(2026-11-28): 내 이름을 그 테두리로(뽑기 연출과 같은 셈 — Ui.tag + Ui.tagSkin)
 				local label = Ui.tag(pic, (me and me.name) or W.ntagSample, Color3.new(1, 1, 1), cw - 34, true)
 				Ui.tagSkin(label, item.ntag)
-				label.Frame.Position = UDim2.fromOffset(math.floor((cw - 8 - (label.Width or 0)) / 2), 18)
+				label.Frame.Position = UDim2.fromOffset(math.floor((cw - 8 - (label.Width or 0)) / 2), 19)
+			elseif item.kind == "dskin" and skinPart(item.dskin) then
+				-- 데미지 스킨: 싸울 때 뜨는 숫자 그대로 두 줄 — 위 = 보통 · 아래 = 크리티컬(2026-12-31 S924 — 전에는 작은 아이콘이라 알아보기 어려웠다)
+				local wf, ratio = world(pic, 0, 0, cw - 8, 49, 1.8, true)
+				for k, t in { "1234", "5678" } do
+					local d = Kit.dmg(wf, t, Color3.new(1, 1, 1), skinPart(item.dskin), k == 2)
+					d.frame.Position = UDim2.fromOffset(math.floor(((cw - 8) / ratio - d.width) / 2), math.floor(24 / ratio) + (if k == 1 then -(d.frame.Size.Y.Offset + 1) else 1))
+				end
+			elseif item.kind == "title" and Titles.def(item.title) then
+				-- 칭호: 이름표 밑에 뜨는 모습 그대로(2026-12-31 S924 — 전에는 칭호마다 똑같은 엽전 · 눈꽃 그림이었다)
+				local q = Titles.def(item.title)
+				local long = Ui.measure(q.name, "body") > cw - 12 -- (다른 나라 말의 긴 이름은 두 줄로)
+				Ui.text(pic, q.name, 2, if long then 11 else 19, cw - 12, { font = "body", align = "center", color = hex(q.color), outline = true, lines = if long then 2 else 1, line = 14 })
 			else
 				local icon = Winter.icon(item, level)
 				if icon and Ui.hasPic(icon) then
-					Ui.pic(pic, icon, math.floor((cw - 8) / 2) - 12, 11)
+					Ui.pic(pic, icon, math.floor((cw - 8) / 2) - 12, 12)
 				end
 			end
 			Ui.text(c, Winter.what(item, level), 4, 54, cw - 8, { align = "center", color = if owned then C.dim else C.text, lines = 2, line = 11 })
