@@ -90,6 +90,9 @@ local function nameOf(uid: number, deps): string
 	return name
 end
 local function raise(s, game: string, score: number, deps): number?
+	if (s.acct.wn.shift or 0) ~= 0 then
+		return nil -- (관리자의 「이벤트 미리 보기」로 논 점수는 진짜 순위에 올리지 않는다 — 2026-12-30 S921)
+	end
 	local uid = uidOf(s)
 	local name = deps.name(s)
 	FolkGame.mine[game] = FolkGame.mine[game] or {}
@@ -98,7 +101,11 @@ local function raise(s, game: string, score: number, deps): number?
 	if deps.rankRaise then
 		deps.rankRaise(game, uid, score, name)
 	end
-	return put(topRows(game, deps), uid, score)
+	local rows = topRows(game, deps)
+	if deps.rankTop and not FolkGame.top[game] then
+		return nil -- (순위를 한 번도 읽지 못했다 — 빈 표에 넣어 「1등」이라고 하지 않는다: 2026-12-30 S921)
+	end
+	return put(rows, uid, score)
 end
 
 -- 「놀이」 탭의 판: { on, mul(이번 주 엽전의 배수), games = { [놀이] = { today, daily, best, f(논 판) } }, board = { game, rows = { { name, score } … }, place } (game을 고른 것만) }

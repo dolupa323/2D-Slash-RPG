@@ -340,6 +340,7 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			end
 		end)
 	end
+	local canMove = {} -- 지금 옮길 수 있는 내 말의 밭 { [밭] = true }(뛴다 · 화살 · 눌린다)
 	-- 말(자리마다 넷 — 같은 밭의 말은 맨 앞 하나가 뒤의 말들을 업고 선다 · 수를 적는다)
 	local function makePiece(name: string)
 		local p = { base = part(table_, "base", 14, TOKM), backs = {}, tk = token(table_, 24, TOKM), who = "axion", n = 1, seat = 1 }
@@ -399,7 +400,7 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 				end
 				if pick then
 					view.picked(if seat == view.mySeat() then "mine" else "foe", seat, p.spot)
-				else
+				elseif seat == view.mySeat() and canMove[p.spot] then -- (윷이 구르는 동안에는 canMove가 비어 있다 — 결과를 보기 전에 옮겨지지 않게: 2026-12-30 S921)
 					view.send("move", sel, p.spot)
 				end
 			end)
@@ -841,7 +842,6 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 	end
 
 	-- 말들을 판에 놓는다(hideSeat · hideFrom = 옮기는 중이라 숨길 무리)
-	local canMove = {} -- 지금 옮길 수 있는 내 말의 밭 { [밭] = true }(뛴다 · 화살)
 	local function placeTokens(st, hideSeat: number?, hideFrom: any)
 		for seat = 1, D.seats do
 			local row = st and st.pieces[seat]
@@ -1255,6 +1255,13 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		view.canNew = false
 		if not seated then
 			clearChamp()
+			anim = nil
+			for k = 1, 4 do -- (움직이던 윷가락 · 짐승 · 힘의 그림도 걷는다 — 2026-12-30 S921: 구르는 동안 나가면 목록 위에 남았다)
+				view.sticks[k].hide()
+			end
+			view.beast.hide()
+			view.powIcon.show(false)
+			table.clear(canMove)
 			pick = nil
 			card.Visible = false
 			placeTokens(nil, nil, nil)
@@ -1405,6 +1412,12 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 				end
 			end
 		end
+		-- 옮길 수 있는 내 말은 「갈 곳」보다 위에서 눌린다(2026-12-30 S921: 뒤의 말이 갈 곳이 앞의 내 말을 덮어, 앞의 말을 눌러도 뒤의 말이 움직였다)
+		for seat, row in tokens do
+			for _, tk in row do
+				tk.frame.ZIndex = if seat == my and tk.spot ~= nil and canMove[tk.spot] then 62 else 40
+			end
+		end
 		-- 금빛 단추: 윷 던지기 · 시작(방장) · 그만두기(고르는 중)
 		local label
 		if waiting then
@@ -1536,6 +1549,7 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 					end
 				else
 					data, anim, dueAt, closeAt = nil, nil, nil, nil -- (서버에 내 판이 없다 — 일어났거나 닫혔다)
+					YutWindow.last = nil -- (창을 다시 열 때 나온 판이 잠깐 뜨지 않게 — 2026-12-30 S921)
 				end
 			end
 			view.paint()

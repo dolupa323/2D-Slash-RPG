@@ -955,7 +955,7 @@ return {
 		open = "Lv.{lv}부터 쓰는 {job}차 스킬 {n}개",
 		locked = "Lv.{lv}에 {job}차 전직을 하면 배운다",
 		awakenOn = "각성기 — 퀘스트로 배웠다(스킬 포인트를 쓰지 않는다)",
-		awakenOff = "Lv.{lv} 각성 퀘스트 「{quest}」를 마치면 배운다",
+		awakenOff = "Lv.{lv} 「{quest}」을 마치면 배운다",
 		points = "스킬 포인트 {n}",
 		auto = "추천대로 찍기",
 		per = "한 번에",

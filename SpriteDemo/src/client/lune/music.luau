@@ -189,7 +189,7 @@ function Music.sfx(key: string, whole: boolean?): (boolean, Sound?)
 			id, volume = v.id, v.volume
 		end
 	end
-	if id == "" then
+	if id == "" or SndRetry.resting(id) then
 		return false
 	end
 	local now = os.clock()

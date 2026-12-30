@@ -1600,10 +1600,29 @@ function Cash.pack(c)
 			fixGiven[k] = n
 		end
 	end
-	return { tele = c.tele or 0, given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, chairs = Cash.chairList(c.chairs), horns = Cash.hornList(c.horns), bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
+	local out = { tele = c.tele or 0, given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, chairs = Cash.chairList(c.chairs), horns = Cash.hornList(c.horns), bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
+	if c.keep then -- (이 서버가 모르는 것 — 위 keep)
+		for _, e in c.keep.box do
+			table.insert(out.box, { id = e.id, n = e.n })
+		end
+		for field, list in c.keep.list do
+			for _, k in list do
+				table.insert(out[field], k)
+			end
+		end
+		for k, n in c.keep.extra do
+			out.extra[k] = n
+		end
+	end
+	return out
 end
 
--- 꼴이 이상한 것은 버린다(없는 아이템 · 이상한 수). 생기기 전의 저장 = 빈 것
+-- 이 서버가 모르는 이름표(업데이트 뒤 아직 켜져 있는 옛 서버가 읽은 새 물건)는 버리지 않고 그대로 들고 있다가 저장할 때 다시 적는다(2026-12-30 S921 — 산 것이 옛 서버를 거치며 사라지지 않게)
+local function keep(c)
+	c.keep = c.keep or { box = {}, list = {}, extra = {} }
+	return c.keep
+end
+-- 꼴이 이상한 것은 버린다(이상한 수). 생기기 전의 저장 = 빈 것
 function Cash.unpack(data: any, baseChars: number?)
 	local c = Cash.new()
 	if typeof(data) ~= "table" then
@@ -1613,6 +1632,11 @@ function Cash.unpack(data: any, baseChars: number?)
 		for _, e in data.box do
 			if typeof(e) == "table" and typeof(e.id) == "string" and #e.id <= 40 and Items.goods(e.id) and whole(e.n, 1, 1e6) and #c.box < Cash.BOX_MAX then
 				addBox(c, e.id, e.n)
+			elseif typeof(e) == "table" and typeof(e.id) == "string" and #e.id <= 40 and not Items.goods(e.id) and whole(e.n, 1, 1e6) then
+				local kp = keep(c)
+				if #kp.box < 50 then
+					table.insert(kp.box, { id = e.id, n = e.n })
+				end
 			end
 		end
 	end
@@ -1642,6 +1666,16 @@ function Cash.unpack(data: any, baseChars: number?)
 			for _, k in data[pair[1]] do
 				if typeof(k) == "string" and pair[2][k] then
 					c[pair[1]][k] = true
+				elseif typeof(k) == "string" and #k <= 40 then
+					local kp = keep(c)
+					kp.list[pair[1]] = kp.list[pair[1]] or {}
+					if #kp.list[pair[1]] < 200 then
+						table.insert(kp.list[pair[1]], k)
+						local n = typeof(data.extra) == "table" and data.extra[k]
+						if whole(n, 1, 9999) then
+							kp.extra[k] = n
+						end
+					end
 				end
 			end
 		end

@@ -970,7 +970,7 @@ function BagWindow.build(body: Frame, ctx, w: number, _h: number)
 			}
 			if boxQ then
 				local grade = HD.grades[boxQ.grade]
-				spec.info.sub = (if isH then HD.words.kind else HD.words.wkind) .. (if boxQ.season then " · " .. Format.fill(HD.words.season or "", { n = boxQ.season }) else "") .. (if grade then " · " .. grade.name else "") .. (if (entry.n or 1) > 1 then " · " .. Format.fill(BMW.countTag or "", { n = entry.n }) else "") .. (if entry.on then " · " .. HD.words.tag else "")
+				spec.info.sub = (if isH then HD.words.kind else HD.words.wkind) .. (if (boxQ.season or 0) > 0 then " · " .. Format.fill(HD.words.season or "", { n = boxQ.season }) else "") .. (if grade then " · " .. grade.name else "") .. (if (entry.n or 1) > 1 then " · " .. Format.fill(BMW.countTag or "", { n = entry.n }) else "") .. (if entry.on then " · " .. HD.words.tag else "")
 				spec.info.notes = { { boxQ.line or "", "text" }, { if isH then HD.words.hint else HD.words.whint, "dim" } }
 			end
 			if entry.kind == "mount" then -- 등급이 있는 탈것(질주 탈것 상자 — 2026-12-30 S917): 「탈것 · 레전드리」

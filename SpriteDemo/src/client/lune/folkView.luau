@@ -802,8 +802,9 @@ function FolkView.open(game: string, id: number, seed: number)
 	buildHud()
 	bigText(W.ready, R.def.name, C.text, nil)
 	sfx("rc_ready") -- (준비 · 시작 · 최고 기록의 소리는 눈길 질주와 같다)
-	table.insert(conns, UserInputService.InputBegan:Connect(function(input, processed)
-		if processed or input.UserInputType ~= Enum.UserInputType.Keyboard then
+	table.insert(conns, UserInputService.InputBegan:Connect(function(input)
+		-- (← →는 로블록스 기본 조작이 먼저 가져가 늘 「처리됨」으로 온다 — 그 표시를 보지 않고, 글자를 치는 중에만 받지 않는다(input.luau와 같게): 2026-12-30 S921)
+		if input.UserInputType ~= Enum.UserInputType.Keyboard or UserInputService:GetFocusedTextBox() then
 			return
 		end
 		local side = sideOf(input.KeyCode)
@@ -817,11 +818,15 @@ function FolkView.open(game: string, id: number, seed: number)
 end
 
 -- 서버에 판을 연다 → 열면 판을 띄운다. 돌려주는 것 = 서버의 대답(창이 글을 적는다)
-function FolkView.begin(game: string)
+--  from = 「한 번 더」를 누른 판: 대답이 오기 전에 그 판을 닫았으면 새 판을 띄우지 않는다(2026-12-30 S921)
+function FolkView.begin(game: string, from: any?)
 	if not opts or not opts.invoke then
 		return nil
 	end
 	local res = opts.invoke("start", game)
+	if from and R ~= from then
+		return nil
+	end
 	if res and res.ok and typeof(res.seed) == "number" then
 		FolkView.open(res.game or game, res.id, res.seed)
 	end
@@ -832,7 +837,7 @@ function FolkView.again()
 	if not game then
 		return
 	end
-	local res = FolkView.begin(game)
+	local res = FolkView.begin(game, R)
 	if res and not res.ok and res.msg and ui and R then
 		R.res, R.err = nil, res.msg
 		FolkView.drawResult()

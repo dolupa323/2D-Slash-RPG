@@ -1192,12 +1192,20 @@ function World.addPlayer(player)
 	s.channel = World.leastChannel() -- 채널(2026-11-12): 들어올 때 — 채널 1이 찰 때까지는 1 · 그 뒤로는 사람이 가장 적은 채널
 	sessions[player] = s
 	-- 로블록스의 정책(나라 · 나이에 따라 다르다 — 유료 아이템 거래 등). 읽지 못하면 nil(막지 않는다)
+	--  (2026-12-30 S921: 못 읽으면 2 · 4 · 8 · 16 · 32초 뒤에 다시 묻는다 — 전에는 한 번 실패하면 그 접속 내내 모르는 채였다)
 	task.spawn(function()
-		local ok, info = pcall(function()
-			return game:GetService("PolicyService"):GetPolicyInfoForPlayerAsync(player)
-		end)
-		if ok and typeof(info) == "table" then
-			s.policy = info
+		for i = 0, 5 do
+			local ok, info = pcall(function()
+				return game:GetService("PolicyService"):GetPolicyInfoForPlayerAsync(player)
+			end)
+			if ok and typeof(info) == "table" then
+				s.policy = info
+				return
+			end
+			task.wait(2 ^ (i + 1))
+			if sessions[player] ~= s then
+				return
+			end
 		end
 	end)
 	byUser[player.UserId] = s
@@ -1440,6 +1448,9 @@ local function leaveWorld(s)
 	end
 	local had, scene, field = s.hero ~= nil, s.scene, s.field
 	require(script.Parent.chairOps).stand(s) -- 의자에서 일어난다(2026-12-18 S799 — 캐릭터 고르기로)
+	if World.yutDeps then
+		pcall(require(script.Parent.yutGame).left, s, World.yutDeps()) -- 윷놀이의 자리에서도(2026-12-30 S921 — 게임을 끌 때와 같게)
+	end
 	if s.hero and field and rooms[field] then
 		forgetIn(rooms[field], field, s.hero) -- (캐릭터 고르기로 — 남은 늦은 타를 버린다)
 	end
@@ -4548,7 +4559,7 @@ function World.start()
 			sendWho(s.scene)
 		end
 		Analytics.custom(s, "EventTrade", item.cost, e.id .. ":" .. item.id)
-		return { ok = true, msg = if item.kind == "dust" then what else Format.fill(W.bought, { what = what }), big = item.big, view = Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) }
+		return { ok = true, msg = if item.kind == "dust" then what else Format.fill(W.bought, { what = what }), big = item.big, view = Cash.view(s.acct, os.time(), s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) }
 	end, World.session))
 	Net.OnServer("Coupon", function(player, text) -- 쿠폰(2026-10-21 — 셈은 CashServer.coupon)
 		return CashServer.coupon(sessions[player], text)

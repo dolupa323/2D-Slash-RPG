@@ -182,7 +182,7 @@ local function step(c, t: number)
 		c.big.Position = UDim2.fromOffset(cx, cy + o.itemY)
 	elseif c.many then -- 여러 개를 한 번에(2026-12-14 S753): 나온 것의 칸들이 함께 튀어나오며 커진다
 		c.many.Visible = show
-		c.manyScale.Scale = math.max(0.01, o.itemK)
+		c.manyScale.Scale = math.max(0.01, o.itemK * c.manyK)
 	elseif c.pic then
 		c.pic.Visible = show
 		if show then
@@ -318,6 +318,19 @@ function GachaView.open(spec)
 		-- 여러 개를 한 번에(2026-12-14 S753): 나온 것을 칸으로 — 같은 것은 한 칸에 「x수」(윤슬 조각은 받은 조각의 수) · 유니크는 금빛 테두리 · 이름 · 한 줄에 MANY.cols칸까지(마지막 줄은 가운데로)
 		local cells = spec.many
 		local cols = math.max(1, math.min(MANY.cols, #cells, math.floor((uiW - 24 + MANY.gap) / (MANY.cellW + MANY.gap))))
+		-- 화면에 드는 크기(2026-12-30 S921): 낮은 화면(폰)에서 네 줄이 넘으면 제목과 「확인」이 화면 밖이었다 → 가장 크게 들어가는 칸 수로 나누고 그만큼 줄인다
+		local roomW = uiW - 24
+		local roomH = 2 * math.min(cy - MANY.titleGap - MANY.rareGap - 4, uiH - cy - MANY.okGap - 26)
+		local function fit(n: number): number
+			local r = math.ceil(#cells / n)
+			return math.min(1, roomW / (n * MANY.cellW + (n - 1) * MANY.gap), roomH / (r * MANY.cellH + (r - 1) * MANY.gap))
+		end
+		local k = fit(cols)
+		for n = cols + 1, #cells do
+			if fit(n) > k + 0.01 then
+				cols, k = n, fit(n)
+			end
+		end
 		local rows = math.max(1, math.ceil(#cells / cols))
 		local gridH = rows * MANY.cellH + (rows - 1) * MANY.gap
 		local g = Ui.group(layer, cx, cy, 1, 1, "Many")
@@ -345,7 +358,7 @@ function GachaView.open(spec)
 			Ui.text(cell, e.name or "", 2, MANY.nameY, MANY.cellW - 4, { align = "center", lines = MANY.nameLines or 2, color = if e.rare then C.gold else C.text }) -- (작은 글씨 두 줄까지 — 「황금 왕관 데미지 스킨」)
 			Ui.text(cell, Format.fill(G.words.manyCount or "x{n}", { n = e.shown or e.count }), 2, MANY.countY, MANY.cellW - 4, { align = "center", color = if e.rare then C.gold else C.dim })
 		end
-		c.many, c.manyScale, c.gridH = g, sc, gridH
+		c.many, c.manyScale, c.manyK, c.gridH = g, sc, k, math.floor(gridH * k)
 	end
 	if not c.sprite and not c.bubble and not c.big and not c.many then
 		c.pic = Ui.pic(layer, spec.icon or spec.box, 0, 0)

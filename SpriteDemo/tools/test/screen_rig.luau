@@ -1511,7 +1511,7 @@ function SCREEN_RIG()
 		end
 		down[key] = if on then true else nil
 		local i = inputOf({ KeyCode = key, UserInputType = Enum.UserInputType.Keyboard, UserInputState = if on then Enum.UserInputState.Begin else Enum.UserInputState.End })
-		UIS[if on then "InputBegan" else "InputEnded"]:Fire(i, rig.focused ~= nil)
+		UIS[if on then "InputBegan" else "InputEnded"]:Fire(i, rig.focused ~= nil or name == "Left" or name == "Right") -- (진짜 로블록스처럼: ← →는 기본 카메라 조작이 먼저 가져가 늘 「처리됨」으로 온다 — 2026-12-30 S921)
 	end
 	function rig.upAll()
 		for key in table.clone(down) do

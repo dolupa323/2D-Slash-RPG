@@ -71,7 +71,7 @@ local function signal()
 	end
 	return s
 end
-local UIS = { InputBegan = signal(), InputEnded = signal(), TouchEnabled = false, KeyboardEnabled = true }
+local UIS = { InputBegan = signal(), InputEnded = signal(), TouchEnabled = false, KeyboardEnabled = true, GetFocusedTextBox = function() return nil end }
 SERVICE("UserInputService", UIS)
 SERVICE("RunService", { BindToRenderStep = function() end, UnbindFromRenderStep = function() end, IsStudio = function() return false end, RenderStepped = signal(), Heartbeat = signal() })
 SERVICE("Players", { LocalPlayer = { UserId = 1 } })

@@ -4430,7 +4430,15 @@ function Boot.start()
 	Windows.register("invite", require(script.Parent.ui.inviteWindow)) -- 달빛 동행(친구 초대 — 2026-12-18 S800 · 이벤트 창의 배너로 연다)
 	if require(lune.data["yut.generated"]).live then -- (2026-12-07 S671 사용자 「지금은 게임에 넣지마」 — 공방 design/yut.js live = false면 창을 등록하지 않는다 = 메뉴에 없다)
 		Windows.register("yut", require(script.Parent.ui.yutWindow)) -- 윷놀이(2026-12-07 S670 — 메뉴 「함께」에서 · 서버 yutGame.luau)
-		require(script.Parent.ui.yutWindow).init(Net, Windows) -- (내 판이 시작되면 창이 저절로 열린다 · 판이 바뀌면 YutState)
+		require(script.Parent.ui.yutWindow).init(Net, { -- (내 판이 시작되면 창이 저절로 열린다 · 판이 바뀌면 YutState)
+			open = function(id)
+				if state.fighting() then -- (싸우는 중에는 창이 화면을 덮지 않게 알림만 — 2026-12-30 S921)
+					Guide.toast(require(lune.data["yut.generated"]).words.began)
+				else
+					Windows.open(id)
+				end
+			end,
+		})
 	end
 	Windows.register("event", require(script.Parent.ui.eventWindow)) -- 이벤트(메뉴 「소식」 — 2026-11-24 · 열린 이벤트마다 배너 하나 → 누르면 그 이벤트의 창)
 	Windows.register("notice", require(script.Parent.ui.noticeWindow)) -- 공지(메뉴 → 「공지」 — 2026-11-14: 디스코드 📢공지 채널의 글 그대로)

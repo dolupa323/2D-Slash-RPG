@@ -169,6 +169,7 @@ function SkinLayer.wear(sp: any, skinId: any, hornId: any)
 		end
 		if skin then
 			sp.skinB = child(sp, "Skin", skin.sheet, 2)
+			sp.ovBase = nil -- (새 겹에도 지금의 비침을 입힌다 — 2026-12-30 S921: 「다른 사람의 캐릭터」를 흐리게 해 두면 갈아 낀 무기만 또렷했다)
 			warm(sp.skinB, skin.sheet)
 			if skin.anim and skin.deltas > 0 then
 				sp.skinA = child(sp, "SkinA", skin.sheet, 3)

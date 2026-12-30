@@ -309,7 +309,8 @@ local function show()
 	curText = text
 	nameStr = who or baseName
 	nameText:set(nameStr)
-	fitted = string.split(pixelText.Fit(text, Talk.TEXT_W, D.lines, "body"), "\n")
+	-- (U+200B = 줄을 나눌 수 있는 자리의 보이지 않는 표 — 줄을 나눈 뒤에는 걷는다. 한 글자씩 내보낼 때 그것까지 세어 번체 중국어의 말이 두 배로 느렸다: 2026-12-30 S921)
+	fitted = string.split((string.gsub(pixelText.Fit(text, Talk.TEXT_W, D.lines, "body"), "\226\128\139", "")), "\n")
 	total = 0
 	for _, ln in fitted do
 		total += utf8len(ln)

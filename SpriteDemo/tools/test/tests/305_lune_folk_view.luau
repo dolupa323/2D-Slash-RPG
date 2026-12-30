@@ -88,7 +88,7 @@ local function signal()
 	end
 	return s
 end
-local UIS = { InputBegan = signal(), InputEnded = signal(), TouchEnabled = false, KeyboardEnabled = true }
+local UIS = { InputBegan = signal(), InputEnded = signal(), TouchEnabled = false, KeyboardEnabled = true, GetFocusedTextBox = function() return nil end }
 SERVICE("UserInputService", UIS)
 SERVICE("RunService", { BindToRenderStep = function() end, UnbindFromRenderStep = function() end, IsStudio = function() return false end, RenderStepped = signal(), Heartbeat = signal() })
 SERVICE("Players", { LocalPlayer = { UserId = 1 } })
@@ -245,7 +245,7 @@ end
 local function key(code, on: boolean)
 	local input = { UserInputType = Enum.UserInputType.Keyboard, KeyCode = code }
 	if on then
-		UIS.InputBegan:Fire(input, false)
+		UIS.InputBegan:Fire(input, code == Enum.KeyCode.Left or code == Enum.KeyCode.Right) -- (← →는 진짜 로블록스에서 늘 「처리됨」으로 온다 — 2026-12-30 S921)
 	else
 		UIS.InputEnded:Fire(input, false)
 	end
@@ -255,7 +255,7 @@ local function frame()
 	FV.update(DT)
 end
 -- 누름 번호 → 키(1 · 2 = 가운데 · 3 · 5 = 왼쪽 · 4 · 6 = 오른쪽)
-local CODE = { [1] = { Enum.KeyCode.Space, true }, [2] = { Enum.KeyCode.Space, false }, [3] = { Enum.KeyCode.A, true }, [5] = { Enum.KeyCode.A, false }, [4] = { Enum.KeyCode.Right, true }, [6] = { Enum.KeyCode.Right, false } }
+local CODE = { [1] = { Enum.KeyCode.Space, true }, [2] = { Enum.KeyCode.Space, false }, [3] = { Enum.KeyCode.Left, true }, [5] = { Enum.KeyCode.Left, false }, [4] = { Enum.KeyCode.Right, true }, [6] = { Enum.KeyCode.Right, false } }
 local FINGER = {}
 local function tap(side: string, on: boolean)
 	local btn = named("Tap")

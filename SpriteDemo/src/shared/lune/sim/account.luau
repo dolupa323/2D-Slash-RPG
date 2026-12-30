@@ -835,6 +835,11 @@ function Account.unpack(data: any, xpHist: any?, bcHist: any?) -- xpHist = 경�
 		end
 	end
 	acct.spent = if whole(data.spent, 0, 9e12) then data.spent else 0
+	if typeof(data.sound) == "table" and typeof(data.sound.lang) == "string" and #data.sound.lang <= 8 and not Account.cleanSound(data.sound) then
+		local v = table.clone(data.sound) -- (모르는 언어로 저장된 것 — 업데이트 뒤 아직 켜져 있는 옛 서버: 언어만 「자동」으로 · 나머지 설정은 지킨다 — 2026-12-30 S921)
+		v.lang = "auto"
+		data.sound = v
+	end
 	acct.sound = Account.cleanSound(data.sound) or Account.soundDefault() -- 소리 설정이 생기기 전의 저장 = 처음 크기
 	acct.menu = Account.cleanMenu(data.menu) or false -- 메뉴 단추의 차례(2026-11-06 — 그 전의 저장 = 처음 차례)
 	acct.keys = Account.cleanKeys(data.keys) or false -- 키 설정(2026-11-07 — 그 전의 저장 = 아직 없다: 들어가는 캐릭터의 것을 삼는다)

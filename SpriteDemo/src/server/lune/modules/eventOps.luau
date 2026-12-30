@@ -164,7 +164,7 @@ function Ops.bind(Net)
 			end
 		end
 		return { ok = ok, msg = msg, view = Xmas.view(wn, now),
-			cash = if ok then Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
+			cash = if ok then Cash.view(s.acct, os.time(), s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
 	end, World.session))
 	-- 윷놀이(2026-12-07 S670 — server yutGame.luau · 규칙 sim/yut.luau): 사용자 "미니게임 같은거 만들어서 넣을수있나?  여럿이서 할수있는 부루마블같은거" → "윷놀이 룰로"
 	World.yutDeps = function()
@@ -201,7 +201,7 @@ function Ops.bind(Net)
 			return nil
 		end
 		-- 「설날 대축제」 동안만 연다(2026-12-23 S846 — design/yut.js event): 끝난 뒤에는 새 판을 열거나 앉지 못한다(두던 판은 끝까지)
-		if require(lune.data["yut.generated"]).event and (action == "list" or action == "make" or action == "join") and not require(script.Parent.folkGame).open(s, World.folkDeps()) then
+		if require(lune.data["yut.generated"]).event and ((action == "list" and not require(script.Parent.yutGame).at[player.UserId]) or action == "make" or action == "join") and not require(script.Parent.folkGame).open(s, World.folkDeps()) then
 			return { ok = false, msg = require(lune.sim.folk).WORDS.off, list = {} }
 		end
 		return require(script.Parent.yutGame).on(s, action, a, b, World.yutDeps())
@@ -339,7 +339,7 @@ function Ops.bind(Net)
 			end
 		end
 		return { ok = ok, msg = msg, day = Day.view(wn, now),
-			cash = if ok then Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
+			cash = if ok then Cash.view(s.acct, os.time(), s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
 	end, World.session))
 	-- 병아리 지원(2026-12-05 S649 — sim/chick.luau · 공방 design/chick.js): "view" = 판 · "take" a = 레벨(성장 보상 한 칸 — 병아리 캐릭터로만) · "att" a = 칸(출석 한 칸 — 병아리 캐릭터로만 · 2026-12-06 S656)
 	--  → { ok, msg, view, cash?(펫 · 이름표가 들어 있으면 가진 것) }. 받지 않는 계정이면 view = nil
@@ -408,7 +408,7 @@ function Ops.bind(Net)
 			end
 		end
 		return { ok = ok, msg = msg, view = Chick.view(s.acct, s.cid, h.level, os.time()),
-			cash = if ok then Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
+			cash = if ok then Cash.view(s.acct, os.time(), s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
 	end, World.session))
 	-- 겨울 이벤트 「눈꽃 달밤」(2026-11-24 — sim/winter.luau · 공방 design/winter.js의 WINTER.event): 이벤트 동안(12월 3일 ~ 1월 27일)만 — 그 밖의 때는 판만 돌려준다(on = false).
 	--  (world.luau의 맨 위 지역 변수가 상한에 가까워 여기 안에 적는다 — 위의 Countdown과 같은 까닭)
@@ -538,7 +538,7 @@ function Ops.bind(Net)
 			sendSelf(s)
 		end
 		return { ok = ok, msg = msg, big = big, view = Winter.view(wn, s.acct, s.cid, now),
-			cash = if cash then Cash.view(s.acct, World.now, s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
+			cash = if cash then Cash.view(s.acct, os.time(), s.passes, h.level, CashServer.prices(), CashServer.stocks(), s.hero) else nil }
 	end, World.session))
 end
 

@@ -303,6 +303,7 @@ function FolkTab.build(f: Frame, ctx, w: number, h: number, tell: (string, Color
 			task.spawn(function()
 				local res = ctx.folkStart(sel)
 				if not (res and res.ok) then
+					go:setEnabled(true) -- (대답이 아예 없으면 창이 다시 그려지지 않는다 — 2026-12-30 S921)
 					tell((res and res.msg) or W.lost, C.red) -- (열리면 놀이의 판이 화면을 덮는다 — folkView.luau)
 					refresh()
 				end

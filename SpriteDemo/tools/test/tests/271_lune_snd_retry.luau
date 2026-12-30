@@ -90,3 +90,24 @@ runTest("받는 중: 배경 음악은 기다리고 효과음은 20초 뒤에 치
 	expect(b.Parent == nil, "효과음은 치웠다")
 	eq(#warnings, 0, "받는 중은 오류가 아니다")
 end)
+
+runTest("끝내 못 받는 소리는 쉰다 — 기술을 쓸 때마다 또 받으려 하지 않는다(2026-12-30 S921)", function()
+	local id = "rbxassetid://106"
+	for _, u in { id, id .. "&retry=1", id .. "&retry=2", id .. "&retry=3" } do
+		STATUS[u] = "Failure"
+	end
+	local made = 0
+	for _ = 1, 60 do -- 2초마다 한 번씩 내려 한다
+		if not SndRetry.resting(id, t) then
+			made += 1
+			SndRetry.watch(sound(id), id, "sk_dead", false, t)
+		end
+		pass(2)
+	end
+	expect(made <= 14, "120초 동안 받으려 한 것은 처음 몇 번뿐(" .. made .. ")")
+	expect(SndRetry.resting(id, t), "쉬고 있다")
+	expect(not SndRetry.resting("rbxassetid://102", t), "다른 소리는 쉬지 않는다")
+	pass(SndRetry.REST)
+	expect(not SndRetry.resting(id, t), "쉬고 나면 다시 받아 본다")
+	eq(#warnings, 1, "오류 보고는 한 번")
+end)

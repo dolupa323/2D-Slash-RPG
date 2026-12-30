@@ -17,6 +17,7 @@ return {
 	stepSec = 0.27,
 	throwShow = 1.25,
 	endStay = 20,
+	waitStay = 300,
 	maxTables = 9,
 	titles = {
 		{ id = "yut10", wins = 10, name = "윷판의 한량", color = "#E8C98A", line = "윷놀이에서 사람과 겨뤄 열 판을 이긴 사람" },

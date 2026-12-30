@@ -83,6 +83,7 @@ end
 local function push(t, deps)
 	t.seq = (t.seq or 0) + 1
 	local now = clock(deps)
+	t.idleAt = if t.phase == "wait" then now + D.waitStay else nil -- (기다리는 판: 아무 일이 없으면 이때 닫힌다 — 2026-12-30 S921)
 	for _, s in t.seats do
 		if not s.bot and YutGame.at[s.uid] == t.id then
 			local sess = deps.session(s.uid)
@@ -145,11 +146,15 @@ local function finish(t, deps)
 	t.closeAt = clock(deps) + D.endStay
 	t.counted = t.humans >= 2
 	-- 「설날 대축제」의 엽전(2026-12-23 S846): 끝까지 앉아 있던 사람 모두에게 같은 값(이기고 지는 것으로 가르지 않는다 — server folkGame.luau yutDone)
+	--  (2026-12-30 S921: 캐릭터 고르기에 가 있어 캐릭터가 없는 사람은 건너뛴다 · 한 사람의 오류가 나머지 사람의 보상과 「끝」을 막지 않는다)
 	if deps.done then
 		for i, s in t.seats do
 			local sess = if not s.bot and not t.st.seats[i].gone then deps.session(s.uid) else nil
-			if sess and sess.acct then
-				deps.done(sess, t.humans)
+			if sess and sess.acct and sess.hero then
+				local ok, err = pcall(deps.done, sess, t.humans)
+				if not ok then
+					warn("[lune] 윷놀이의 엽전을 주지 못했다: " .. tostring(err))
+				end
 			end
 		end
 	end
@@ -161,7 +166,7 @@ local function finish(t, deps)
 	for i, s in t.seats do
 		if not s.bot and not st.seats[i].gone then
 			local sess = deps.session(s.uid)
-			if sess and sess.acct then
+			if sess and sess.acct and sess.hero then
 				local y = sess.acct.yut or { w = 0, p = 0 }
 				sess.acct.yut = y
 				y.p = (y.p or 0) + 1
@@ -491,14 +496,21 @@ function YutGame.step(deps)
 			end
 		elseif t.phase == "end" and t.closeAt and now >= t.closeAt then
 			close(t, deps)
+		elseif t.phase == "wait" and t.idleAt and now >= t.idleAt then
+			close(t, deps) -- (판만 만들어 두고 잊은 것 — 전에는 방장이 게임을 끌 때까지 목록에 남아 한 서버의 아홉 판을 채웠다: 2026-12-30 S921)
 		end
 	end
 end
 
--- 나간 사람(world.luau removePlayer)
+-- 나간 사람(world.luau removePlayer · 캐릭터 고르기로 = leaveWorld — 2026-12-30 S921: 전에는 캐릭터 고르기로 나가면 자리에 그대로 남아, 그 판이 끝날 때 오류가 나 남은 사람도 엽전을 못 받았다)
 function YutGame.left(s, deps)
 	if s and s.player then
-		stand(s.player.UserId, deps)
+		local uid = s.player.UserId
+		local id = YutGame.at[uid]
+		stand(uid, deps)
+		if id and deps.session(uid) then
+			deps.fire("YutState", s.player, { id = id, phase = "closed" }) -- (아직 접속해 있다 — 화면도 그 판을 잊는다)
+		end
 	end
 end
 

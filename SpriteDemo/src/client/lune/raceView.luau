@@ -571,8 +571,8 @@ function RaceView.open(id: number, seed: number)
 	bigText(W.ready, nil, C.text, nil)
 	sfx("rc_ready")
 	-- 키(PC) · 손가락을 뗌(판 밖으로 미끄러져 나가도)
-	table.insert(conns, UserInputService.InputBegan:Connect(function(input, processed)
-		if processed then
+	table.insert(conns, UserInputService.InputBegan:Connect(function(input)
+		if UserInputService:GetFocusedTextBox() then -- (글자를 치는 중에만 받지 않는다 — folkView.luau와 같게: 2026-12-30 S921)
 			return
 		end
 		if input.UserInputType == Enum.UserInputType.Keyboard and jumpKey(input.KeyCode) then
@@ -589,18 +589,22 @@ function RaceView.open(id: number, seed: number)
 end
 
 -- 서버에 판을 연다 → 열면 판을 띄운다. 돌려주는 것 = 서버의 대답(창이 글을 적는다)
-function RaceView.begin()
+--  from = 「한 번 더」를 누른 판: 대답이 오기 전에 그 판을 닫았으면 새 판을 띄우지 않는다(2026-12-30 S921)
+function RaceView.begin(from: any?)
 	if not opts or not opts.invoke then
 		return nil
 	end
 	local res = opts.invoke("start")
+	if from and R ~= from then
+		return nil
+	end
 	if res and res.ok and typeof(res.seed) == "number" then
 		RaceView.open(res.id, res.seed)
 	end
 	return res
 end
 function RaceView.again()
-	local res = RaceView.begin()
+	local res = RaceView.begin(R)
 	if res and not res.ok and res.msg and ui and R then
 		R.err = res.msg
 		RaceView.drawResult()
