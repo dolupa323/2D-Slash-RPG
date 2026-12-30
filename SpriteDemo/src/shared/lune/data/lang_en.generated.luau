@@ -12872,5 +12872,9 @@ return {
 		["캐릭터로 들어간 뒤에 한다"] = "Enter with a character first",
 		["레전드리!"] = "Legendary!",
 		["유니크 이상 {n}개!"] = "{1} Unique or better!",
+		["시즌 # 무기 스킨 뽑기 상자"] = "Season # Weapon Skin Box",
+		["시즌 # 무기 스킨 선택 상자"] = "Season # Weapon Skin Pick Box",
+		["지금은 판매하는 기간이 아니다"] = "Not on sale right now",
+		["시즌 {n}"] = "Season {1}",
 	},
 }

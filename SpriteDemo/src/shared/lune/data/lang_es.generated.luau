@@ -12514,5 +12514,9 @@ return {
 		["캐릭터로 들어간 뒤에 한다"] = "Entra primero con un personaje",
 		["레전드리!"] = "¡Legendario!",
 		["유니크 이상 {n}개!"] = "¡{1} Único o mejor!",
+		["시즌 # 무기 스킨 뽑기 상자"] = "Caja de Aspectos Temporada #",
+		["시즌 # 무기 스킨 선택 상자"] = "Caja de Elección Temporada #",
+		["지금은 판매하는 기간이 아니다"] = "Ahora no está a la venta",
+		["시즌 {n}"] = "Temporada {1}",
 	},
 }

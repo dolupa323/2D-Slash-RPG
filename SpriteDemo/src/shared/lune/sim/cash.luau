@@ -492,6 +492,20 @@ function Cash.topLevel(acct, live: number?): number
 	return top
 end
 
+-- 파는 기간(2026-12-30 S915 — 무기 스킨 뽑기 상자의 시즌 · 공방 skinbox.js seasons): 상품의 sale = { from?, till }(한국 날짜의 초). 없으면 늘 판다.
+--  at = 그 계정의 지금(Cash.saleNow — 관리자가 이벤트 날짜를 미리 보는 동안은 그 날짜: acct.wn.shift). 산 것 · 받은 선물 · 안 연 상자를 여는 것은 기간과 상관없다
+function Cash.saleNow(acct, now: number): number
+	local wn = acct and acct.wn
+	return now + ((typeof(wn) == "table" and typeof(wn.shift) == "number" and wn.shift) or 0)
+end
+function Cash.onSale(p: any, at: number): boolean
+	local s = p and p.sale
+	if typeof(s) ~= "table" then
+		return true
+	end
+	return (s.from == nil or at >= s.from) and (s.till == nil or at < s.till)
+end
+
 -- 살 수 있는가(구매 창을 띄우기 전에 서버가 본다). pending = 이 사람이 띄워 둔 · 아직 끝나지 않은 같은 상품의 구매 창 수
 --  baseChars = 처음 캐릭터 칸 수(account.luau의 Account.MAX — 서로를 부르지 않으려고 받는다)
 function Cash.canBuy(acct, key: any, now: number, pending: number?, baseChars: number?): (boolean, string?)
@@ -503,7 +517,9 @@ function Cash.canBuy(acct, key: any, now: number, pending: number?, baseChars: n
 	elseif not c then
 		return false, "계정을 읽지 못했다"
 	elseif p.kind ~= "product" then
-		return true -- 게임 패스 · 구독은 로블록스가 「이미 가졌다」를 막는다(영구 패스는 로벅스로 — 루나와 따로 · 2026-11-11)
+		return true -- (아래의 기간은 개발자 상품만) 게임 패스 · 구독은 로블록스가 「이미 가졌다」를 막는다(영구 패스는 로벅스로 — 루나와 따로 · 2026-11-11)
+	elseif not Cash.onSale(p, Cash.saleNow(acct, now)) then
+		return false, Cash.WORDS.saleOver
 	elseif key == "charx" and c.slots + wait >= D.rules.charCap - (baseChars or 6) then
 		return false, ("캐릭터 칸이 가장 많다(%d칸)"):format(D.rules.charCap)
 	elseif p.limit and Cash.bought(c, key, now) + wait >= p.limit.n then
@@ -952,7 +968,9 @@ end
 function Cash.payGift(acct, key: any, uid: number, to: string, rid: string, now: number, qty: any?): (boolean, any)
 	local c = acct.bm
 	local n = qtyArg(qty, Cash.qtyCap(key))
-	if not Cash.giftable(key) then
+	if Cash.giftable(key) and not Cash.onSale(Cash.product(key), Cash.saleNow(acct, now)) then
+		return false, Cash.WORDS.saleOver -- (파는 기간이 아니다 — 2026-12-30 S915)
+	elseif not Cash.giftable(key) then
 		return false, Cash.WORDS.giftCant
 	elseif not n then
 		return false, qtyOverWord(Cash.qtyCap(key))
@@ -1794,7 +1812,7 @@ function Cash.view(acct, now: number, owned: any?, live: number?, prices: any?, 
 	local list = {}
 	for _, p in D.products do
 		local robux = if typeof(prices) == "table" and typeof(prices[p.id]) == "number" then prices[p.id] else p.robux -- 로블록스의 실제 값(대시보드에서 바꾸면 그 값) · 못 읽었으면 설계의 값
-		table.insert(list, { id = p.id, luna = Cash.lunaPrice(p.id), qmax = Cash.qtyMax(acct, p.id, now) --[[ 한 번에 살 수 있는 수(2026-12-14 S753) ]], ready = Cash.ready(p), bought = Cash.bought(c, p.id, now), own = (owned ~= nil and owned[p.id] == true) or c.pets[p.id] == true or c.mounts[p.id] == true or c.wskins[p.id] == true, robux = robux, left = if p.stock and typeof(stocks) == "table" and typeof(stocks[p.id]) == "number" then stocks[p.id] else nil, boxLeft = if Gacha.box(p.id) then Gacha.left(p.id, Gacha.ownedOf(c, p.id)) else nil }) -- boxLeft = 뽑기 상자에서 아직 나올 수 있는 것의 수(2026-11-07) -- own = 게임 패스를 가졌다 · 펫 · 탈것을 샀다 · left = 한정 판매의 남은 수
+		table.insert(list, { id = p.id, luna = Cash.lunaPrice(p.id), qmax = Cash.qtyMax(acct, p.id, now) --[[ 한 번에 살 수 있는 수(2026-12-14 S753) ]], ready = Cash.ready(p), off = not Cash.onSale(p, Cash.saleNow(acct, now)) or nil --[[ 파는 기간이 아니다 — 상점에 진열하지 않는다(2026-12-30 S915) ]], bought = Cash.bought(c, p.id, now), own = (owned ~= nil and owned[p.id] == true) or c.pets[p.id] == true or c.mounts[p.id] == true or c.wskins[p.id] == true, robux = robux, left = if p.stock and typeof(stocks) == "table" and typeof(stocks[p.id]) == "number" then stocks[p.id] else nil, boxLeft = if Gacha.box(p.id) then Gacha.left(p.id, Gacha.ownedOf(c, p.id)) else nil }) -- boxLeft = 뽑기 상자에서 아직 나올 수 있는 것의 수(2026-11-07) -- own = 게임 패스를 가졌다 · 펫 · 탈것을 샀다 · left = 한정 판매의 남은 수
 	end
 	local box = {}
 	for _, e in c.box do

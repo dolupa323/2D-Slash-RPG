@@ -27,7 +27,7 @@ do
 			Q[q.id] = q
 		end
 	end
-	for _, e in { { "wskinbox", 399, "wskin", 17, "무기 스킨 뽑기 상자" }, { "hornbox", 299, "horn", 27, "염색 뽑기 상자" } } do
+	for _, e in { { "wskinbox", 399, "wskin", 8, "시즌 1 무기 스킨 뽑기 상자" }, { "wskinbox2", 399, "wskin", 9, "시즌 2 무기 스킨 뽑기 상자" }, { "hornbox", 299, "horn", 27, "염색 뽑기 상자" } } do
 		local id, luna, kind, n, name = table.unpack(e)
 		local p, b = PROD[id], Gacha.box(id)
 		expect(p ~= nil and p.name == name and Cash.lunaPrice(id) == luna and p.random == true and Cash.ready(p), id .. ": 이름 · 값 " .. luna .. " 루나 · 판다")
@@ -53,6 +53,38 @@ do
 		expect(by.rare > by.epic and by.epic > by.unique and by.unique > by.legendary, id .. ": 등급이 높을수록 확률이 낮다")
 		local rows = Odds.box(id, nil).rows
 		expect(#rows == n and string.find(rows[1][1], "레어", 1, true) ~= nil, id .. ": 확률 창에 이름 · 등급이 모두")
+	end
+end
+
+-- ①-2 무기 스킨의 시즌(2026-12-30 S915 사용자 "무기스킨은 시즌 1,2 로 나누어서 등급도 재조정하고, 한정기간 판매로 해서 시즌1 끝나면 시즌2 진행하는 방식으로해줘")
+do
+	local a, b = PROD.wskinbox.sale, PROD.wskinbox2.sale
+	local function kst(t: number): string
+		return os.date("!%Y-%m-%d %H:%M", t + 9 * 3600) :: string
+	end
+	eq(kst(a.till), "2027-01-28 00:00", "시즌 1은 1월 27일이 끝날 때까지")
+	expect(a.from == nil and a.toM == 1 and a.toD == 27, "시즌 1은 업데이트한 때부터 · 화면의 날짜 1월 27일")
+	eq(b.from, a.till, "시즌 1이 끝나는 바로 그때 시즌 2")
+	eq(kst(b.till), "2027-02-25 00:00", "시즌 2는 2월 24일이 끝날 때까지")
+	expect(Cash.onSale(PROD.wskinbox, a.till - 1) and not Cash.onSale(PROD.wskinbox, a.till), "시즌 1: 끝나기 1초 전까지 · 그때부터는 아니다")
+	expect(not Cash.onSale(PROD.wskinbox2, b.from - 1) and Cash.onSale(PROD.wskinbox2, b.from) and not Cash.onSale(PROD.wskinbox2, b.till), "시즌 2: 그 기간만")
+	expect(Cash.onSale(PROD.hornbox, a.till + 1e8), "염색은 늘 판다")
+	local seen, sums = {}, {}
+	for n, id in { "wskinbox", "wskinbox2" } do
+		sums[n] = {}
+		for _, o in Gacha.odds(id) do
+			expect(seen[o.id] == nil, o.id .. ": 한 시즌에만 있다")
+			seen[o.id] = true
+			local q = Q[o.id]
+			eq(q.season, n, o.id .. ": 시즌")
+			sums[n][q.grade] = (sums[n][q.grade] or 0) + o.pct
+		end
+		for grade, want in { rare = 57, epic = 24, unique = 14, legendary = 5 } do
+			expect(math.abs((sums[n][grade] or 0) - want) < 1e-6, ("시즌 %d %s의 합 %d%%"):format(n, grade, want))
+		end
+	end
+	for _, q in DYE.skins do
+		expect(not q.box or seen[q.id], q.id .. ": 두 시즌 가운데 하나에 있다")
 	end
 end
 
@@ -91,11 +123,58 @@ do
 	rig.from(ME, "Cash", "buy", "wskinbox")
 	rig.run(1)
 	eq(s.acct.bm.luna, 100, "루나가 모자라면 사지지 않는다")
+	local NOW = g.sreq("ReplicatedStorage/shared/lune/sim/winter").clock -- (서버의 시계 — 시험은 12월의 어느 날)
+	-- 시즌: 지금은 시즌 1 → 시즌 2는 진열도 구매도 안 된다. 날짜를 옮기면(관리자의 이벤트 날짜 미리 보기) 바뀐다
+	local CashWindow = g.creq("Client/lune/ui/cashWindow")
+	local function rows(): { [string]: any }
+		local out = {}
+		local tab = 0
+		for i, t in BM.shop.tabs do
+			if t[1] == "look" then
+				tab = i
+			end
+		end
+		for _, r in CashWindow.rows(Cash.view(s.acct, NOW(), nil, 120, nil, nil, s.hero), tab) do
+			out[r.id] = r
+		end
+		return out
+	end
+	local function try(id: string): number
+		s.acct.bm.luna = 399
+		rig.from(ME, "Cash", "buy", id)
+		rig.run(0.6)
+		return s.acct.bm.luna
+	end
+	local now = rows()
+	expect(now.wskinbox ~= nil and now.wskinbox2 == nil and now.hornbox ~= nil, "시즌 1에는 시즌 1 상자만 진열")
+	eq(now.wskinbox.count, "1월 27일까지", "카드에 파는 날")
+	expect(now.hornbox.count == nil or now.hornbox.count == "", "염색 상자에는 날짜가 없다")
+	eq(try("wskinbox2"), 399, "시즌 2 상자는 아직 사지지 않는다")
+	local real = s.acct.wn and s.acct.wn.shift
+	s.acct.wn = s.acct.wn or g.sreq("ReplicatedStorage/shared/lune/sim/winter").new()
+	s.acct.wn.shift = PROD.wskinbox2.sale.from + 60 - NOW()
+	now = rows()
+	expect(now.wskinbox == nil and now.wskinbox2 ~= nil and now.wskinbox2.count == "2월 24일까지", "시즌 2가 되면 시즌 1은 내려가고 시즌 2가 진열")
+	eq(try("wskinbox"), 399, "끝난 시즌 1 상자는 사지지 않는다")
+	local okG, whyG = Cash.payGift(s.acct, "wskinbox", 5, "가나", "r1", NOW())
+	expect(okG == false and whyG == BM.shop.words.saleOver, "끝난 시즌의 상자는 선물할 수도 없다")
+	eq(try("wskinbox2"), 0, "시즌 2 상자를 산다")
+	local s2 = Cash.skinList(s.acct.bm.wskins)
+	expect(#s2 == 1 and Q[s2[1]].season == 2, "시즌 2의 것이 나온다")
+	expect(Cash.use(s.hero, s.acct, Items.goods("bm_box_wskinbox")) == true, "받아 둔 시즌 1의 안 연 상자는 시즌이 끝나도 열린다")
+	s.acct.wn.shift = PROD.wskinbox2.sale.till + 60 - NOW()
+	now = rows()
+	expect(now.wskinbox == nil and now.wskinbox2 == nil and now.hornbox ~= nil, "시즌 2까지 끝나면 무기 스킨 상자는 없다")
+	s.acct.wn.shift = real
+	table.clear(s.acct.bm.wskins)
+	s.acct.bm.extra = {}
+	s.acct.bm.lastBox = nil
+	s.hero.wskin = false
 	s.acct.bm.luna = 399 + 299 * 11 + 499
 	rig.from(ME, "Cash", "buy", "wskinbox")
 	rig.run(1)
 	c = s.acct.bm
-	eq(c.luna, 299 * 11 + 499, "무기 스킨 뽑기 상자 = 399 루나")
+	eq(c.luna, 299 * 11 + 499, "시즌 1 무기 스킨 뽑기 상자 = 399 루나")
 	eq(#Cash.skinList(c.wskins), 1, "무기 스킨 하나")
 	local got = Cash.skinList(c.wskins)[1]
 	eq(s.hero.wskin, got, "낀 것이 없었으니 바로 낀다")
@@ -251,10 +330,10 @@ end
 -- ⑤ 뽑기 연출 · 여러 개
 do
 	local GachaView = g.creq("Client/lune/ui/gachaView")
-	for _, e in { { "wskinbox", "wskin_error" }, { "hornbox", "horn_flowing" } } do
+	for _, e in { { "wskinbox2", "wskin_error" }, { "hornbox", "horn_flowing" } } do
 		local spec = GachaView.specOf(e[1], e[2], nil)
 		expect(spec ~= nil and spec.name == Q[e[2]].name and spec.rare and string.find(spec.line, "레전드리", 1, true) == 1, e[2] .. ": 이름 · 등급이 뜬다 — " .. tostring(spec and spec.line))
-		spec.hero, spec.look = "salamander", { skin = if e[1] == "wskinbox" then e[2] else nil, horn = if e[1] == "hornbox" then e[2] else nil }
+		spec.hero, spec.look = "salamander", { skin = if e[1] == "wskinbox2" then e[2] else nil, horn = if e[1] == "hornbox" then e[2] else nil }
 		local v = GachaView.open(spec)
 		for _, t in { 0.5, 2, 3, 3.5, 4, 5 } do
 			GachaView.stepAt(t)

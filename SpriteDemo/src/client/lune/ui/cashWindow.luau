@@ -309,6 +309,9 @@ function CashWindow.rows(view, tab: number, gift: boolean?)
 	for _, id in SHOP.rows[key] or {} do
 		local p = BY[id]
 		local v = list[id] or {}
+		if v.off or (p.sale and list[id] == nil) then
+			continue -- 파는 기간이 아니다(무기 스킨 상자의 시즌 — 2026-12-30 S915 · 서버의 Cash.view가 정한다): 진열하지 않는다
+		end
 		local lim = p.limit
 		local bought = v.bought or 0
 		local full = lim ~= false and lim ~= nil and bought >= lim.n
@@ -346,7 +349,8 @@ function CashWindow.rows(view, tab: number, gift: boolean?)
 			price = if p.kind == "pass" then Format.fill(W.packPrice, { n = Format.comma(v.robux or p.robux) }) else Format.fill(W.price, { n = Format.comma(v.luna or p.luna or p.robux) }),
 			state = state,
 			on = on == true,
-			count = if p.stock and (gift or not v.own) then Format.fill(W.stockLeft, { n = if typeof(v.left) == "number" then v.left else p.stock, max = p.stock })
+			count = if p.sale and p.sale.till then Format.fill(W.saleTill or "", { m = p.sale.toM, d = p.sale.toD }) -- (「1월 27일까지」)
+				elseif p.stock and (gift or not v.own) then Format.fill(W.stockLeft, { n = if typeof(v.left) == "number" then v.left else p.stock, max = p.stock })
 				elseif lim and not gift and not ((isPet or isMount) and v.own) then Format.fill(if lim.per == "week" then W.week else W.once, { n = bought, max = lim.n })
 				else nil,
 			full = (full and not gift) or soldOut == true,
@@ -1475,7 +1479,7 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			ru.act = nil
 			ru.odds.frame.Visible = false -- (확률 보기 — 확률형 상품의 줄만 아래에서 켠다)
 			ru.prodId = if r and not r.box and not r.charge and typeof(r.id) == "string" then r.id else nil -- (묶음의 구성 — 위 showContents)
-			ru.preview = if r and typeof(r.id) == "string" and (string.sub(r.id, 1, 4) == "pet_" or string.sub(r.id, 1, 6) == "mount_" or string.sub(r.id, 1, 6) == "wskin_" or r.id == "wskinbox" or r.id == "hornbox") then r.id else nil -- (캐시 무기 — 미리보기의 내 캐릭터가 그 무기를 든다 · 2026-11-10 사용자 "캐쉬무기들 미리보기가 되어야하고")
+			ru.preview = if r and typeof(r.id) == "string" and (string.sub(r.id, 1, 4) == "pet_" or string.sub(r.id, 1, 6) == "mount_" or string.sub(r.id, 1, 6) == "wskin_" or (Gacha.box(r.id) ~= nil and (Gacha.box(r.id).kind == "wskin" or Gacha.box(r.id).kind == "horn"))) then r.id else nil -- (캐시 무기 — 미리보기의 내 캐릭터가 그 무기를 든다 · 2026-11-10 사용자 "캐쉬무기들 미리보기가 되어야하고")
 			if r then
 				Ui.setPic(ru.icon, r.icon)
 				ru.name:set(r.name)

@@ -34460,8 +34460,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_crayred = {
-			name = "빨강 크레파스 무기",
+		pfx_sl_minihead_crayyellow = {
+			name = "노랑 크레파스 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34480,8 +34480,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_crayyellow = {
-			name = "노랑 크레파스 무기",
+		pfx_sl_minihead_crayblue = {
+			name = "파랑 크레파스 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34500,8 +34500,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_crayblue = {
-			name = "파랑 크레파스 무기",
+		pfx_sl_minihead_craygreen = {
+			name = "초록 크레파스 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34520,8 +34520,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_craygreen = {
-			name = "초록 크레파스 무기",
+		pfx_sl_minihead_storm = {
+			name = "폭풍 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34540,8 +34540,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_craywhite = {
-			name = "흰색 크레파스 무기",
+		pfx_sl_minihead_oldwood = {
+			name = "고목 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34560,8 +34560,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_honor = {
-			name = "명예 무기",
+		pfx_sl_minihead_moon = {
+			name = "달빛 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34580,8 +34580,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_storm = {
-			name = "폭풍 무기",
+		pfx_sl_minihead_spray = {
+			name = "물보라 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34600,8 +34600,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_oldwood = {
-			name = "고목 무기",
+		pfx_sl_minihead_night = {
+			name = "밤하늘 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34620,8 +34620,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_forge = {
-			name = "대장간 무기",
+		pfx_sl_minihead_crayred = {
+			name = "빨강 크레파스 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34640,8 +34640,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_moon = {
-			name = "달빛 무기",
+		pfx_sl_minihead_craywhite = {
+			name = "흰색 크레파스 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34660,8 +34660,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_comic = {
-			name = "만화 무기",
+		pfx_sl_minihead_honor = {
+			name = "명예 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34680,8 +34680,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_story = {
-			name = "이야기 무기",
+		pfx_sl_minihead_forge = {
+			name = "대장간 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34700,8 +34700,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_spray = {
-			name = "물보라 무기",
+		pfx_sl_minihead_comic = {
+			name = "만화 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34720,8 +34720,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_soul = {
-			name = "영혼 무기",
+		pfx_sl_minihead_story = {
+			name = "이야기 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34740,8 +34740,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_heart = {
-			name = "핏빛 심장 무기",
+		pfx_sl_minihead_soul = {
+			name = "영혼 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
@@ -34760,8 +34760,8 @@ return {
 				},
 			},
 		},
-		pfx_sl_minihead_night = {
-			name = "밤하늘 무기",
+		pfx_sl_minihead_heart = {
+			name = "핏빛 심장 무기",
 			fw = 25,
 			fh = 19,
 			ox = 1,
