@@ -76,6 +76,7 @@ for _, m in RIDE.mounts do
 		elseif string.find(m.id, "^mount_deer") and not WINTER_NEW0[m.id] then 7
 		elseif m.id == "mount_k100_duck" then 10 -- (2026-12-16 S782 보라 오리 — Aether 뒤뚱 걸음 두 걸음이 한 바퀴 = 열 장 전부)
 		elseif m.id == "mount_remnant" then 7 -- (2026-12-30 S910 하드 잔재의 탈것 — Codex가 그린 한 걸음 7장)
+		elseif string.find(m.id, "^mount_rb_") then 12 -- (2026-12-30 S917 질주 탈것 상자의 여덟 — sprite-gen + Astra가 장마다 그린 열두 장)
 		elseif string.find(m.id, "^mount_top200_griffin") then 24 -- (2026-12-19 S804 Lv.200 달빛 그리폰 금 · 은 · 동 — Aether 날개 치며 달리기 24장 · 은 · 동은 금의 장 그대로)
 		else 6
 	eq(#c.clips.run.frames, runN, m.id .. (": 달리기 = %d장"):format(runN))
@@ -107,7 +108,7 @@ for _, m in RIDE.mounts do
 	local size = CHARS.chars[m.id].size
 	-- (2026-11-25: the imugi is drawn at its own size 1 - the user: the design as it is, a little smaller; every other mount is drawn larger)
 	-- (2026-12-19 S804: Lv.200 달빛 그리폰 금 · 은 · 동도 도트 그대로의 크기 — 91 x 66점으로 서리 비룡만큼 커서 · 사용자가 본 시험 탭 · gif의 크기)
-	if m.id == "mount_serpent" or m.id == "mount_remnant" or WINTER_NEW[m.id] or string.find(m.id, "^mount_top200_griffin") or string.find(m.id, "^mount_sl_") then -- (설날의 둘 — 2026-12-23 S846)
+	if m.id == "mount_serpent" or m.id == "mount_remnant" or WINTER_NEW[m.id] or string.find(m.id, "^mount_top200_griffin") or string.find(m.id, "^mount_sl_") or string.find(m.id, "^mount_rb_") then -- (설날의 둘 — 2026-12-23 S846 · 질주 탈것 상자의 여덟 — 2026-12-30 S917)
 		eq(size, 1, m.id .. ": drawn at the dots' own size")
 	else
 		expect(size ~= nil and size > 1, m.id .. ": 탈것은 원래보다 크게 그린다")

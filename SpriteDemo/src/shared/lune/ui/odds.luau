@@ -55,7 +55,7 @@ function Odds.box(boxId: string, cashView: any)
 	end
 	-- 무기 스킨 · 염색(2026-12-30 S914): 이름 뒤에 등급(design/skinbox.js)
 	local DY = require(script.Parent.Parent.data["dye.generated"])
-	for _, list in { DY.skins, DY.horns.list } do
+	for _, list in { DY.skins, DY.horns.list, RIDE.mounts --[[ 질주 탈것 상자의 탈것 — 등급이 있는 것만 붙는다(2026-12-30 S917) ]] } do
 		for _, q in list do
 			local g = q.grade and DY.horns.grades[q.grade]
 			names[q.id] = if g then q.name .. " · " .. g.name else q.name

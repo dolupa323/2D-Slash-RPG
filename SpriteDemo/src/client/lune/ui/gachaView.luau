@@ -431,6 +431,9 @@ function GachaView.specOf(key: string, got: any, dup: any)
 			local g = q and q.grade and require(lune.data["dye.generated"]).horns.grades[q.grade]
 			spec.line = (if g then g.name .. " · " else "") .. spec.line
 			spec.icon = got
+		elseif b.kind == "mount" and q and q.grade then -- 질주 탈것 상자(2026-12-30 S917): 등급을 한 줄 앞에
+			local g = require(lune.data["dye.generated"]).horns.grades[q.grade]
+			spec.line = (if g then g.name .. " · " else "") .. spec.line
 		end
 		spec.grade = q and q.grade -- (의자 · 무기 스킨 · 염색 — 레전드리면 「레전드리!」)
 		spec.part = q and q.part -- (데미지 스킨의 숫자판 — UI 키트의 이름)
@@ -490,7 +493,7 @@ function GachaView.specMany(key: string, list: any)
 		return a.order < c.order
 	end)
 	local boxName = (p and p.name) or key
-	return { graded = b.kind == "chair" or b.kind == "wskin" or b.kind == "horn", kind = "many", box = (p and p.icon) or key, many = cells, n = #list, rareN = rareN, rare = rareN > 0, name = Format.fill(G.words.manyName or "{box}", { box = boxName, n = #list }), line = G.words.manyLine or "" }
+	return { graded = b.kind == "chair" or b.kind == "wskin" or b.kind == "horn" or key == "mountbox2" --[[ 등급이 있는 탈것 상자 — S917 ]], kind = "many", box = (p and p.icon) or key, many = cells, n = #list, rareN = rareN, rare = rareN > 0, name = Format.fill(G.words.manyName or "{box}", { box = boxName, n = #list }), line = G.words.manyLine or "" }
 end
 
 -- 자동 검사가 연 지 t초의 모습을 그대로 그려 본다(시간을 흘리지 않는다)

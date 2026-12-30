@@ -12,6 +12,11 @@ Gacha.BOXES = D.boxes or {}
 function Gacha.box(id: any)
 	return if typeof(id) == "string" then Gacha.BOXES[id] else nil
 end
+-- 달빛 상점의 카드를 누르면 나올 수 있는 것을 하나씩 차례로 보이는 상자인가(무기 스킨 · 염색 — 2026-12-30 S914 · 탈것 — S917). 상점의 카드(cashWindow)와 미리보기(cashShop)가 이 하나를 같이 본다
+function Gacha.tours(id: any): boolean
+	local b = Gacha.box(id)
+	return b ~= nil and (b.kind == "wskin" or b.kind == "horn" or b.kind == "mount")
+end
 
 -- 그 상자의 확률: { { id, pct(%), rare } … }(합 100 · 모든 사람이 같다) — 공방 bm.js의 boxOdds와 같은 셈
 --  2026-11-10 사용자 "중복도 나올수있게해줘 지금 가챠인데 이미가진건 안나오면 뭐의미가 없어" → 가진 것도 나온다(owned는 이제 쓰지 않는다 — 전에는 가진 것을 빼고 남은 것끼리 나눴다).

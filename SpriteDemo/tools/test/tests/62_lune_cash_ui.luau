@@ -837,7 +837,7 @@ do
 	local _ = shownNames
 	-- (2026-12-18 S799: 의자 상자가 더해져 다섯 — 상자 분류의 목록 수만큼 · 의자 상자도 그 안에)
 	eq(shown, #BM.shop.sub.look[2].ids - 1, "뽑기 상자 분류의 카드 = 그 목록의 수(아직 열리지 않은 시즌 2의 무기 스킨 상자는 빼고 — 2026-12-30 S915)")
-	expect(boxNames["의자 상자"] == true and boxNames["시즌 1 무기 스킨 뽑기 상자"] == true and boxNames["염색 뽑기 상자"] == true and boxNames["윤슬 탈것 상자"] == nil and #BM.shop.sub.look[2].ids == 7, "뽑기 상자 일곱(무기 스킨 시즌 1 · 2 · 염색 · 말풍선 · 데미지 스킨 · 이름표 · 의자 — 윤슬 탈것 상자는 2026-12-30 판매 종료)")
+	expect(boxNames["의자 상자"] == true and boxNames["시즌 1 무기 스킨 뽑기 상자"] == true and boxNames["염색 뽑기 상자"] == true and boxNames["윤슬 탈것 상자"] == nil and boxNames["질주 탈것 상자"] == true and #BM.shop.sub.look[2].ids == 8, "뽑기 상자 여덟(무기 스킨 시즌 1 · 2 · 염색 · 질주 탈것(2026-12-30 S917) · 말풍선 · 데미지 스킨 · 이름표 · 의자 — 윤슬 탈것 상자는 2026-12-30 판매 종료)")
 	-- 다른 탭으로 가면 작은 분류가 숨고 「전체」로
 	tabs[1].click()
 	expect(not chips.box.frame.Visible, "편의 탭에는 작은 분류가 없다")

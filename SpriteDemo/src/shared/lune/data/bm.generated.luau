@@ -396,6 +396,7 @@ return {
 		},
 		{ id = "hornbox", name = "염색 뽑기 상자", kind = "product", robux = 299, luna = 299, trade = false, touch = "none", limit = false, stock = false, rid = 0, built = true, icon = "bm_hornbox", line = "유저참여형 — 뿔 염색 하나", effect = false, of = false, n = 1, random = true, contents = false },
 		{ id = "mountbox", name = "윤슬 탈것 상자", kind = "product", robux = 499, luna = 499, trade = false, touch = "none", limit = false, stock = false, rid = 3730007674, built = false, icon = "bm_mountbox", line = "탈것 하나 — 가진 탈것이 나오면 하나 더", effect = false, of = false, n = 1, random = true, contents = false },
+		{ id = "mountbox2", name = "질주 탈것 상자", kind = "product", robux = 499, luna = 499, trade = false, touch = "none", limit = false, stock = false, rid = 0, built = true, icon = "bm_mountbox2", line = "땅을 달리는 탈것 하나 — 겹치면 하나 더", effect = false, of = false, n = 1, random = true, contents = false },
 		{ id = "yunseul", name = "윤슬 조각", kind = "product", robux = 49, luna = 49, trade = true, touch = "time", limit = false, stock = false, rid = 3730007947, built = true, icon = "yunseul", line = "장비의 추가 옵션을 새로 굴린다", effect = false, of = false, n = 1, random = true, contents = false },
 		{
 			id = "starter",
@@ -506,6 +507,8 @@ return {
 		{ id = "bm_pick_bubblebox", name = "말풍선 선택 상자", icon = "bm_bubblebox", kind = "bmPick", box = "bubblebox", text = "쓰면 그 상자의 것 하나를 골라 받는다(가진 것이면 하나 더)." },
 		{ id = "bm_box_mountbox", name = "윤슬 탈것 상자", icon = "bm_mountbox", kind = "bmBox", box = "mountbox", text = "쓰면 바로 열린다(상점과 같은 확률 · 가진 것이면 하나 더)." },
 		{ id = "bm_pick_mountbox", name = "윤슬 탈것 선택 상자", icon = "bm_mountbox", kind = "bmPick", box = "mountbox", text = "쓰면 그 상자의 것 하나를 골라 받는다(가진 것이면 하나 더)." },
+		{ id = "bm_box_mountbox2", name = "질주 탈것 상자", icon = "bm_mountbox2", kind = "bmBox", box = "mountbox2", text = "쓰면 바로 열린다(상점과 같은 확률 · 가진 것이면 하나 더)." },
+		{ id = "bm_pick_mountbox2", name = "질주 탈것 선택 상자", icon = "bm_mountbox2", kind = "bmPick", box = "mountbox2", text = "쓰면 그 상자의 것 하나를 골라 받는다(가진 것이면 하나 더)." },
 		{ id = "bm_box_dmgskin", name = "데미지 스킨 상자", icon = "bm_dskinbox", kind = "bmBox", box = "dmgskin", text = "쓰면 바로 열린다(상점과 같은 확률 · 가진 것이면 하나 더)." },
 		{ id = "bm_pick_dmgskin", name = "데미지 스킨 선택 상자", icon = "bm_dskinbox", kind = "bmPick", box = "dmgskin", text = "쓰면 그 상자의 것 하나를 골라 받는다(가진 것이면 하나 더)." },
 		{ id = "bm_box_chairbox", name = "의자 상자", icon = "bm_chairbox", kind = "bmBox", box = "chairbox", text = "쓰면 바로 열린다(상점과 같은 확률 · 가진 것이면 하나 더)." },
@@ -550,6 +553,14 @@ return {
 		{ id = "bm_cos_mount_whale", name = "별고래", icon = "ride_mount_whale", kind = "bmCos", box = "mountbox", cos = "mount_whale", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
 		{ id = "bm_cos_mount_serpent", name = "여의주 이무기", icon = "ride_mount_serpent", kind = "bmCos", box = "mountbox", cos = "mount_serpent", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
 		{ id = "bm_cos_mount_cloud", name = "꽃구름", icon = "ride_mount_cloud", kind = "bmCos", box = "mountbox", cos = "mount_cloud", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
+		{ id = "bm_cos_mount_rb_capy", name = "귤 카피바라", icon = "ride_mount_rb_capy", kind = "bmCos", box = "mountbox2", cos = "mount_rb_capy", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
+		{ id = "bm_cos_mount_rb_ostrich", name = "경주 타조", icon = "ride_mount_rb_ostrich", kind = "bmCos", box = "mountbox2", cos = "mount_rb_ostrich", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
+		{ id = "bm_cos_mount_rb_tortoise", name = "숲속 거북", icon = "ride_mount_rb_tortoise", kind = "bmCos", box = "mountbox2", cos = "mount_rb_tortoise", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
+		{ id = "bm_cos_mount_rb_mammoth", name = "아기 매머드", icon = "ride_mount_rb_mammoth", kind = "bmCos", box = "mountbox2", cos = "mount_rb_mammoth", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
+		{ id = "bm_cos_mount_rb_fox", name = "불씨 여우", icon = "ride_mount_rb_fox", kind = "bmCos", box = "mountbox2", cos = "mount_rb_fox", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
+		{ id = "bm_cos_mount_rb_leopard", name = "수정 표범", icon = "ride_mount_rb_leopard", kind = "bmCos", box = "mountbox2", cos = "mount_rb_leopard", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
+		{ id = "bm_cos_mount_rb_steamcar", name = "증기 자동차", icon = "ride_mount_rb_steamcar", kind = "bmCos", box = "mountbox2", cos = "mount_rb_steamcar", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
+		{ id = "bm_cos_mount_rb_unicorn", name = "별밤 유니콘", icon = "ride_mount_rb_unicorn", kind = "bmCos", box = "mountbox2", cos = "mount_rb_unicorn", boss = false, text = "탈것 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
 		{ id = "bm_cos_dsk_mint", name = "민트 데미지 스킨", icon = "dsk_mint", kind = "bmCos", box = "dmgskin", cos = "dsk_mint", boss = false, text = "데미지 스킨 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
 		{ id = "bm_cos_dsk_blossom", name = "벚꽃 데미지 스킨", icon = "dsk_blossom", kind = "bmCos", box = "dmgskin", cos = "dsk_blossom", boss = false, text = "데미지 스킨 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
 		{ id = "bm_cos_dsk_frost", name = "서리 데미지 스킨", icon = "dsk_frost", kind = "bmCos", box = "dmgskin", cos = "dsk_frost", boss = false, text = "데미지 스킨 — 쓰면 계정에 들어간다. 있으면 가진 수 +1 · 경매장에서 사고판다." },
@@ -722,6 +733,20 @@ return {
 				{ "mount_cloud", 6 },
 			},
 			rare = { "mount_jelly", "mount_whale", "mount_serpent", "mount_cloud" },
+		},
+		mountbox2 = {
+			kind = "mount",
+			pool = {
+				{ "mount_rb_capy", 19 },
+				{ "mount_rb_ostrich", 19 },
+				{ "mount_rb_tortoise", 19 },
+				{ "mount_rb_mammoth", 12 },
+				{ "mount_rb_fox", 12 },
+				{ "mount_rb_leopard", 7 },
+				{ "mount_rb_steamcar", 7 },
+				{ "mount_rb_unicorn", 5 },
+			},
+			rare = { "mount_rb_leopard", "mount_rb_steamcar", "mount_rb_unicorn" },
 		},
 		dmgskin = {
 			kind = "dskin",
@@ -1190,7 +1215,7 @@ return {
 			conv = { "starter", "xp125", "drop125", "bagx", "storex", "charx", "rename", "exp", "drop", "yunseul" },
 			pet = { "petbox", "winterpetbox" },
 			money = { "money", "dust" },
-			look = { "wskinbox", "wskinbox2", "hornbox", "bubblebox", "dmgskin", "tagskin", "chairbox", "mount_wolf", "mount_deer", "mount_boar", "mount_golem", "mount_golem_gold", "wskin_gold", "wskin_lava", "wskin_frost", "wskin_shadow" },
+			look = { "wskinbox", "wskinbox2", "hornbox", "mountbox2", "bubblebox", "dmgskin", "tagskin", "chairbox", "mount_wolf", "mount_deer", "mount_boar", "mount_golem", "mount_golem_gold", "wskin_gold", "wskin_lava", "wskin_frost", "wskin_shadow" },
 		},
 		sub = {
 			look = {
@@ -1198,7 +1223,7 @@ return {
 				{
 					id = "box",
 					name = "뽑기 상자",
-					ids = { "wskinbox", "wskinbox2", "hornbox", "bubblebox", "dmgskin", "tagskin", "chairbox" },
+					ids = { "wskinbox", "wskinbox2", "hornbox", "mountbox2", "bubblebox", "dmgskin", "tagskin", "chairbox" },
 				},
 				{
 					id = "mount",

@@ -1479,7 +1479,7 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 			ru.act = nil
 			ru.odds.frame.Visible = false -- (확률 보기 — 확률형 상품의 줄만 아래에서 켠다)
 			ru.prodId = if r and not r.box and not r.charge and typeof(r.id) == "string" then r.id else nil -- (묶음의 구성 — 위 showContents)
-			ru.preview = if r and typeof(r.id) == "string" and (string.sub(r.id, 1, 4) == "pet_" or string.sub(r.id, 1, 6) == "mount_" or string.sub(r.id, 1, 6) == "wskin_" or (Gacha.box(r.id) ~= nil and (Gacha.box(r.id).kind == "wskin" or Gacha.box(r.id).kind == "horn"))) then r.id else nil -- (캐시 무기 — 미리보기의 내 캐릭터가 그 무기를 든다 · 2026-11-10 사용자 "캐쉬무기들 미리보기가 되어야하고")
+			ru.preview = if r and typeof(r.id) == "string" and (string.sub(r.id, 1, 4) == "pet_" or string.sub(r.id, 1, 6) == "mount_" or string.sub(r.id, 1, 6) == "wskin_" or Gacha.tours(r.id)) then r.id else nil -- (캐시 무기 — 미리보기의 내 캐릭터가 그 무기를 든다 · 2026-11-10 사용자 "캐쉬무기들 미리보기가 되어야하고")
 			if r then
 				Ui.setPic(ru.icon, r.icon)
 				ru.name:set(r.name)

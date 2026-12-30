@@ -109,16 +109,16 @@ local TOUR = 1.6 -- 제가 정한 것
 local Gacha = require(lune.sim.gacha)
 local DYED = require(lune.data["dye.generated"])
 local TOURED = {} -- [이름표] = { name, grade }
-for _, list in { DYED.skins, DYED.horns.list } do
+for _, list in { DYED.skins, DYED.horns.list, require(lune.data["ride.generated"]).mounts --[[ 질주 탈것 상자 — 2026-12-30 S917 ]] } do
 	for _, q in list do
 		TOURED[q.id] = q
 	end
 end
-local function isTour(id: any): boolean
-	local b = Gacha.box(id)
-	return b ~= nil and (b.kind == "wskin" or b.kind == "horn")
-end
+local isTour = Gacha.tours -- (탈것 상자도 하나씩 타 본다 — 2026-12-30 S917)
 CashShop.isTour = isTour
+function CashShop.previewRide(): any -- 미리보기에서 지금 탄 것(시험이 본다)
+	return parts and parts.rideId
+end
 local function preview(id: string?)
 	if not parts then
 		return
@@ -131,6 +131,7 @@ local function preview(id: string?)
 		local ctx = parts.ctx -- (보던 다른 것은 내 것으로 돌리고 그 상자의 것만 바꿔 본다)
 		parts.skinId = ctx and ctx.mySkin and ctx.mySkin() or nil
 		parts.hornId = ctx and ctx.myHorn and ctx.myHorn() or nil
+		parts.rideId = ctx and ctx.myRide and ctx.myRide() or nil
 		parts.tour = { id = id, pool = Gacha.box(id).pool, i = 0, t = 0 }
 		return
 	end
@@ -176,7 +177,7 @@ function CashShop.step(now: number, dt: number)
 	end
 	stepTour(dt) -- 뽑기 상자의 것을 차례로(2026-12-30 S914)
 	local p = parts
-	local cx, floor = p.cx + 8, p.floor -- 영웅 · 탈것은 가운데에서 8점 오른쪽(펫이 왼쪽에 설 자리 — 공방 탭과 같다)
+	local cx, floor = p.cx + (if p.rideId and not p.pet then 0 else 8), p.floor -- (탈것만 있으면 한가운데 — 긴 탈것의 머리가 판의 오른쪽 끝에 닿았다: 2026-12-30 S917) 영웅 · 탈것은 가운데에서 8점 오른쪽(펫이 왼쪽에 설 자리 — 공방 탭과 같다)
 	-- 탈것이면 영웅을 앉는 자리에 · 펫은 영웅의 뒤(왼쪽 30점)에
 	local hx, hy, hs = p.ride:update(now, dt, cx, floor, 1, false, false, false, nil, nil)
 	local char = p.hero.char
