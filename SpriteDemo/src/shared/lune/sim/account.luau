@@ -171,7 +171,7 @@ function Account.cleanSound(v: any)
 		return nil
 	end
 	-- 언어(2026-10-27): "auto" · "ko" · "en" · "es" · "th"(2026-12-06 S663) · "ja"(S664)(없으면 — 그 전의 저장 — "auto" · 그 밖의 값은 받지 않는다)
-	if v.lang ~= nil and v.lang ~= "auto" and v.lang ~= "ko" and v.lang ~= "en" and v.lang ~= "es" and v.lang ~= "th" and v.lang ~= "ja" then
+	if v.lang ~= nil and v.lang ~= "auto" and v.lang ~= "ko" and v.lang ~= "en" and v.lang ~= "es" and v.lang ~= "th" and v.lang ~= "ja" and v.lang ~= "zh" --[[ 번체 중국어 — 2026-12-30 S918 ]] then
 		return nil
 	end
 	-- 폰 단추 배치(2026-10-28): "new" · "old" · "bar"(바로가기 — 2026-11-13)(없으면 — 그 전의 저장 — "new" · 그 밖의 값은 받지 않는다)

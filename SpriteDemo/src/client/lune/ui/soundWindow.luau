@@ -147,9 +147,10 @@ function SoundWindow.build(body: Frame, ctx, w: number, h: number)
 	Ui.box(body, 0, gy, w, 1, C.line)
 	Ui.text(body, G.head, 0, gy + 6, w, { color = C.dim })
 	local langs = {}
-	for j, def in G.choices do
-		local id = def[1]
-		langs[id] = Ui.button(body, def[2], (j - 1) * (G.btnW + (G.btnGap or 8)), gy + G.headH, G.btnW, function()
+	local lx = 0
+	for _, def in G.choices do
+		local id, bw = def[1], def[3] or G.btnW -- (단추마다 제 폭 — 번체 중국어까지 일곱이 한 줄에: 2026-12-30 S918)
+		langs[id] = Ui.button(body, def[2], lx, gy + G.headH, bw, function()
 			if ViewOpts.lang ~= id then
 				ViewOpts.lang = id
 				ViewOpts.applyLang()
@@ -157,6 +158,7 @@ function SoundWindow.build(body: Frame, ctx, w: number, h: number)
 				view.refresh()
 			end
 		end, { h = S.btn })
+		lx += bw + (G.btnGap or 8)
 	end
 	-- (2026-12-06 S663) 태국어 화면에서는 이 자리에 태국 글자 글꼴의 출처(G.credit — 「Plain Pixel」은 CC BY 4.0: 출처를 밝혀야 한다 · 창은 폰 틀에 맞춰 줄을 더할 수 없다)
 	local langNote = Ui.text(body, G.note, 30, gy + 5, w - 30, { color = C.dim, align = "right" })

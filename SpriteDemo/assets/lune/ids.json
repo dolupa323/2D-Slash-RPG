@@ -4962,5 +4962,33 @@
  "chars_mask_160.png": {
   "hash": "7ac7cca6c9580e4b087b906f6b7f4134",
   "id": "rbxassetid://73712470499200"
+ },
+ "font_hant_title_2.png": {
+  "hash": "2de033d29511d165b793e7066a0b0e42",
+  "id": "rbxassetid://101263086513479"
+ },
+ "font_hant_title_1.png": {
+  "hash": "a60ec1b8dcf075194795d08cb7f32a22",
+  "id": "rbxassetid://72523057901334"
+ },
+ "font_hant_small_o_1.png": {
+  "hash": "34c204697894c1f247d90a06fa1720de",
+  "id": "rbxassetid://112727686551154"
+ },
+ "font_hant_body_1.png": {
+  "hash": "2b1fab849badaa95b4b11e7d328ec25a",
+  "id": "rbxassetid://122004816647317"
+ },
+ "font_hant_small_1.png": {
+  "hash": "ba1d672db8e517464013da05c4b63ad1",
+  "id": "rbxassetid://130690771053124"
+ },
+ "font_hant_body_o_2.png": {
+  "hash": "c5776dcfff47319e18069b098124134a",
+  "id": "rbxassetid://76115943182615"
+ },
+ "font_hant_body_o_1.png": {
+  "hash": "448ca5542ca5190d9f72ab2b15322ed6",
+  "id": "rbxassetid://82787954174181"
  }
 }

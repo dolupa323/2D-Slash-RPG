@@ -743,7 +743,7 @@ do
 			for _, c in Sheet.cells(ew - rx) do
 				EN_SHORT[c.id] = Lang.t(Lang.SHORT .. Sheet.name(c.id))
 			end
-			for _, code in { "ko", "en", "es", "th", "ja" } do
+			for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 				Lang.set(code)
 				local widest = {} -- [id] = { 폭, 글 }
 				for _, m in MAGS do

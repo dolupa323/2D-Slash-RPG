@@ -87,11 +87,15 @@ text.RegisterMore("small", KIT.font.more.small, "")
 local Layout = req("ReplicatedStorage/shared/lune/ui/layout")
 local S = Layout.SOUND
 local G = S.lang
-eq(#G.choices, 6, "언어 단추 여섯")
-expect(#G.choices * G.btnW + (#G.choices - 1) * (G.btnGap or 8) <= S.w, "언어 단추가 창 폭에 든다")
+eq(#G.choices, 7, "언어 단추 일곱(번체 중국어 — 2026-12-30 S918)")
+local sumW = -(G.btnGap or 8)
 for _, def in G.choices do
-	expect(text.Measure(def[2], "small", true) <= G.btnW - 6, "단추 안에 든다: " .. def[2])
-	expect(not string.find(text.Fit(def[2], G.btnW - 6, 1, "small", true), "?", 1, true), "글자판에 있는 글자: " .. def[2])
+	sumW += (def[3] or G.btnW) + (G.btnGap or 8)
+end
+expect(sumW <= S.w, "언어 단추가 창 폭에 든다 — " .. sumW)
+for _, def in G.choices do
+	expect(text.Measure(def[2], "small", true) <= (def[3] or G.btnW) - 6, "단추 안에 든다: " .. def[2])
+	expect(not string.find(text.Fit(def[2], (def[3] or G.btnW) - 6, 1, "small", true), "?", 1, true), "글자판에 있는 글자: " .. def[2])
 end
 expect(type(G.credit) == "string" and text.Measure(G.credit, "small", true) <= S.w, "태국 글자 글꼴의 출처가 한 줄에 든다")
 
@@ -151,7 +155,7 @@ do
 	end
 	expect(type(desc) == "string" and string.find(desc, "보스와 싸우는 중에는", 1, true) ~= nil, "귀환 주문서의 설명에 보스전")
 	local inner, lines = Layout.detailInner(), Layout.DETAIL.noteLines
-	for _, code in { "ko", "en", "es", "th", "ja" } do
+	for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 		Lang.set(code)
 		local t = if code == "ko" then desc else Lang.t(desc)
 		expect(code == "ko" or t ~= desc, code .. ": 귀환 주문서의 설명이 옮겨져 있다")
@@ -166,7 +170,7 @@ end
 do
 	local Format = req("ReplicatedStorage/shared/lune/ui/format")
 	local IN = req("ReplicatedStorage/shared/lune/data/items.generated").BOSSCOIN.inherit
-	for _, code in { "ko", "en", "es", "th", "ja" } do
+	for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 		Lang.set(code)
 		local worst, at = 0, ""
 		for _, row in IN.money.star do
@@ -196,7 +200,7 @@ do
 	local function lines(t: string, w: number): number
 		return select(2, string.gsub(text.Wrap(t, w, "small", true), "\n", "")) + 1
 	end
-	for _, code in { "ko", "en", "es", "th", "ja" } do
+	for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 		Lang.set(code)
 		for _, k in { "decorPut", "decorMove", "decorOff" } do
 			local t = Lang.t(W[k])

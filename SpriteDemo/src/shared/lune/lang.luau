@@ -442,9 +442,10 @@ Lang.t = translate
 
 -- 화면이 그릴 수 있는 언어(2026-12-06 S663): 스페인어 = 글꼴의 덧붙인 글자판(á é ñ ¿ …) · 태국어 = 같은 판의 태국 글자(도트 글꼴 「Plain Pixel」, CC BY 4.0)
 --  · 일본어(S664) = 같은 판의 가나 · 한자(갈무리에 있는 글자 — 사전에 쓰인 것만 판에 넣는다)
-Lang.SUPPORTED = { ko = true, en = true, es = true, th = true, ja = true } :: { [string]: boolean }
+--  · 번체 중국어(2026-12-30 S918 "zh") = 따로 둔 글자판(kit.generated의 font.hant)
+Lang.SUPPORTED = { ko = true, en = true, es = true, th = true, ja = true, zh = true } :: { [string]: boolean }
 
--- 언어를 정한다("ko" · "en" · "es" · "th" · "ja"). 못 그리는 언어는 영문. 바꾸면 외워 둔 것을 비운다
+-- 언어를 정한다("ko" · "en" · "es" · "th" · "ja" · "zh"). 못 그리는 언어는 영문. 바꾸면 외워 둔 것을 비운다
 function Lang.set(code: string)
 	if not Lang.SUPPORTED[code] then
 		code = "en"
@@ -457,7 +458,8 @@ function Lang.set(code: string)
 end
 
 -- 로블록스의 언어 설정(LocaleId · "ko-kr" · "es-mx" · "th-th" …)에서: 앞 두 글자가 그릴 수 있는 언어면 그것, 아니면 "en".
---  설정 창에서 고른 것(choice: "auto" · "ko" · "en" · "es" · "th" · "ja")이 있으면 그것(2026-12-06 S663 — 스페인어 · 태국어 · S664 일본어)
+--  중국어(zh-tw · zh-hk · zh-cn …)는 모두 번체로(S918: 로블록스의 중국어는 zh-cn · zh-tw 둘뿐이라 싱가포르의 중국어 사용자는 zh-cn으로 온다 — 제가 정한 것)
+--  설정 창에서 고른 것(choice: "auto" · "ko" · "en" · "es" · "th" · "ja" · "zh")이 있으면 그것(2026-12-06 S663 — 스페인어 · 태국어 · S664 일본어)
 function Lang.pick(localeId: any, choice: any): string
 	if typeof(choice) == "string" and choice ~= "auto" and Lang.SUPPORTED[choice] then
 		return choice

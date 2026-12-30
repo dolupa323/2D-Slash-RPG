@@ -323,7 +323,7 @@ do
 	pixelText.Register("small", KIT.font.small, {})
 	pixelText.RegisterMore("small", KIT.font.more.small, "")
 	local inner, K = Layout.detailInner(), Layout.DETAIL
-	for _, L in { "ko", "en", "es", "th", "ja" } do
+	for _, L in { "ko", "en", "es", "th", "ja", "zh" } do
 		Lang.set(L)
 		for _, k in { "pickHint", "pickNote" } do
 			local s = Lang.t(EW[k])

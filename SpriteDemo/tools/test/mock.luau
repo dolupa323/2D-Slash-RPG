@@ -311,6 +311,24 @@ local function requireMock(target)
 		set0(wrapT(nil))
 	end
 	-- LUNE_LANG_SWEEP=1(2026-10-27 영문): 도트 글씨가 그리는 글을 모두 영문으로 바꿔 보고, 못 바꾼 글을 모은다(finish가 적는다)
+	-- 번체 중국어(2026-12-30 S918): 게임(client/lune/ui/ui.luau · boot)이 거는 글자판과 고리를 시험에도 — 화면 틀 없이 글씨 모듈만 쓰는 시험이 중국어를 진짜 폭으로 잰다
+	if path == "Client/ui/pixelText" and type(result) == "table" and result.RegisterHant then
+		local Lang = requireMock("ReplicatedStorage/shared/lune/lang")
+		local HANT = requireMock("ReplicatedStorage/shared/lune/data/kit.generated").font.hant
+		local sets = {}
+		for key, meta in HANT.sets do
+			sets[key] = { meta = meta, images = meta.files }
+		end
+		local reg = result.Register
+		result.Register = function(key, meta, pages)
+			reg(key, meta, pages)
+			result.RegisterHant(HANT.chars, sets)
+		end
+		result.RegisterHant(HANT.chars, sets)
+		result.HantWhen = function()
+			return Lang.code == "zh"
+		end
+	end
 	if LANG_SWEEP and path == "Client/ui/pixelText" then
 		local Lang = requireMock("ReplicatedStorage/shared/lune/lang")
 		Lang.set(SWEEP_LANG) -- (2026-12-06 S663: LUNE_LANG_SWEEP=es · th = that language — words it lacks show in English)

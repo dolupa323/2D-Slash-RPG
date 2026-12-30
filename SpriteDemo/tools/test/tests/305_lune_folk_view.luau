@@ -479,7 +479,7 @@ eq(WW.tabsOf(1)[1], "journey", "첫눈 축제의 탭 줄 = 그대로(여정이 �
 eq(WW.tabsOf(2)[1], "folk", "설날 대축제의 탭 줄 = 「놀이」가 맨 앞")
 eq(#WW.tabsOf(1), 6, "첫눈 축제 = 여섯 탭")
 eq(#WW.tabsOf(2), 7, "설날 대축제 = 일곱 탭")
-local LANGS = { "ko", "en", "es", "th", "ja" }
+local LANGS = { "ko", "en", "es", "th", "ja", "zh" }
 -- 전부터 넘치던 다른 말의 글(이 시험이 보는 것은 새 글이다)
 local OLD = { "Raids de la Grieta", "Aventurero de la Nieve", "Sellos, rango", "Una casilla", "Siguiente recompensa", "Coleccionista", "Fiesta Año Nuevo · quedan", "Reclamar", "ส่ง" }
 for _, code in LANGS do

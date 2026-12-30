@@ -359,7 +359,7 @@ do
 		fits(Format.fill(W.gotMany, { name = "보라 오리", n = 4 }), "ko")
 		fits(Format.fill(W.gotManyBox, { name = "보라 오리", n = 4, item = "윤슬 조각" }), "ko 보관함")
 		fits("가방과 보관함이 가득 찼다 — 자리를 비우고 다시 적어 주세요", "ko 가득")
-		for _, L in { "en", "es", "th", "ja" } do
+		for _, L in { "en", "es", "th", "ja", "zh" } do
 			local D = req("ReplicatedStorage/shared/lune/data/lang_" .. L .. ".generated")
 			local dict = D.dict or D.words or D
 			local a = dict[W.gotMany]

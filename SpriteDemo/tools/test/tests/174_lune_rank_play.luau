@@ -283,7 +283,7 @@ do
 	expect(classBox ~= nil, "직업 칸(x 134)이 있다")
 	local classRight = if classBox then classBox.x + classBox.width else 216
 	local CLASSES = req("ReplicatedStorage/shared/lune/data/classes.generated")
-	for _, code in { "ko", "en", "es", "th", "ja" } do
+	for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 		Lang.set(code)
 		for _, id in CLASSES.order do
 			local name = if code == "ko" then CLASSES.classes[id].name else Lang.t(CLASSES.classes[id].name)

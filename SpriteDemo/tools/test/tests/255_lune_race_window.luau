@@ -118,7 +118,7 @@ for _, id in K.stand do
 end
 expect(table.find(K.stand, "me@run") ~= nil and table.find(K.stand, "mount_xm_sleigh") == nil, "S687: 그림 띠 = 내 캐릭터가 달린다(썰매가 아니다)")
 
-for _, code in { "ko", "en", "es", "th", "ja" } do
+for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 	Lang.set(code)
 	pixelText.SetTranslator(Lang.t)
 	EventTab.clock = function() return at(2026, 12, 8, 12) end

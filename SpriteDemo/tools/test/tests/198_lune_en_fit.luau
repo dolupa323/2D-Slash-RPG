@@ -200,7 +200,7 @@ do
 	local chan = Format.fill(Channel.DATA.words.row, { n = 2 })
 	local measure = function(t) return (pixelText.Measure(t, "small")) end
 	local longest = nil -- (the longest English map name that splits channels - for the narrow check below)
-	for _, code in { "ko", "en", "es", "th", "ja" } do
+	for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 		Lang.set(code)
 		pixelText.SetTranslator(Lang.t)
 		local lines, cut, bad = 0, 0, {}

@@ -611,7 +611,7 @@ do
 	local newView = Invite.view(account(FROM + DAY, 3), 3, { uid = 3003 }, at)
 	local oldView = Invite.view(account(FROM - DAY, 3), 3, { uid = 4004 }, at)
 	expect(IW.pickTab(invView) == "friends" and IW.pickTab(nbView) == "fresh" and IW.pickTab(newView) == "fresh" and IW.pickTab(oldView) == "invite", "처음 탭: 친구가 있으면 「초대한 친구」 · 받을 새 친구 칸 · 이을 수 있으면 「새 친구」 · 아니면 「초대하기」")
-	for _, code in { "ko", "en", "es", "th", "ja" } do
+	for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 		Lang.set(code)
 		pixelText.SetTranslator(Lang.t)
 		local function open(v, tab)

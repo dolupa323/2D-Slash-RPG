@@ -323,8 +323,9 @@ for _, k in { "carrot", "bell", "box" } do
 	expect(CHARS.chars[D.art[k]] and CHARS.chars[D.art[k]].clips.idle, "아이템 " .. k .. "의 그림 " .. tostring(D.art[k]))
 end
 
-for _, code in { "ko", "en", "es", "th", "ja" } do
+for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 	Lang.set(code)
+	Race.rec(me.acct.wn).n = 0 -- (눈꽃은 하루 5판까지 — 언어가 여섯이라 판 수를 되돌린다: 2026-12-30 S918)
 	pixelText.SetTranslator(Lang.t)
 	table.clear(cuts)
 	table.clear(calls)

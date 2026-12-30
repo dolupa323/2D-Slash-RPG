@@ -1183,7 +1183,7 @@ do
 			end
 			expect(width(shownText) <= room, ("%s — %s: 「%s」 %d / %d"):format(Lang.code, why, shownText, width(shownText), room))
 		end
-		for _, code in { "ko", "en", "es", "th", "ja" } do
+		for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 			Lang.set(code)
 			for _, c in View.cats() do
 				fits(c.name, chip - 6, "분류")
@@ -1489,7 +1489,7 @@ do
 			-- 다른 말의 화면: 줄의 글은 「 · 」 조각마다 바뀐다 — 사람의 이름과 「x수」는 그대로
 			local Lang = req("ReplicatedStorage/shared/lune/lang")
 			local composed = W.sold .. " · " .. Format.fill(W.soldN, { n = 3 }) .. " · " .. Format.fill(W.buyer, { name = "Moon x2" }) .. " · Star x1"
-			for _, code in { "en", "es", "th", "ja" } do
+			for _, code in { "en", "es", "th", "ja", "zh" } do
 				Lang.set(code)
 				local out = Lang.t(composed)
 				expect(not Lang.hasHangul(out) and string.find(out, "Moon x2", 1, true) ~= nil and string.find(out, "Star x1", 1, true) ~= nil, ("%s: 사 간 사람이 여럿인 줄이 그 말로 바뀐다 — %s"):format(code, out))

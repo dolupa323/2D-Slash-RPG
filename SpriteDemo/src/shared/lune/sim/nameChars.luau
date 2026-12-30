@@ -19,6 +19,13 @@ do
 			KANJI[code] = true
 		end
 	end
+	-- 번체 중국어의 상용한자(2026-12-30 S918 — 대만 · 싱가포르 사람이 제 글자로 이름을 짓게): 글자판 font.hant에 있는 한자
+	local hant = KIT.font and KIT.font.hant
+	for _, code in utf8.codes(hant and hant.chars or "") do
+		if code >= 0x4E00 and code <= 0x9FFF then
+			KANJI[code] = true
+		end
+	end
 end
 
 -- 글자 하나의 갈래: "ko" · "ja" · "en" · "digit" · nil(쓸 수 없는 글자)

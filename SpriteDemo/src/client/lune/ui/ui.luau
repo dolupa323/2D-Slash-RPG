@@ -37,6 +37,18 @@ for key, meta in KIT.font.more or {} do
 	end
 	pixelText.RegisterMore(key, meta, images)
 end
+-- 번체 중국어의 글자판(2026-12-30 S918 — 공방 js/font.js buildMoreAtlas의 hant)
+if KIT.font.hant then
+	local sets = {}
+	for key, meta in KIT.font.hant.sets do
+		local images = {}
+		for i, file in meta.files do
+			images[i] = ASSETS[file] or ""
+		end
+		sets[key] = { meta = meta, images = images }
+	end
+	pixelText.RegisterHant(KIT.font.hant.chars, sets)
+end
 -- 태국어의 위아래 부호를 놓는 규칙(S663 — 태국 글자도 덧붙인 글자판에 있다)
 pixelText.SetMarks(KIT.font.thai)
 

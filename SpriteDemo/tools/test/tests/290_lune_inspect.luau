@@ -477,7 +477,7 @@ pixelText.RegisterMore("small", KIT.font.more.small, "") -- (일본어 · 태국
 local function width(s: string): number
 	return (pixelText.Measure(s, "small"))
 end
-for _, code in { "ko", "en", "es", "th", "ja" } do
+for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 	Lang.set(code)
 	local tr = if code == "ko" then function(s) return s end else Lang.t
 	for _, k in { "캐릭터 정보", InspectOps.WHY.gone, IW.WORDS.failed, IW.WORDS.loading } do

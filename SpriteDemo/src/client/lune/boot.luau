@@ -22,6 +22,10 @@ do
 	Lang.set(Lang.pick(if ok then locale else nil, nil))
 	local pixelText = require(script.Parent.Parent.modules.ui.pixelText)
 	pixelText.SetTranslator(Lang.t)
+	-- (2026-12-30 S918 번체 중국어) 중국어 화면은 한자를 대만의 모양으로 · 줄은 한자 사이에서 바꾼다
+	pixelText.HantWhen = function(): boolean
+		return Lang.code == "zh"
+	end
 	-- (2026-11-24 영문) 본문 글씨의 한 줄 글이 칸을 넘으면 작은 글씨로 — 화면의 말이 한국어가 아닐 때만(한국어 화면은 그대로)
 	pixelText.ShrinkWhen = function(): boolean
 		return Lang.code ~= "ko"

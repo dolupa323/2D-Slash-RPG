@@ -326,7 +326,7 @@ do
 	text.Register("body", KIT.font.body, {})
 	text.RegisterMore("body", KIT.font.more.body, "")
 	text.SetMarks(KIT.font.thai)
-	for _, code in { "ko", "en", "es", "th", "ja" } do
+	for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 		Lang.set(code)
 		local head, line = Lang.t(G.words.head), Lang.t(G.words.text)
 		expect(code == "ko" or (head ~= G.words.head and line ~= G.words.text), code .. ": 옮긴 글이 있다 — " .. head .. " / " .. line)

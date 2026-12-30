@@ -143,7 +143,7 @@ do
 		pixelText.RegisterMore(key, meta, "")
 	end
 	local room = L.detailButtonW(K.btnCols) - 6
-	for _, code in { "ko", "en", "es", "th", "ja" } do
+	for _, code in { "ko", "en", "es", "th", "ja", "zh" } do
 		Lang.set(code)
 		for _, word in { BMW.openMany, BMW.giftItem } do
 			local t = if code == "ko" then word else Lang.t(word)

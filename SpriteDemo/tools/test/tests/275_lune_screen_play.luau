@@ -11,7 +11,7 @@ local SEED = SCREEN_SEED or 735
 local WHO = SCREEN_WHO or "riven"
 local LONG = SCREEN_N ~= nil
 
-local g = SCREEN_GAME({ seed = SEED, who = WHO, long = LONG, admin = SEED % 2 == 0, locale = ({ "ko-kr", "en-us", "es-mx", "th-th", "ja-jp" })[SEED % 5 + 1] })
+local g = SCREEN_GAME({ seed = SEED, who = WHO, long = LONG, admin = SEED % 2 == 0, locale = ({ "ko-kr", "en-us", "es-mx", "th-th", "ja-jp", "zh-tw" })[SEED % 6 + 1] })
 local rig, state, World, SCENES, Weekly, Input, Windows, Stage = g.rig, g.state, g.World, g.SCENES, g.Weekly, g.Input, g.Windows, g.Stage
 local session, atTitle, enterAs, findButton, dump, rnd, int, pick, sreq, creq, ORDER = g.session, g.atTitle, g.enterAs, g.findButton, g.dump, g.rnd, g.int, g.pick, g.sreq, g.creq, g.ORDER
 local V = Vector2.new

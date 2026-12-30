@@ -42,7 +42,7 @@ function ViewOpts.import(sound: any)
 			ViewOpts[key] = if sound[key] == 1 or sound[key] == 2 then sound[key] else 0
 		end
 		ViewOpts.dnum = if sound.dnum == 1 then 1 else 0 -- 피해 숫자 모양(2026-12-29 S906): 0 쌓이는 숫자(지금까지) · 1 솟는 숫자
-		ViewOpts.lang = if sound.lang == "ko" or sound.lang == "en" or sound.lang == "es" or sound.lang == "th" or sound.lang == "ja" then sound.lang else "auto" -- (es · th — 2026-12-06 S663 · ja — S664)
+		ViewOpts.lang = if sound.lang == "ko" or sound.lang == "en" or sound.lang == "es" or sound.lang == "th" or sound.lang == "ja" or sound.lang == "zh" then sound.lang else "auto" -- (es · th — 2026-12-06 S663 · ja — S664)
 		ViewOpts.touch = if sound.touch == "old" or sound.touch == "left" then sound.touch else "new" -- left = 왼손 배치(셋째 — 2026-11-14) · 2026-11-13의 bar(바로가기)는 새 배치로(바로가기 줄은 이제 세 배치 모두)
 		ViewOpts.bar = if typeof(sound.bar) == "table" then table.clone(sound.bar) else nil -- 바로가기 줄에 놓은 것(2026-11-13 — touchBar.luau)
 		ViewOpts.notice = if typeof(sound.notice) == "number" then sound.notice else 0 -- 마지막으로 본 공지(2026-11-14 — ui/noticeWindow.luau)

@@ -48,6 +48,31 @@ function exports.RegisterMore(key: string, meta, images: string | { string })
 	moreOf[font] = { map = map, meta = meta, images = if type(images) == "table" then images else { images } }
 end
 
+-- 번체 중국어의 글자판(2026-12-30 S918 — 사용자 "대만, 싱가포르용 번체중국어로 게임 플레이할수있게해줘"): 상용한자 5,400여 자를 글씨마다 따로(대만의 글자 모양 — Fusion Pixel · GNU Unifont).
+--  chars = 글자들을 이은 글 하나(다섯 글씨가 같은 차례) · set = { cellW, cellH, up, pad, cols, perPage, adv } · images = 그림들
+--  HantWhen()이 참이면(중국어 화면 — boot가 단다) 한자와 중국어 부호를 여기서 먼저 찾는다. 꺼져 있으면 덧붙인 글자판(일본 모양)에 없는 글자만 여기서(다른 나라 말 화면에서도 대만 사람의 채팅 · 이름이 보이게)
+exports.HantWhen = nil :: (() -> boolean)?
+local function hantOn(): boolean
+	return exports.HantWhen ~= nil and (exports.HantWhen :: any)() == true
+end
+local HANT = 1000000 -- glyphInfo가 돌려주는 번호: -(HANT + 차례)
+local hantMap = nil :: { [number]: number }? -- [글자 코드] = 차례(1부터)
+local hantOf = {} -- [글꼴 규칙 표] = { meta, images }
+function exports.RegisterHant(chars: string, sets: { [string]: any })
+	local map, i = {}, 0
+	for _, code in utf8.codes(chars) do
+		i += 1
+		map[code] = i
+	end
+	hantMap = map
+	for key, set in sets do
+		local font = fonts[key]
+		if font then
+			hantOf[font] = set
+		end
+	end
+end
+
 local ZWSP = 0x200B -- 폭 없는 빈칸(태국어의 낱말 사이 — 줄을 바꿀 수 있는 자리 · 그리지 않는다)
 local ZWSP_CH = utf8.char(ZWSP)
 
@@ -150,6 +175,11 @@ local function glyphInfo(font, code: number): (number, number)
 	elseif code >= JAMO_START and code <= JAMO_END then
 		return base + (code - JAMO_START), font.hangulAdv or font.cellW
 	end
+	local hi = if hantMap and code >= 0x2014 then hantMap[code] else nil -- 번체 중국어의 글자(2026-12-30 S918)
+	local hant = if hi then hantOf[font] else nil
+	if hant and hantOn() then
+		return -(HANT + hi :: number), hant.meta.adv
+	end
 	for i, ch in font.extra do
 		if utf8.codepoint(ch) == code then
 			return 95 + i - 1, font.extraAdv[i]
@@ -161,6 +191,9 @@ local function glyphInfo(font, code: number): (number, number)
 		if i then
 			return -i, more.meta.adv[i]
 		end
+	end
+	if hant then
+		return -(HANT + hi :: number), hant.meta.adv
 	end
 	return 63 - 32, font.asciiAdv[63 - 31] -- "?"
 end
@@ -223,6 +256,32 @@ for _, c in utf8.codes("、。，．！？）」』】〕〉》ー・…ぁぃ�
 	NO_START[c] = true
 end
 
+-- 중국어의 줄 바꿀 자리(2026-12-30 S918): 띄어쓰기가 없어 글자마다 바꿀 수 있다 — 한자 사이에 폭 없는 빈칸을 넣어 Wrap이 거기서 바꾸게 한다.
+--  줄머리에 오지 않는 부호(，。」 …) 앞 · 줄끝에 오지 않는 부호(「（ …) 뒤에는 넣지 않는다 · 숫자와 영문(Lv.30 · +10%)은 나누지 않는다
+local NO_END = {}
+for _, c in utf8.codes("「『（【〈《") do
+	NO_END[c] = true
+end
+local function isHan(c: number): boolean
+	return (c >= 0x4E00 and c <= 0x9FFF) or (c >= 0x3001 and c <= 0x3011) or (c >= 0xFF01 and c <= 0xFF5E)
+end
+local HAN_BYTES = "[\xE3-\xE9\xEF][\x80-\xBF][\x80-\xBF]"
+local function hanBreaks(word: string): string
+	if not string.find(word, HAN_BYTES) or not hantOn() then
+		return word
+	end
+	local out, prev = {}, nil
+	for _, c in utf8.codes(word) do
+		if prev and (isHan(prev) or isHan(c)) and not NO_START[c] and not NO_END[prev] and c ~= 0x25 and prev ~= 0x2B then -- (「%」 앞 · 「+」 뒤는 붙인다)
+			table.insert(out, ZWSP_CH)
+		end
+		table.insert(out, utf8.char(c))
+		prev = c
+	end
+	return table.concat(out)
+end
+exports.HanBreaks = hanBreaks
+
 -- 폭에 맞춰 줄바꿈: 띄어쓰기에서 먼저 끊고, 한 낱말이 폭보다 길면 글자에서 끊는다(공방 js/font.js wrap과 같은 규칙).
 function exports.Wrap(text: string, maxWidth: number, fontKey: string?, raw: boolean?): string
 	local font = fonts[fontKey or "body"]
@@ -232,7 +291,7 @@ function exports.Wrap(text: string, maxWidth: number, fontKey: string?, raw: boo
 		local line = ""
 		for word in (para .. " "):gmatch("(.-) ") do
 			-- 태국어(2026-12-06 S663): 낱말 사이의 폭 없는 빈칸(U+200B — 공방 lang_export가 넣는다)에서도 줄을 바꾼다(빈칸 없이 잇는다)
-			for pi, piece in string.split(word, ZWSP_CH) do
+			for pi, piece in string.split(hanBreaks(word), ZWSP_CH) do
 				local joint = if pi == 1 then " " else ZWSP_CH
 				local try = if line == "" then piece else line .. joint .. piece
 				if lineWidth(font, try) <= maxWidth then
@@ -297,7 +356,7 @@ function exports.Fit(text: string, maxWidth: number, maxLines: number?, fontKey:
 		return fitLine(font, (text:gsub("\n", " ")), maxWidth)
 	end
 	if exports.OnCut then
-		for word in string.gmatch((string.gsub(text, "\xE2\x80\x8B", " ")), "%S+") do -- (태국어는 폭 없는 빈칸 U+200B도 낱말 사이 — Wrap이 거기서 줄을 바꾼다)
+		for word in string.gmatch((string.gsub(hanBreaks(text), "\xE2\x80\x8B", " ")), "%S+") do -- (태국어는 폭 없는 빈칸 U+200B도 낱말 사이 — Wrap이 거기서 줄을 바꾼다)
 			if lineWidth(font, word) > maxWidth then
 				exports.OnCut("break", text, maxWidth, maxLines, fontKey)
 				break
@@ -472,9 +531,9 @@ function Label:_render()
 		for ci, code in codes do
 			local index, adv = glyphInfo(font, code)
 			if index < 0 then -- 덧붙인 글자판의 글자(2026-12-06 S663)
-				local more = moreOf[font]
+				local more = if index <= -HANT then hantOf[font] else moreOf[font]
 				local m = more.meta
-				local k = -index - 1
+				local k = -index - 1 - (if index <= -HANT then HANT else 0)
 				local per = m.perPage or #m.chars
 				local page, j = k // per, k % per -- (판이 여러 장 — S664)
 				local gx = x + (if m.ox then m.ox[k + 1] or 0 else 0) + (if dxs then dxs[ci] else 0)

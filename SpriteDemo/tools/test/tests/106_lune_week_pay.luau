@@ -36,7 +36,7 @@ do
 	eq(#n, 4, "노말도 네 줄")
 	eq(n[4], "", "노말 넷째 줄은 비었다")
 	eq(#Weekly.payLines(nil, "hard"), 4, "보상이 없는 보스도 네 줄(빈 줄)")
-	for _, l in { "en", "es", "th", "ja" } do
+	for _, l in { "en", "es", "th", "ja", "zh" } do
 		local D = req("ReplicatedStorage/shared/lune/data/lang_" .. l .. ".generated")
 		local dict = D.words
 		expect(dict["Lv.{lv} 젬 {n}개씩(드롭률만큼 더)"] ~= nil and dict["젬은 하드에서만 나온다"] ~= nil, l .. ": 젬 줄 두 글의 번역이 있다")
