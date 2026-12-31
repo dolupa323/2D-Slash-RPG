@@ -40,6 +40,7 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		WeeklyWindow.last, WeeklyWindow.practice = b.id, false -- 다른 보스의 문이다: [연습]을 풀어 둔다(2026-12-27 S868 — 앞 보스에서 고른 「연습」이 남아, 보상 없는 싸움을 모르고 했다)
 	end
 	local view = {}
+	local seenWeek = Weekly.weekOf(os.time()) -- 이 창이 보여 주는 주(열어 둔 채 목요일 0시를 넘기면 아래에서 다시 묻는다 — 2026-12-31 S931)
 	Ui.text(body, b.name, 0, 2, w - 90, { font = "body", color = C.gold })
 	local week = Ui.text(body, "", 0, 4, w, { align = "right", color = C.accent })
 	Ui.text(body, b.text, 0, S.textY, w, { lines = S.textLines, color = C.text })
@@ -107,6 +108,14 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 	local note = Ui.text(body, "", 0, S.footY + down, w, { color = C.dim })
 
 	function view.refresh()
+		-- 주가 바뀌었으면 [연습]을 풀어 둔다(2026-12-31 S931 — 지난주에 고른 「연습」이 남아, 목요일 0시에 연 새 주의 첫 싸움을 기록 · 보상 없는 연습으로 했다)
+		local thisWeek = Weekly.weekOf(os.time())
+		if WeeklyWindow.week ~= thisWeek then
+			if WeeklyWindow.week ~= nil then
+				WeeklyWindow.practice = false
+			end
+			WeeklyWindow.week = thisWeek
+		end
 		local me = ctx.me()
 		local level = if me then me.level else 1
 		local got = ctx.week()
@@ -137,10 +146,8 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		if prac then
 			lines, itemAt = { W.practicePay, "", "", "" }, 0 -- 연습: 보상 없음(2026-11-10)
 		end
-		for i, t in lines do
-			if not payRows[i] then
-				continue
-			end
+		for i in payRows do -- (줄마다 — 보낸 줄이 모자라면 비운다: 2026-12-31 S931 — 탈것이 나오는 보스는 줄이 다섯이라, 「연습」을 골라도 다섯째 줄의 「Lv.1 젬 2개씩」이 남았다)
+			local t = lines[i] or ""
 			-- 칸(w - payLabelW)을 넘는 줄(소비 아이템이 넷 — 용암 거인 · 2026-11-07 윤슬 조각을 더하며): 뒤에서부터 덜어 내고 「 외 n가지」(글은 칸을 넘지 않는다)
 			local avail = w - S.payLabelW
 			-- (연습의 한 줄 「없음 — 연습은 보상 · 격파 기록이 없다」는 이름의 목록이 아니라 한 문장 — 덜어 내지 않는다: 2026-12-10 영문 훑기에서 「None — 연습은 보상 +1 more」로 갈렸다)
@@ -183,6 +190,21 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		note:color(if why then C.red else C.dim)
 	end
 	view.refresh()
+	local alive = true
+	function view.destroy()
+		alive = false
+	end
+	task.spawn(function() -- 창을 열어 둔 채 목요일 0시를 넘겼다: 이번 주의 격파를 다시 묻는다(2026-12-31 S931 — 전에는 닫았다 열 때까지 「이번 주 1/1」이 남아 입장이 막혔다)
+		while alive and body.Parent do
+			task.wait(1)
+			local now = Weekly.weekOf(os.time())
+			if now ~= seenWeek and alive and body.Parent then
+				seenWeek = now
+				ctx.weekDo("view")
+				view.refresh()
+			end
+		end
+	end)
 	return view
 end
 

@@ -1508,6 +1508,9 @@ function World.removePlayer(player)
 		pcall(require(script.Parent.raceGame).left, s, World.raceDeps()) -- 루돌프 레이싱(2026-12-09 S686 혼자 달리기): 달리던 판은 버린다
 	end
 	leaving[player.UserId] = true -- 나가며 저장하는 중(같은 서버로 곧바로 다시 들어오면 이 저장이 끝난 뒤에 읽는다 — addPlayer)
+	-- 서버가 닫히기를 여기서부터 붙든다(World.stop은 saving이 0이 될 때까지 기다린다). 2026-12-31 S931: 저장하기 전에 저장소를 기다리는 일(아래의 잠금 확인 S922 · 경매장)이 있는데
+	--  saving은 저장을 시작해야 올랐다 → 그 틈에 서버가 닫히면 나가는 사람의 마지막 저장(길면 1분 — 방금 깬 보스의 기록 · 보상)을 놓쳤다. saveAccount는 스스로 또 올리고 내린다
+	saving += 1
 	if s and s.hero and s.gbRun and World.gbossFinish then
 		pcall(World.gbossFinish, s) -- (2026-11-24) logged out inside the guild boss room: the record so far counts
 	end
@@ -1521,17 +1524,23 @@ function World.removePlayer(player)
 		forgetIn(rooms[s.field], s.field, s.hero) -- 나간 사람의 늦게 드는 타를 버린다(Room:forget)
 	end
 	-- (2026-12-31 S922: 나갈 때도 잠금을 다시 본다 — 오래 멈췄다 되살아난 서버가, 그 사이 다른 서버에서 놀고 저장한 것을 옛 것으로 덮었다)
-	if s and s.held and not s.guest and not stillHeld(player.UserId) then
-		s.guest, s.held = true, false
-		warn(("[lune] %d의 계정의 잠금을 잃었다 — 나가며 저장하지 않는다"):format(player.UserId))
+	local ok, err = pcall(function() -- (여기서 오류가 나도 아래의 saving · leaving은 꼭 풀린다)
+		if s and s.held and not s.guest and not stillHeld(player.UserId) then
+			s.guest, s.held = true, false
+			warn(("[lune] %d의 계정의 잠금을 잃었다 — 나가며 저장하지 않는다"):format(player.UserId))
+		end
+		if s and s.hero then
+			marketIdle(s)
+			pcall(Analytics.finish, s)
+			saveAccount(s)
+		elseif s and s.dirty and s.loaded and not s.guest then
+			saveAccount(s) -- 캐릭터 고르기 화면에서 바꾼 것(소리 설정)을 남기고 나간다(2026-10-18 검토)
+		end
+	end)
+	if not ok then
+		warn("[lune] 나가며 저장하다 오류: " .. tostring(err))
 	end
-	if s and s.hero then
-		marketIdle(s)
-		pcall(Analytics.finish, s)
-		saveAccount(s)
-	elseif s and s.dirty and s.loaded and not s.guest then
-		saveAccount(s) -- 캐릭터 고르기 화면에서 바꾼 것(소리 설정)을 남기고 나간다(2026-10-18 검토)
-	end
+	saving -= 1
 	-- 저장을 끝낸 뒤에 계정의 잠금을 푼다(다른 서버로 옮겨 가면 그 서버가 바로 잡는다)
 	if s and s.held and Store.unlock then
 		Store.unlock(player.UserId)
@@ -3673,7 +3682,7 @@ function World.stepRoom(key, room, dt: number)
 					wk.who, wk.mul, wk.test = {}, 1, nil
 					for _, s in here do
 						local first = Weekly.mark(s.hero.rift, wk.boss, wk.mode, now)
-						s.dirty = true
+						saveSoon(s) -- 몇 초 안에 저장한다(2026-12-31 S931 — 전에는 60초마다 도는 저장을 기다려, 그 사이 서버가 갑자기 꺼지면 격파의 기록이 없었다)
 						Analytics.custom(s, "WeeklyClear", 1, wk.boss .. "_" .. wk.mode)
 						if s.acct then
 							require(lune.sim.winter).count(s.acct.wn, "boss", 1) -- 겨울 패스의 미션(2026-11-24 — 연습이 아닌 격파)

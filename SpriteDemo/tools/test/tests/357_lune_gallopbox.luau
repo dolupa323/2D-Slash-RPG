@@ -61,6 +61,9 @@ do
 		expect(goods ~= nil and goods.icon == "ride_" .. o.id and goods.name == q.name, o.id .. ": 경매장 물건 · 제 아이콘")
 		expect(KIT.parts.icons.icons["ride_" .. o.id] ~= nil and KIT.parts.pics.icons["ride_" .. o.id] ~= nil, o.id .. ": 아이콘 그림")
 	end
+	for _, id in { "mount_rb_ostrich", "mount_rb_tortoise", "mount_rb_mammoth", "mount_rb_leopard", "mount_rb_steamcar", "mount_rb_unicorn" } do -- (2026-12-31 S929 사용자 "합격선은 카피바라, 여우 밖에 없어 나머지는 다 다시만들어")
+		expect(MOUNT[id] == nil and CHARS.chars[id] == nil and Items.goods("bm_cos_" .. id) == nil, id .. ": 빠진 것은 어디에도 없다")
+	end
 	expect(math.abs(sum - 100) < 1e-6, "확률의 합 100")
 	local function near(a: number, b: number): boolean
 		return math.abs(a - b) < 1e-6
@@ -68,7 +71,7 @@ do
 	expect(near(by.rare, 19) and near(by.epic, 12) and near(by.unique, 7) and near(by.legendary, 5), "레어 19% · 에픽 12% · 유니크 7% · 레전드리 5%")
 	expect(KIT.parts.icons.icons.bm_mountbox2 ~= nil and KIT.parts.pics.icons.bm_mountbox2 ~= nil and p.icon == "bm_mountbox2", "상자의 그림")
 	local rows = Odds.box("mountbox2", nil).rows
-	expect(#rows == 8 and rows[1][1] == "귤 카피바라 · 레어" and rows[8][1] == "별밤 유니콘 · 레전드리", "확률 창에 이름 · 등급: " .. rows[1][1] .. " / " .. rows[8][1])
+	expect(#rows == 8 and rows[1][1] == "귤 카피바라 · 레어" and rows[8][1] == "해골 뿔 정령 · 레전드리", "확률 창에 이름 · 등급: " .. rows[1][1] .. " / " .. rows[8][1])
 	-- 자리: 꾸밈 탭에서 윤슬 탈것 상자가 있던 곳(염색 상자 다음 · 말풍선 상자 앞)
 	local look = BM.shop.rows.look
 	local at = table.find(look, "mountbox2")
@@ -139,12 +142,12 @@ end
 -- ③ 뽑기 연출 · 여러 개
 do
 	local GachaView = g.creq("Client/lune/ui/gachaView")
-	local a = GachaView.specOf("mountbox2", "mount_rb_unicorn")
-	expect(a.rare and a.grade == "legendary" and a.name == "별밤 유니콘" and string.find(a.line, "^레전드리 · ") ~= nil, "연출: 레전드리 · 이름 — " .. a.line)
+	local a = GachaView.specOf("mountbox2", "mount_rb_skullbeast")
+	expect(a.rare and a.grade == "legendary" and a.name == "해골 뿔 정령" and string.find(a.line, "^레전드리 · ") ~= nil, "연출: 레전드리 · 이름 — " .. a.line)
 	local b = GachaView.specOf("mountbox2", "mount_rb_capy")
 	expect(not b.rare and string.find(b.line, "^레어 · ") ~= nil, "연출: 레어 — " .. b.line)
-	local m = GachaView.specMany("mountbox2", { { got = "mount_rb_capy" }, { got = "mount_rb_unicorn" }, { got = "mount_rb_capy" } })
-	expect(m.graded == true and m.rareN == 1 and m.many[1].id == "mount_rb_unicorn", "여러 개: 드문 것이 앞에")
+	local m = GachaView.specMany("mountbox2", { { got = "mount_rb_capy" }, { got = "mount_rb_skullbeast" }, { got = "mount_rb_capy" } })
+	expect(m.graded == true and m.rareN == 1 and m.many[1].id == "mount_rb_skullbeast", "여러 개: 드문 것이 앞에")
 end
 
 -- ④ 상점의 카드를 눌러(진짜 누름) 여덟을 차례로 타 본다 — 이름 · 등급이 아래에 · 「원래대로」면 내 탈것으로
