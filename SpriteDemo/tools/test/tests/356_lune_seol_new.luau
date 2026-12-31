@@ -234,10 +234,10 @@ do
 	local a2 = Account.new()
 	a2.wn = wn2
 	local h2 = Hero.new(1, "riven")
-	Bag.give(h2, YEOP, 7000)
+	Bag.give(h2, YEOP, 40000)
 	expect(Winter.buy(wn2, a2, h2, "sl_star", JAN), "장터에서 17성 강화권을 산다")
 	expect(not Winter.buy(wn2, a2, h2, "sl_star", JAN), "한 계정에 하나")
-	eq(Bag.count(h2, YEOP), 4000, "값은 한 번만")
+	eq(Bag.count(h2, YEOP), 22000, "값은 한 번만")
 end
 
 -- ---------- ④ 등급은 새로 ----------

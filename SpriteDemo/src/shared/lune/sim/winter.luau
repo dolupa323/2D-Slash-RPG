@@ -215,12 +215,12 @@ function Winter.pack(t)
 	for id, e in (t.keep and t.keep.shop) or {} do
 		shop[id] = { k = e.k, n = e.n }
 	end
-	local function packPass(r)
+	local function packPass(r, n: number)
 		local c = {}
 		for _, k in COUNTS do
 			c[k] = r.c[k] or 0
 		end
-		return { wk = r.wk, c = c, wp = r.wp, pts = r.pts, free = r.free, paid = r.paid, fx = numList(r.fx), px = numList(r.px), prem = r.prem == true }
+		return { wk = r.wk, c = c, wp = r.wp, pts = r.pts, free = r.free, paid = r.paid, fx = numList(r.fx), px = numList(r.px), prem = r.prem == true, rv = PASSES[n].rv }
 	end
 	local seen = {}
 	for cid, e in t.jr.seen do
@@ -235,8 +235,8 @@ function Winter.pack(t)
 		burnGot = got,
 		hunt = { wk = t.hunt.wk, kills = t.hunt.kills, got = t.hunt.got, all = t.hunt.all, all2 = t.hunt.all2 },
 		shop = shop,
-		pass = packPass(t.p[1]), -- 1차의 기록(그 전의 이름 그대로)
-		pass2 = if t.p[2] then packPass(t.p[2]) else nil, -- 2차의 기록(2026-12-01 밤)
+		pass = packPass(t.p[1], 1), -- 1차의 기록(그 전의 이름 그대로)
+		pass2 = if t.p[2] then packPass(t.p[2], 2) else nil, -- 2차의 기록(2026-12-01 밤)
 		jr = { done = more(idList(t.jr.done, MISSION), t, "done"), got = more(idList(t.jr.got, MISSION), t, "got"), gift = more(idList(t.jr.gift, CHAPTER), t, "gift"), seen = seen, n = table.clone(t.jr.n) },
 		snow = t.snow or 0, -- 마을 눈싸움에서 맞힌 수(2026-11-28 — sim/snowball.luau)
 		xm = require(script.Parent.xmas).pack(t.xm), -- 크리스마스의 받은 선물(2026-11-28 — sim/xmas.luau)
@@ -325,6 +325,11 @@ function Winter.unpack(v: any)
 			end
 		end
 		t.pass.prem = p.prem == true
+		-- 보상이 바뀐 장(공방 winter.js pass.phases의 rv — 2026-12-31 S926): 그 전의 보상판에서 받은 칸을 비워 새 보상을 받을 수 있게 한다. 점수 · 산 프리미엄 · 이미 받은 것은 그대로
+		--  (번호를 함께 적으므로 한 번만 — 사용자 "설날패스 이미 구매한사람은 잘 적용되는거지?")
+		if (PASSES[pn].rv or 1) > (if whole(p.rv, 1, 1000) then p.rv else 1) then
+			t.pass.free, t.pass.paid, t.pass.fx, t.pass.px = 0, 0, {}, {}
+		end
 	end
 	end
 	point(t, Winter.phaseOf(Winter.nowOf(t)))

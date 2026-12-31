@@ -228,7 +228,7 @@ return {
 		boss = { normal = 100, hard = 200, pile = 20 },
 		shop = {
 			{ id = "sl_mount", kind = "mount", ride = "mount_sl_ram", cost = 2500, phase = 2, cur = "coin2" },
-			{ id = "sl_star", kind = "goods", goods = "ticket_star17", n = 1, cost = 3000, limit = 1, phase = 2, cur = "coin2" },
+			{ id = "sl_star", kind = "goods", goods = "ticket_star17", n = 1, cost = 18000, limit = 1, phase = 2, cur = "coin2" },
 			{ id = "sl_pet", kind = "pet", ride = "pet_sl_tiger", cost = 1500, phase = 2, cur = "coin2" },
 			{ id = "sl_dskin", kind = "dskin", dskin = "dsk_yeop", cost = 1000, phase = 2, cur = "coin2" },
 			{ id = "sl_ntag", kind = "ntag", ntag = "ntag_bok", cost = 800, phase = 2, cur = "coin2" },
@@ -635,6 +635,7 @@ return {
 					},
 					big = { 5, 10, 15, 17, 18, 20 },
 					premium = { id = "winterpass2", luna = 490, xp = 10 },
+					rv = 2,
 				},
 			},
 		},

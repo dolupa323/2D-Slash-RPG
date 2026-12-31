@@ -875,7 +875,7 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 			local under = if owned then (if item.per == "day" then W.dayOut elseif item.per == "week" then W.weekOut elseif lim then W.soldOut else W.own)
 				elseif lim then Format.fill(if item.per == "day" then W.dayCount elseif item.per == "week" then W.weekCount else W.count, { n = n, max = lim })
 				else ""
-			local price = Format.short(item.cost)
+			local price = Format.comma(item.cost) -- (줄이지 않고 — 2026-12-31 S926: 「1.8만」은 다른 물건의 「2500」과 견주기 어렵다)
 			local pw = 18 + Ui.measure(price) + 2
 			Ui.smallIcon(c, Winter.coinOf(item), math.floor((cw - pw) / 2), 76)
 			Ui.text(c, price, math.floor((cw - pw) / 2) + 19, 81, pw, { color = hex(L.gold) })
@@ -1059,7 +1059,15 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 				end
 			end
 		end
-		local mark = math.max(0, math.min(P.steps * colW - (w - labW), (step - 3) * colW))
+		-- 처음 펼치는 자리: 지금 단계의 두 칸 앞 · 그보다 앞에 아직 받지 않은 칸이 있으면 그 칸부터(2026-12-31 S926 — 전에는 앞의 받을 칸이 왼쪽에 숨어 있었다)
+		local first = step
+		for k = 1, step do
+			if not gotOf("free", k) or (p.prem and not gotOf("paid", k)) then
+				first = k
+				break
+			end
+		end
+		local mark = math.max(0, math.min(P.steps * colW - (w - labW), math.min(step - 3, first - 1) * colW))
 		-- (CanvasPosition은 화면 점이다 — 창의 UIScale이 2면 34를 줘도 반 칸만 밀린다: 11-28 Studio에서 재 보니 34 → 17칸. 틀의 화면 너비 ÷ 창 너비를 곱한다)
 		local okS, absW = pcall(function()
 			return track.AbsoluteSize.X
@@ -1122,10 +1130,10 @@ function WinterWindow.build(body: Frame, ctx, w: number, _h: number)
 		for id, t in tabs do
 			t:setOn(id == tab)
 		end
-		purse:set(Format.short(have))
+		purse:set(Format.comma(have)) -- (줄이지 않고 — 2026-12-31 S926: 17,950개가 「1.8만」으로 보이면 18,000개짜리를 살 수 있는지 알 수 없다)
 		purseBack.Size = UDim2.fromOffset(28 + (purse:size()), 18) -- (가진 눈꽃의 판 = 그림 + 글의 폭)
 		if purse2 then
-			purse2:set(Format.short(have2))
+			purse2:set(Format.comma(have2))
 			purse2Back.Position = UDim2.fromOffset(12 + 28 + (purse:size()) + 6, K.purseY - 2)
 			purse2Back.Size = UDim2.fromOffset(28 + (purse2:size()), 18)
 		end
