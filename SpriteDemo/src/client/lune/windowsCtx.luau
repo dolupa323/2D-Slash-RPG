@@ -137,6 +137,9 @@ function Ops.bind(d)
 		-- 관리자의 시험용 명령(서버가 계정 번호로 가린다 — 관리자가 아니면 nil이 온다)
 		admin = function(what: string, a: any, b: any, c: any)
 			local ok, got = pcall(Net.Invoke, "Admin", what, a, b, c)
+			if ok and typeof(got) == "table" and typeof(got.cash) == "table" then
+				state.cash = got.cash -- 「캐시」 탭에서 받은 것(2027-01-01 S934): 가방의 「캐시」 탭도 바로 안다
+			end
 			return if ok then got else nil
 		end,
 		-- 관리 창의 「보스 크기」: 보스의 그림만 그 크기(제가 드린 서 있는 그림의 몇 %)로 바꿔 그려 본다 — 싸움의 자리는 설계값(combat의 story.show) 그대로다. 값 없이 부르면 지금 크기(%)만 돌려준다

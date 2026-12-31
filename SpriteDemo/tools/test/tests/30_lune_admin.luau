@@ -109,6 +109,7 @@ local tries = {
 	{ "xp", 100 }, { "dmg", 100 }, { "god", true }, { "heal" }, { "level", 150 }, { "level", 30 }, { "job", 2 }, { "skills", "max" }, { "skills", "reset" }, { "stats", "reset" },
 	{ "money", 100000000 }, { "dust", 1000000 }, { "gear", 30, 5, 5 }, { "goods", "potion1", 999 }, { "quests", "fill" }, { "goto", "r1c3" }, { "awaken" }, { "없는 일" },
 	{ "setGear", "leafcoin|all", 5, 22 }, { "setGear", "frostcoin|weapon", 3, 0 }, { "accAll" }, { "accAll", 22 }, { "unique", "claw_medal" }, { "unique", "claw_medal", 22 }, { "gem", "", 5 }, -- (「장비」 탭 — 2026-12-14 S754)
+	{ "cos", "mount", "*", "give" }, { "cos", "mount", "mount_rb_dodo", "use" }, { "cos", "box", "bm_box_petbox", 10 }, -- (「캐시」 탭 — 2027-01-01 S934)
 }
 for _, t in tries do
 	table.clear(sent)
@@ -439,6 +440,14 @@ do
 			end
 			return item
 		end,
+		-- 「캐시」 탭의 부품(2027-01-01 S934 — 진짜 화면에서 누르는 시험은 368)
+		cellSize = function() return 50 end,
+		scroll = function() local f = frame("Scroll"); f.CanvasPosition = { X = 0, Y = 0 }; return f end,
+		scrollKeep = function() end,
+		slot = function() return { frame = frame("Slot"), setOn = function() end } end,
+		worldIcon = function() return frame("Icon") end,
+		hit = function() return frame("Hit") end,
+		onTap = function() end,
 		field = function() -- 글을 적는 칸(확성기 — 2026-10-21)
 			local f = frame("Field")
 			f.Text = ""

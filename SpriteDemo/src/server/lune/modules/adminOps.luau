@@ -741,6 +741,9 @@ local function onAdmin(player, what: string, a: any, b: any, c: any)
 		fire("CashGot", player, "")
 		sendWho(s.scene)
 		return done(if a == "give" then ("「%s」를 넣었다(가방 「캐시」 탭)"):format(def.name) else ("「%s」를 뺐다"):format(def.name))
+	elseif what == "cos" then
+		-- 「캐시」 탭(2027-01-01 S934): 탈것 · 펫 · 의자 · 무기 스킨 · 염색 · 데미지 스킨 · 말풍선 · 이름표 · 상자를 하나씩 바로 받아 쓴다 — server/lune/modules/adminCash.luau
+		return require(script.Parent.adminCash).run(World, { saveSoon = saveSoon, sendBag = sendBag, sendWho = sendWho }, player, s, a, b, c)
 	elseif what == "rankMounts" then
 		-- 순위 사슴(백금 · 실버 · 동색 — free max · max2 · max3) 넣어 보기 · 빼기(2026-10-26 사용자: "그리고 나도 볼수있어야지"): 내 계정에만 · 바로 저장 · 가방 「캐시」 탭과 방 사람들의 화면을 고친다
 		--  2026-12-19 S804g(사용자 "지금 그리폰이랑 의자랑 내가 확인해볼수가 없어 나도 받아서 확인을 해봐야 될거아니야"): 「순위 선물」 — Lv.200 금 · 은 · 동 그리폰과 만월 왕좌 셋도(CashServer.rankGifts) ·

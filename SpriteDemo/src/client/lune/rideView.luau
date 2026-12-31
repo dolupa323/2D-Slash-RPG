@@ -151,6 +151,7 @@ function RideView:setRide(id: any)
 		end
 	end
 	self.rideId = id
+	self.goP, self.runT0 = nil, nil -- (몸을 폈다 세우는 탈것의 자세 — update의 「go」)
 	if id then
 		self.mount = Sprite.new(self.layer, id, self.z - 1)
 		self.front = Sprite.new(self.layer, id, self.z + 1)
@@ -636,7 +637,25 @@ function RideView:update(now: number, dt: number, x: number, y: number, dir: num
 	if self.dashTo and now < self.dashTo and clips.dash and clips.dash_front then
 		clip, t = "dash", now - (self.dashAt or now)
 	end
-	local f = Sprite.frameAt(self.mount.char, clip, t, clip == "jump" or clip == "dash")
+	local f
+	-- 몸을 폈다 세우는 탈것(2027-01-01 S934 여의주 이무기 — 사용자 "쭉펴지면서 가야지"): 「go」 = 서 있는 자세에서 달리는 자세로 몸이 펴지는 장들.
+	--  나아가면 앞에서 뒤로 · 멈추면 거꾸로 튼다(도중에 바뀌면 그 장에서 되돌아간다). 다 펴진 뒤에는 달리기를 첫 장부터 — 뛰어올라도 편 채로 간다
+	if clips.go and clips.go_front and clip ~= "dash" and clip ~= "fly" then
+		local n, on = #clips.go.frames, clip ~= "idle"
+		local p = self.goP or (if on then n + 1 else 0) -- 0 = 세운 몸 · 1 ~ n = 펴지는 장 · n + 1 = 다 편 몸(처음 보이는 탈것은 이미 끝난 자세로)
+		p = math.clamp(p + (if on then dt else -dt) * clips.go.fps, 0, n + 1)
+		self.goP = p
+		if p <= 0 then
+			clip = "idle"
+		elseif p < n + 1 then
+			clip, f = "go", math.clamp(math.floor(p), 1, n)
+			self.runT0 = nil
+		else
+			self.runT0 = self.runT0 or now
+			clip, t = "run", now - self.runT0
+		end
+	end
+	f = f or Sprite.frameAt(self.mount.char, clip, t, clip == "jump" or clip == "dash")
 	self.shownClip, self.shownF = clip, f -- 지금 그린 동작 · 장(탄 채 대쉬의 잔상이 이 모습을 남긴다 — effects.luau의 rideTrail)
 	self.mount:set(clip, f, x, y, dir)
 	self.front:set(clip .. "_front", f, x, y, dir)

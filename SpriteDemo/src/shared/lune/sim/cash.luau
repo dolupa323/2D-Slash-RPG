@@ -424,7 +424,7 @@ function Cash.dupfixAuto(c, buy, upTo: number, now: number, dry: boolean?)
 end
 
 function Cash.new()
-	return { box = {}, rec = {}, week = 0, wc = {}, once = {}, slots = 0, store = 0, pass = Pass.new(), pets = {}, mounts = {}, petsOut = {}, petOut = false, mount = false, coupons = {}, wskins = {}, wskin = false, dskins = {}, dskin = false, bubbles = {}, bubble = false, ntags = {}, ntag = false, chairs = {}, horns = {}, extra = {}, dupfix = {}, fixGiven = {}, boxReset = 0, log = {}, ev = {}, gift = false, lock = false, rlock = false, luna = 0, giftOut = false, given = {}, tele = 0 } -- (given = 관리자가 준 영구 패스 { [패스] = 준 때 } — 2026-12-06) · (luna · giftOut — 2026-11-11 루나 · rlock = 뽑기 제한 계정 — 상자 결과물의 선물) · coupons = 이 계정이 쓴 쿠폰 { [번호] = 쓴 때 }(2026-10-21) · extra = 더 받은 수(2026-11-10 — Cash.count) · dupfix · log = 아래
+	return { box = {}, rec = {}, week = 0, wc = {}, once = {}, slots = 0, store = 0, pass = Pass.new(), pets = {}, mounts = {}, petsOut = {}, petOut = false, mount = false, coupons = {}, wskins = {}, wskin = false, dskins = {}, dskin = false, bubbles = {}, bubble = false, ntags = {}, ntag = false, chairs = {}, horns = {}, extra = {}, dupfix = {}, fixGiven = {}, boxReset = 0, log = {}, ev = {}, gift = false, lock = false, rlock = false, luna = 0, giftOut = false, given = {}, adm = {}, tele = 0 } -- (adm = 관리 창 「캐시」 탭에서 받은 것 { [이름표] = true } — 2027-01-01 S934 sim/cosAll.luau) · (given = 관리자가 준 영구 패스 { [패스] = 준 때 } — 2026-12-06) · (luna · giftOut — 2026-11-11 루나 · rlock = 뽑기 제한 계정 — 상자 결과물의 선물) · coupons = 이 계정이 쓴 쿠폰 { [번호] = 쓴 때 }(2026-10-21) · extra = 더 받은 수(2026-11-10 — Cash.count) · dupfix · log = 아래
 end
 
 function Cash.product(key: any)
@@ -1594,13 +1594,20 @@ function Cash.pack(c)
 	for _, e in (typeof(c.log) == "table" and c.log) or {} do
 		table.insert(log, { r = e.r, k = e.k, t = e.t, g = e.g, n = e.n, d = e.d, l = e.l, q = e.q, m = e.m })
 	end
+	local adm = {} -- 관리 창 「캐시」 탭에서 받은 것(지금도 가진 것만 — 2027-01-01 S934)
+	for k in (typeof(c.adm) == "table" and c.adm) or {} do
+		if owns(c, k) then
+			table.insert(adm, k)
+		end
+	end
+	table.sort(adm)
 	local fixGiven = {}
 	for k, n in (typeof(c.fixGiven) == "table" and c.fixGiven) or {} do
 		if Gacha.box(k) and whole(n, 1, 9999) then
 			fixGiven[k] = n
 		end
 	end
-	local out = { tele = c.tele or 0, given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, chairs = Cash.chairList(c.chairs), horns = Cash.hornList(c.horns), bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
+	local out = { tele = c.tele or 0, adm = if #adm > 0 then adm else nil, given = table.clone(c.given or {}), rlock = c.rlock == true, luna = c.luna or 0, giftOut = if c.giftOut then table.clone(c.giftOut) else false, boxReset = c.boxReset or 0, fixGiven = fixGiven, log = log, dupfix = dupfix, extra = extra, ntags = Cash.ntagList(c.ntags), ntag = c.ntag, chairs = Cash.chairList(c.chairs), horns = Cash.hornList(c.horns), bubbles = Cash.bubbleList(c.bubbles), bubble = c.bubble, dskins = dskins, dskin = c.dskin, ev = table.clone(c.ev), box = box, rec = table.clone(c.rec), week = c.week, wc = table.clone(c.wc), once = table.clone(c.once), slots = c.slots, store = c.store, pass = Pass.pack(c.pass), pets = pets, mounts = mounts, petsOut = table.clone(Cash.petsOut(c)), petOut = c.petOut, mount = c.mount, coupons = table.clone(c.coupons), wskins = wskins, wskin = c.wskin, gift = if c.gift then table.clone(c.gift) else false, lock = c.lock == true }
 	if c.keep then -- (이 서버가 모르는 것 — 위 keep)
 		for _, e in c.keep.box do
 			table.insert(out.box, { id = e.id, n = e.n })
@@ -1690,6 +1697,14 @@ function Cash.unpack(data: any, baseChars: number?)
 			if owns(c, k) and whole(v, 1, 9999) and n < 300 then
 				c.extra[k] = v
 				n += 1
+			end
+		end
+	end
+	-- 관리 창 「캐시」 탭에서 받은 것(가진 것만 — 2027-01-01 S934)
+	if typeof(data.adm) == "table" then
+		for _, k in data.adm do
+			if owns(c, k) then
+				c.adm[k] = true
 			end
 		end
 	end

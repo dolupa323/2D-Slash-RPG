@@ -191,3 +191,54 @@ do
 	rig.run(0.3)
 	expect(Shop.previewRide() == nil or MOUNT[Shop.previewRide()] ~= nil and g.state.myRide == Shop.previewRide(), "「원래대로」 = 지금 내 탈것")
 end
+
+-- ---- 몸을 폈다 세우는 탈것(2027-01-01 S934 여의주 이무기): 나아가면 「go」 다섯 장을 차례로 → 달리기 첫 장부터 · 멈추면 거꾸로 → 서기 · 도중에 바뀌면 그 장에서 되돌아간다 ----
+--  사용자: "이무기도 달리는개 너무이상해 / 쭉펴지면서 가야지"
+do
+	local g = SCREEN_GAME({ seed = 934, who = "riven", levels = { riven = 120 } })
+	local rig, World, ME = g.rig, g.World, g.rig.player
+	World.jump(ME, "town")
+	rig.run(3)
+	local s = World.session(ME)
+	s.acct.bm.mounts.mount_serpent = true
+	rig.from(ME, "Cash", "ride", "mount_serpent")
+	rig.run(1)
+	local ride = g.state.ride
+	local char = ride.mount.char
+	local n = #char.clips.go.frames
+	eq(n, 5, "펴지는 장의 수")
+	eq(#char.clips.go_front.frames, n, "영웅 앞에 다시 그리는 장도 같은 수")
+	eq(ride.shownClip, "idle", "서 있으면 서기")
+	local KR = g.creq("Client/lune/input").BIND.right.Name
+	local function walk(sec: number): { string }
+		local seen = {}
+		for _ = 1, math.floor(sec * 60 + 0.5) do
+			rig.run(1 / 60)
+			local now = ride.shownClip .. ride.shownF
+			if seen[#seen] ~= now then
+				table.insert(seen, now)
+			end
+		end
+		return seen
+	end
+	rig.key(KR, true)
+	local out = walk(0.6)
+	local first = table.find(out, "go1")
+	expect(first ~= nil, "나아가면 펴지기 시작한다 — " .. table.concat(out, " "))
+	for i = 1, n do
+		eq(out[(first or 1) + i - 1], "go" .. i, "펴지는 차례 " .. i)
+	end
+	eq(out[(first or 1) + n], "run1", "다 펴지면 달리기 첫 장부터")
+	eq(out[(first or 1) + n + 1], "run2", "그대로 이어 달린다")
+	rig.key(KR, false)
+	out = walk(0.7)
+	local at = table.find(out, "go" .. n)
+	expect(at ~= nil and out[(at :: number) + n - 1] == "go1" and out[#out] == "idle" .. ride.shownF, "멈추면 거꾸로 접히고 선다 — " .. table.concat(out, " "))
+	-- 톡 눌렀다 떼면 펴지다 말고 되돌아간다
+	rig.key(KR, true)
+	rig.run(0.1)
+	rig.key(KR, false)
+	out = walk(0.6)
+	expect(table.find(out, "run1") == nil and ride.shownClip == "idle", "펴지다 멈추면 그 장에서 되돌아간다 — " .. table.concat(out, " "))
+	eq(#rig.order, 0, "오류 없음 " .. tostring(rig.order[1]))
+end

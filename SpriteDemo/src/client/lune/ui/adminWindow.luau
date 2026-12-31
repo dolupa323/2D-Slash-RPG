@@ -18,6 +18,8 @@ local MACRO = require(lune.data["macro.generated"]) -- 매크로 탭의 등급 �
 local MACRO_QUIZ = not (MACRO.auto and MACRO.auto.quiz == false) -- 매크로 확인 문제가 켜져 있나(2026-12-01 밤 S571 — 꺼져 있으면 「보내기」를 숨긴다)
 local ViewOpts = require(script.Parent.Parent.viewOpts)
 local CLASSES = require(lune.data["classes.generated"]) -- 「DPS」 탭의 직업 이름(2026-11-25)
+local All = require(lune.sim.cosAll) -- 「캐시」 탭의 물건들(탈것 · 펫 · 의자 … — 2027-01-01 S934)
+local ItemCell = require(script.Parent.itemCell) -- (그 물건의 아이콘 이름)
 
 local C = Ui.COLOR
 
@@ -65,7 +67,7 @@ function AdminWindow.switchLang(ctx)
 	end
 end
 AdminWindow.W, AdminWindow.H = 480, 360 -- (356 x 300 → 480 x 360 — 2026-11-09 매크로 탭의 계정 기록 · 폰 화면 틀 768 x 432에 들어가는 만큼)
-AdminWindow.TABS = { { id = "grow", name = "성장" }, { id = "item", name = "아이템" }, { id = "bgear", name = "장비" }, { id = "move", name = "이동" }, { id = "fight", name = "전투" }, { id = "acct", name = "계정" }, { id = "macro", name = "매크로" }, { id = "ban", name = "정지" }, { id = "event", name = "이벤트" }, { id = "comp", name = "뽑기 보상" }, { id = "dps", name = "DPS" }, { id = "boss", name = "보스 DPS" } } -- 뽑기 보상 = 뽑기 겹침 보상 보내기(2026-11-10) · 계정 = 쿠폰 기록 지우기(2026-10-21) · 매크로 = 매크로 확인(2026-10-23) · 정지 = 닉네임으로 영구 정지(2026-10-26) · 이벤트 = 기간 이벤트의 사탕 지급(2026-10-29)
+AdminWindow.TABS = { { id = "grow", name = "성장" }, { id = "item", name = "아이템" }, { id = "cos", name = "캐시" }, { id = "bgear", name = "장비" }, { id = "move", name = "이동" }, { id = "fight", name = "전투" }, { id = "acct", name = "계정" }, { id = "macro", name = "매크로" }, { id = "ban", name = "정지" }, { id = "event", name = "이벤트" }, { id = "comp", name = "뽑기 보상" }, { id = "dps", name = "DPS" }, { id = "boss", name = "보스 DPS" } } -- 뽑기 보상 = 뽑기 겹침 보상 보내기(2026-11-10) · 계정 = 쿠폰 기록 지우기(2026-10-21) · 매크로 = 매크로 확인(2026-10-23) · 정지 = 닉네임으로 영구 정지(2026-10-26) · 이벤트 = 기간 이벤트의 사탕 지급(2026-10-29)
 AdminWindow.XP = { 1, 2, 5, 10, 50, 100 } -- 경험치 배율(서버가 같은 표로 다시 본다)
 AdminWindow.DMG = { 1, 5, 20, 100 } -- 피해 배율
 AdminWindow.BOSS_SHOW = { 100, 75, 60, 50, 40 } -- 보스의 그림 크기 미리보기(서 있는 그림의 몇 %)
@@ -255,8 +257,15 @@ function AdminWindow.goods()
 	return out
 end
 
+-- 「캐시」 탭의 칸 하나(그림 · 이름 · 지금 상태): 한 줄에 셋 — 이름이 두 줄에도 들어가지 않는 말이면 둘
+AdminWindow.COS_GAP = 4
+AdminWindow.BOX_N = { 1, 10 } -- 상자를 한 번에 몇 개
+
 function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 	local view = {}
+	local cosKind, cosTake, boxN = "mount", false, 1 -- 「캐시」 탭(S934): 고른 갈래 · 「빼기」를 켰나 · 상자의 수
+	local cosScroll: ScrollingFrame? = nil -- 지금 그려진 목록(다시 그려도 보던 자리로)
+	local cosShown = "" -- 그 목록의 갈래
 	local tab = "grow"
 	local page: Frame? = nil
 	local alive = true
@@ -413,7 +422,123 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 		return y + 28
 	end
 
+	-- 「캐시」 탭: 지금 쓰는 것인가(화면이 아는 것 — 서버의 사람 목록이 알려 준 나의 모습)
+	local WORN = { wskin = "mySkin", horn = "myHorn", dskin = "myDskin", bubble = "myBubble", ntag = "myNtag", chair = "myChair", mount = "myRide" }
+	local function worn(kind: string, id: string): boolean
+		if kind == "pet" then
+			return ctx.myPets ~= nil and table.find(ctx.myPets() or {}, id) ~= nil
+		end
+		local get = WORN[kind] and ctx[WORN[kind]]
+		return get ~= nil and get() == id
+	end
+	local function cosAsk(kind: string, id: string, how: any)
+		ask("cos", kind, id, how, function()
+			if tab == "cos" then
+				view.draw()
+			end
+		end)
+	end
+	-- 「캐시」 탭(2027-01-01 S934 사용자 "이런거 내가 어드민기능으로 바로 획득할수있는기능 붙여 그래야 탈것이랑 이것저것 다 테스트하지"):
+	--  갈래를 고르고 물건을 누르면 받아서 바로 쓴다(탈것은 타고 · 펫은 꺼내고 · 의자는 앉고 · 나머지는 장착) · 쓰는 것을 누르면 그만 쓴다 · 「빼기」를 켜고 누르면 뺀다(이 탭에서 받은 것만)
+	--  상자는 가방 「소비」 탭에 안 연 채로 들어온다. 아직 내놓지 않은 것이 맨 앞(「미공개」)
+	local function drawCos(p: Frame)
+		local cash = ctx.cash and ctx.cash()
+		if not cash and ctx.cashFetch then
+			ctx.cashFetch() -- (가진 것을 아직 모른다 — 받으면 Windows.refresh가 view.refresh를 부른다)
+		end
+		local x, y = 0, 0
+		for _, k in All.KINDS do
+			local bw = Ui.measure(k.name) + 12
+			if x + bw > w then
+				x, y = 0, y + 23
+			end
+			Ui.button(p, k.name, x, y, bw, function()
+				cosKind = k.id
+				view.draw()
+			end, { h = 20, font = "small", main = k.id == cosKind }).frame.Name = "Do_cosKind_" .. k.id
+			x += bw + 3
+		end
+		y += 27
+		local kind = All.kind(cosKind)
+		local list = All.list(cosKind)
+		local own, have = {}, 0
+		for _, id in (cash and kind.field and cash[kind.field]) or {} do
+			own[id] = true
+		end
+		for _, q in list do
+			if own[q.id] then
+				have += 1
+			end
+		end
+		if cosKind == "box" then
+			local ns = {}
+			for _, n in AdminWindow.BOX_N do
+				table.insert(ns, { text = Format.fill("{n}개", { n = n }), id = "cosN" .. n, main = boxN == n, on = function()
+					boxN = n
+					view.draw()
+				end })
+			end
+			y = row(p, y, "한 번에", ns)
+			Ui.text(p, "누르면 가방 「소비」 탭에 들어온다 — 거기서 연다.", 0, y - 2, w, { color = C.off })
+		else
+			y = row(p, y, ("%d / %d"):format(have, #list), {
+				{ text = "모두 받기", id = "cosAll", w = 70, on = function() cosAsk(cosKind, "*", "give") end },
+				{ text = "빼기", id = "cosTake", w = 48, main = cosTake, on = function()
+					cosTake = not cosTake
+					view.draw()
+				end },
+				{ text = "받은 것 모두 빼기", id = "cosClear", w = 104, on = function() cosAsk(cosKind, "*", "take") end },
+			})
+			Ui.text(p, if cosTake then "누르면 뺀다 — 이 탭에서 받은 것만 빠진다." else "누르면 받아서 바로 쓴다 · 쓰는 것을 누르면 그만 쓴다.", 0, y - 2, w, { color = if cosTake then C.gold else C.off })
+		end
+		y += 14
+		local S = ItemCell.size()
+		local gap = AdminWindow.COS_GAP
+		local inner = w - 6 -- (오른쪽의 스크롤 막대)
+		local cols = 3
+		for _, q in list do
+			if Ui.measure(q.name) > (math.floor((inner - gap * 2) / 3) - S - 8) * 2 - 12 then
+				cols = 2
+				break
+			end
+		end
+		local cw = math.floor((inner - gap * (cols - 1)) / cols)
+		local sc = Ui.scroll(p, 0, y, w, h - 52 - y, math.ceil(#list / cols) * (S + gap) - gap)
+		cosScroll, cosShown = sc, cosKind
+		for i, q in list do
+			local g = Ui.group(sc, ((i - 1) % cols) * (cw + gap), math.floor((i - 1) / cols) * (S + gap), cw, S, "Do_cos_" .. q.id)
+			local on = worn(cosKind, q.id)
+			local slot = Ui.slot(g, 0, 0, S)
+			slot:setOn(on)
+			local icon = Ui.worldIcon(slot.frame, ItemCell.icon(if cosKind == "box" then { item = q.id } else { ride = q.id, kind = cosKind }), 0, 0, S)
+			if cosKind ~= "box" and not own[q.id] then
+				icon.ImageTransparency = 0.2 -- 아직 없는 것은 조금 연하게
+			end
+			local tw = cw - S - 6
+			local long = Ui.measure(q.name) > tw
+			local top = math.floor((S - (if long then 38 else 26)) / 2)
+			Ui.text(g, q.name, S + 6, top, tw, { lines = 2, color = if on then C.accent elseif own[q.id] or cosKind == "box" then C.text else C.dim })
+			local state = if on then kind.worn elseif own[q.id] then "가짐" elseif cosKind == "box" then "" else "없음"
+			local sy = top + (if long then 26 else 14)
+			if q.held then
+				Ui.text(g, "미공개", S + 6, sy, tw, { color = C.gold })
+				Ui.text(g, state, S + 6 + Ui.measure("미공개") + 6, sy, math.max(10, tw - Ui.measure("미공개") - 6), { color = if on then C.accent else C.off })
+			else
+				Ui.text(g, state, S + 6, sy, tw, { color = if on then C.accent else C.off })
+			end
+			Ui.onTap(Ui.hit(g), function()
+				if cosKind == "box" then
+					cosAsk("box", q.id, boxN)
+				else
+					cosAsk(cosKind, q.id, if cosTake then "take" elseif worn(cosKind, q.id) then "stop" else "use")
+				end
+			end)
+		end
+	end
+
 	function view.draw()
+		local keep = if cosScroll and cosShown == cosKind and tab == "cos" then cosScroll.CanvasPosition.Y else 0 -- (「캐시」 탭: 다시 그려도 보던 자리)
+		cosScroll = nil
 		if page then
 			page:Destroy()
 		end
@@ -525,6 +650,11 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 				{ text = "시험 물건 올리기", id = "mkfill", w = 112, on = function() ask("market", "fill") end },
 				{ text = "치우기", id = "mkclear", w = 56, on = function() ask("market", "clear") end },
 			})
+		elseif tab == "cos" then
+			drawCos(p)
+			if keep > 0 and cosScroll then
+				Ui.scrollKeep(cosScroll, keep)
+			end
 		elseif tab == "bgear" then
 			-- 「장비」 탭(2026-12-14 S754 — 사용자 "그리고 관리자탭에 왜 신장비들지급탭없냐"): 사냥 장비 한 벌은 「아이템」 탭 · 여기는 보스 장비
 			--  보스 세트: 세트를 고르고 · 성능과 별(「아이템」 탭과 같은 값)을 고르고 · 한 벌 또는 한 부위 — 내 직업의 것(서버 adminOps "setGear")
@@ -1679,6 +1809,13 @@ function AdminWindow.build(body: Frame, ctx, w: number, h: number)
 	function view.refresh(me)
 		local a = (me and me.admin) or {}
 		local sig = table.concat({ tostring(me and me.level), tostring(me and me.job), tostring(a.xp), tostring(a.dmg), tostring(a.god) }, "|")
+		if tab == "cos" then -- 「캐시」 탭: 가진 것 · 쓰는 것이 바뀌었을 때도(탈것에서 내렸다 · 가방에서 갈아 꼈다)
+			local parts = { sig, tostring(ctx.cash and ctx.cash()), table.concat((ctx.myPets and ctx.myPets()) or {}, ",") }
+			for _, key in { "myRide", "mySkin", "myHorn", "myDskin", "myBubble", "myNtag", "myChair" } do
+				table.insert(parts, tostring(ctx[key] and ctx[key]()))
+			end
+			sig = table.concat(parts, "|")
+		end
 		if sig ~= last then
 			last = sig
 			view.draw()
