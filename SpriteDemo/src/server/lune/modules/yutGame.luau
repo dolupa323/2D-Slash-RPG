@@ -114,7 +114,7 @@ local function showTime(ev): number
 		return 0
 	end
 	if ev.kind == "throw" then
-		return D.throwShow
+		return D.throwShow + (D.resultShow or 0) -- (멈춘 결과를 보여 주는 동안도 — 2026-12-31 S927: 전에는 그만큼 내 시간이 먼저 줄었다)
 	elseif ev.kind == "move" then
 		return D.stepSec * #(ev.path or {}) + 0.2
 	elseif ev.kind == "power" then
@@ -188,7 +188,7 @@ local function finish(t, deps)
 end
 
 -- 한 수(던지기 · 옮기기)를 판에 넣는다 — 사람이 누른 것 · 컴퓨터 · 시간이 넘은 사람 모두 이리로
-local function act(t, deps, kind: string, ri: any, from: any): boolean -- (kind "power" = 「달의 힘」: ri = 힘 · from = 고른 것)
+local function act(t, deps, kind: string, ri: any, from: any, late: boolean?): boolean -- (late = 시간이 넘어 대신 둔 것 · kind "power" = 「달의 힘」: ri = 힘 · from = 고른 것)
 	local st = t.st
 	if not st or t.phase ~= "play" then
 		return false
@@ -249,6 +249,7 @@ local function act(t, deps, kind: string, ri: any, from: any): boolean -- (kind 
 	else
 		return false
 	end
+	t.ev.auto = if late then true else nil -- (화면이 「시간이 지나 대신 두었습니다」를 적는다 — 2026-12-31 S927)
 	arm(t, deps)
 	push(t, deps)
 	return true
@@ -257,6 +258,7 @@ end
 -- 컴퓨터(또는 시간이 넘은 사람)의 한 수
 local function auto(t, deps): boolean
 	local st = t.st
+	local late = not st.seats[Yut.current(st)].bot
 	if st.phase == "throw" then
 		if st.seats[Yut.current(st)].bot then -- (컴퓨터만 — 시간이 넘은 사람의 힘은 대신 쓰지 않는다)
 			local id, tar = Yut.botPower(st, function()
@@ -266,11 +268,11 @@ local function auto(t, deps): boolean
 				return true
 			end
 		end
-		return act(t, deps, "throw")
+		return act(t, deps, "throw", nil, nil, late)
 	end
 	local ri, from = Yut.bot(st)
 	if ri then
-		return act(t, deps, "move", ri, from)
+		return act(t, deps, "move", ri, from, late)
 	end
 	return false
 end

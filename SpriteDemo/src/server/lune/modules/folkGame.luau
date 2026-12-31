@@ -211,7 +211,9 @@ local function finish(s, a, deps)
 	s.dirty = true
 	deps.saveSoon(s)
 	local newBest = why ~= "short" and res.score > before
-	local place = if newBest then raise(s, game, res.score, deps) else nil
+	-- (순위판이 새로 바뀐 놀이 — def.board: 옛 규칙의 최고 기록에 막혀 새 판에 못 오르지 않게, 이 서버에서 올린 것보다 높으면 올린다. 판은 높은 점수만 남긴다 — 2026-12-31 S927)
+	local fresh = Folk.DEF[game].board ~= nil and why ~= "short" and res.score > ((FolkGame.mine[game] or {})[uid] or 0)
+	local place = if newBest or fresh then raise(s, game, res.score, deps) else nil
 	return { ok = true, res = {
 		game = game, score = res.score, why = res.why, coin = coin, cut = why or false, best = Folk.rec(wn).s[game] or 0, newBest = newBest,
 		today = Folk.today(wn, game, at), daily = Folk.daily(game), board = place or false,

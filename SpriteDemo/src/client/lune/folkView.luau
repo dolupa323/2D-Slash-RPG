@@ -485,8 +485,8 @@ DRAW.kite = {
 }
 
 -- ---------- ③ 투호 ----------
---  누르고 있으면 날아갈 길(점들)과 떨어질 자리(굵은 화살표)가 앞뒤로 움직인다 — 화살표가 항아리에 올 때 뗀다: 보이는 그대로 들어간다.
---   화살표의 색 = 지금 떼면 무엇인가(금 = 한가운데 · 파랑 = 귀 · 흰빛 = 빗나간다 — sim Folk.tuhoKind와 같은 셈)
+--  누르고 있으면 날아갈 길(점들)과 떨어질 자리(굵은 화살표)가 앞뒤로 움직인다 — 떼면 그 자리에 떨어진다. 항아리는 화살이 나는 동안에도 쉬지 않고 오간다: 떨어질 때 항아리가 올 자리에 맞춰 뗀다.
+--   (2026-12-31 S927 사용자 "투호는 너무 쉽잖아  항아리가 계속 움직여야지": 「지금 떼면 들어간다」를 알려 주던 화살표의 색을 없앴다)
 local PATH = 13
 DRAW.tuho = {
 	build = function()
@@ -519,15 +519,14 @@ DRAW.tuho = {
 		end
 		if aim then
 			local land = Folk.tuhoLand(st)
-			local kind = Folk.tuhoKind(land - st.dist)
-			local col = hex(if kind == "mouth" then LK.gold elseif kind == "ear" then LK.blue else "#F3EEDD")
+			local col = hex(LK.gold)
 			for i, p in ui.path do
 				local x, y = Folk.tuhoAt(st, i / (PATH + 1), land)
 				p.f.Position = UDim2.fromOffset(math.floor(T.x0 + x) - 1, math.floor(y) - 1)
 				p.core.BackgroundColor3 = col
 			end
 			ui.mark.set("mark", T.x0 + land, T.mouthY - 6 + (if math.floor(now * 6) % 2 == 0 then 0 else 1), "b")
-			ui.mark.color(if kind == "miss" then hex("#B9C0D4") else col)
+			ui.mark.color(col)
 			ui.hand.hide()
 		else
 			ui.mark.hide()
@@ -566,8 +565,7 @@ DRAW.tuho = {
 	end,
 	sub = function(st): string
 		local T = Folk.DEF.tuho
-		local a = if st.shot >= T.throws then W.last else Format.fill(W.arrow, { n = math.min(st.shot, T.throws) })
-		return if st.moving then a .. " · " .. W.moving else a
+		return if st.shot >= T.throws then W.last else Format.fill(W.arrow, { n = math.min(st.shot, T.throws) })
 	end,
 	event = function(st, e)
 		local T = Folk.DEF.tuho

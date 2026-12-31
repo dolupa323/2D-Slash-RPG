@@ -1076,8 +1076,8 @@ return {
 							id = "s4_tuho",
 							k = "score",
 							id2 = "tuho",
-							n = 100,
-							name = "「투호」 한 판에 100점",
+							n = 60,
+							name = "「투호」 한 판에 60점",
 							give = {
 								{ k = "item", id = "etc_yeop", n = 180 },
 							},

@@ -1,5 +1,6 @@
 -- 윷놀이 창을 진짜 게임 전체에서(2026-12-30 S920 — 「달의 힘」 · 본인 캐릭터의 귀여운 말 · 새 놀이판)
---  ① 한국어 · 컴퓨터 하나: 목록 → 「힘 보기」 → 판 만들기 → 시작 → 화면의 단추로만 끝까지(던지기 · 갈 곳 · 새 말 · 나온 윷 고르기 · 힘 쓰기) → 등수 → 닫힘 → 목록. 오류 0 · 잘린 글 0
+--  (2026-12-31 S927: 말을 고르고 → 쓸 윷을 고른다 · 가만히 있는 판 · 갈 자리가 다른 말보다 앞 · 도움말 두 장)
+--  ① 한국어 · 컴퓨터 하나: 목록 → 「도움말」 → 판 만들기 → 시작 → 화면의 단추로만 끝까지(던지기 · 말 고르기 · 쓸 윷 · 갈 자리 · 새 말 · 힘 쓰기) → 등수 → 닫힘 → 목록. 오류 0 · 잘린 글 0
 --  ② 여섯 언어 · 스마트폰(832x419) · 네 사람: 목록 · 힘 보기 · 기다리는 판 · 두는 판에서 잘린 글 0 · 띠에 뜨는 모든 글이 칸에 든다 · 창이 화면에 든다
 local LOC = { "ko-kr", "en-us", "es-es", "th-th", "ja-jp", "zh-tw" }
 local function open(seed: number, locale: string, phone: boolean, who: string)
@@ -54,7 +55,8 @@ do
 	local YG = g.sreq("ServerScriptService/server/lune/modules/yutGame")
 	local Yut = g.sreq("ReplicatedStorage/shared/lune/sim/yut")
 	expect(Windows.isOpen("yut"), "창이 열린다 " .. tostring(rig.order[1]))
-	expect(press(g, "Do_yutHelpLobby") and g.findButton("Do_yutHelpClose") ~= nil, "「힘 보기」가 열린다")
+	expect(press(g, "Do_yutHelpLobby") and g.findButton("Do_yutHelpClose") ~= nil, "「도움말」이 열린다")
+	expect(press(g, "Do_yutHelp_pow") and press(g, "Do_yutHelp_how"), "「달의 힘」 · 「하는 법」 두 장")
 	expect(press(g, "Do_yutHelpClose") and g.findButton("Do_yutHelpClose") == nil, "닫힌다")
 	expect(press(g, "Do_yutMake"), "「판 만들기」")
 	rig.run(0.3)
@@ -71,7 +73,7 @@ do
 			seat = i
 		end
 	end
-	local throws, moves, news, chips, powers, tried = 0, 0, 0, 0, 0, {}
+	local throws, moves, news, powers, turnNo, tried = 0, 0, 0, 0, 0, {}
 	local lastN, stuck = 0, 0
 	for _ = 1, 4000 do
 		if t.phase ~= "play" then
@@ -134,31 +136,47 @@ do
 					end
 				end
 			else
-				local done = false
-				for i = 1, 6 do
-					if not done and g.findButton("Ghost" .. i .. ".") then
-						press(g, "Ghost" .. i .. ".")
-						rig.run(0.1)
-						done = t.ev.n > n0 and t.ev.kind == "move"
-						if done then
-							moves += 1
+				-- 말을 고른다(판 위의 말 · 기다리는 말을 번갈아) → 말만으로는 가지 않는다 → 쓸 윷(단추) 또는 갈 자리
+				rig.run(0.2)
+				if t.ev.n == n0 and g.findButton("Do_yutPick1") then
+					local picks = {}
+					for k = 1, 4 do
+						if g.findButton("Piece" .. seat .. "_" .. k .. ".") then
+							table.insert(picks, "Piece" .. seat .. "_" .. k .. ".")
 						end
 					end
-				end
-				if not done and t.ev.n == n0 then
 					for k = 1, 4 do
-						if not done and press(g, "Do_yutNewA1_" .. k) then
+						table.insert(picks, "Do_yutNewA1_" .. k)
+					end
+					turnNo += 1
+					local done = false
+					for a = 0, #picks - 1 do
+						local name = picks[(turnNo + a) % #picks + 1]
+						if not done and not g.findButton("Dest1.") then
+							press(g, name)
 							rig.run(0.1)
-							done = t.ev.n > n0
+							eq(t.ev.n, n0, "말을 누르는 것만으로는 옮겨지지 않는다")
+						end
+						if not done and g.findButton("Dest1.") then
+							press(g, if turnNo % 2 == 0 then "Dest1." else "Do_yutPick1")
+							rig.run(0.1)
+							done = t.ev.n > n0 and t.ev.kind == "move"
+							for q = 2, 6 do -- (첫 윷을 못 쓰는 말이면 쓸 수 있는 단추를 찾는다)
+								if not done and g.findButton("Do_yutPick" .. q .. ".") then
+									press(g, "Do_yutPick" .. q .. ".")
+									rig.run(0.1)
+									done = t.ev.n > n0 and t.ev.kind == "move"
+								end
+							end
 							if done then
-								news += 1
+								if t.ev.from == "new" then
+									news += 1
+								else
+									moves += 1
+								end
 							end
 						end
 					end
-				end
-				if not done and #t.st.results > 1 and t.ev.n == n0 then
-					chips += 1
-					press(g, "Do_yutChip" .. (chips % math.min(5, #t.st.results) + 1))
 				end
 			end
 		end
@@ -176,6 +194,117 @@ do
 	g.close()
 end
 
+-- ③ 가만히 있는 판(2026-12-31 S927 사용자 "윷놀이 자꾸 말이랑 화면창 움직이게하지말고 정적으로 있게해야하고"): 아무 일이 없으면 창 안의 무엇도 움직이거나 바뀌지 않는다(남은 시간의 막대 · 초만) ·
+--    갈 자리의 그림은 그 밭에 선 말보다 앞에 있고, 그 말은 옅어진다
+do
+	local g = open(361, "ko-kr", false, "riven")
+	local rig, World = g.rig, g.World
+	local uid = rig.player.UserId
+	local YG = g.sreq("ServerScriptService/server/lune/modules/yutGame")
+	local function shot(): { [any]: string }
+		local out = {}
+		for _, d in rig.playerGui:GetDescendants() do
+			local name = rig.fullName(d)
+			if string.find(name, "Window_yut", 1, true) and (d:IsA("Frame") or d:IsA("ImageLabel")) then
+				out[d] = table.concat({ tostring(d.Position), tostring(d.Size), tostring(d.Visible), tostring(d.BackgroundTransparency), if d:IsA("ImageLabel") then tostring(d.ImageRectOffset) .. tostring(d.ImageTransparency) .. tostring(d.ImageColor3) else "" }, "/")
+			end
+		end
+		return out
+	end
+	local function still(what: string)
+		local a, moved, seen = shot(), {}, 0
+		for _ = 1, 24 do
+			rig.run(0.1)
+			for d, v in shot() do
+				seen += 1
+				if a[d] ~= nil and a[d] ~= v then
+					moved[rig.fullName(d):gsub(".*Window_yut", "")] = true
+				end
+				a[d] = v
+			end
+		end
+		local names = {}
+		for k in moved do
+			table.insert(names, k)
+		end
+		expect(seen > 1000, what .. ": 화면을 읽었다 " .. seen)
+		expect(#names <= 1, ("%s: 움직이는 것은 시간 막대뿐 — %d: %s"):format(what, #names, table.concat(names, " | ", 1, math.min(5, #names))))
+	end
+	still("목록")
+	press(g, "Do_yutMake")
+	rig.run(0.3)
+	press(g, "Do_yutBot")
+	rig.run(0.5)
+	still("기다리는 판")
+	press(g, "Do_yutThrow")
+	rig.run(0.3)
+	local t = YG.tables[YG.at[uid]]
+	local seat = 1
+	for i, s in t.seats do
+		if s.uid == uid then
+			seat = i
+		end
+	end
+	local foe, st = 3 - seat, t.st
+	for _, q in { { seat, 1, 3 }, { seat, 2, 7 }, { foe, 1, 5 }, { foe, 2, 8 }, { foe, 3, 8 } } do
+		local p = st.pieces[q[1]][q[2]]
+		p.at, p.route, p.idx, p.goal = "board", 1, q[3], false
+	end
+	for i, o in st.order do
+		st.turn = if o == seat then i else st.turn
+	end
+	st.phase, st.results = "move", { 1, 2, 5, 2 }
+	t.botAt, t.due = nil, 1e9
+	t.ev = { kind = "start", n = (t.ev and t.ev.n or 0) + 1 }
+	YG.push(t, World.yutDeps())
+	rig.run(4)
+	still("말을 고르기 전")
+	expect(g.findButton("Dest1.") == nil, "말을 고르기 전에는 갈 자리가 없다")
+	local n0 = t.ev.n
+	press(g, "Do_yutPick1")
+	rig.run(3)
+	eq(t.ev.n, n0, "말을 고르기 전에 윷을 눌러도 가지 않는다")
+	press(g, "Piece" .. seat .. "_1.")
+	rig.run(0.3)
+	eq(t.ev.n, n0, "말만 눌러서는 가지 않는다")
+	still("말을 고른 뒤")
+	expect(g.findButton("Dest3.") ~= nil and g.findButton("Dest4.") == nil, "나온 윷마다 갈 자리 하나(개가 둘이어도 하나)")
+	-- 갈 자리의 그림(res_*) = 말(Tok)보다 앞 · 그 밭의 상대 말은 옅다
+	local top, tok, faint = math.huge, 0, 0
+	for _, d in rig.playerGui:GetDescendants() do
+		if d:IsA("ImageLabel") and d.Visible and string.find(rig.fullName(d), "Window_yut", 1, true) and d.Parent and d.Parent.Name == "Table" then
+			if string.sub(d.Name, 1, 5) == "res_r" and d.ZIndex >= 60 then
+				top = math.min(top, d.ZIndex)
+			elseif d.Name == "Tok" then
+				tok = math.max(tok, d.ZIndex)
+				faint += if d.ImageTransparency > 0.3 then 1 else 0
+			end
+		end
+	end
+	expect(top < math.huge and top > tok, ("갈 자리의 그림이 모든 말보다 앞에 있다(%s > %d)"):format(tostring(top), tok))
+	expect(faint >= 2, "그 밭에 선 말은 옅어진다 " .. faint)
+	-- 다른 말로 바꿔 고르기 · 다시 누르면 푼다
+	press(g, "Piece" .. seat .. "_2.")
+	rig.run(0.2)
+	expect(t.ev.n == n0 and g.findButton("Dest1.") ~= nil, "다른 말로 바꿔 고른다")
+	press(g, "Piece" .. seat .. "_2.")
+	rig.run(0.2)
+	expect(t.ev.n == n0 and g.findButton("Dest1.") == nil, "고른 말을 다시 누르면 푼다")
+	press(g, "Piece" .. seat .. "_1.")
+	rig.run(0.2)
+	press(g, "Do_yutPick2")
+	rig.run(0.2)
+	expect(t.ev.kind == "move" and t.ev.result == 2 and t.ev.from == 3 and t.ev.catch and #t.ev.catch == 1, "고른 말이 고른 윷(개)으로 가서 잡는다")
+	-- 시간이 지나면 대신 두고, 대신 두었다는 표를 보낸다
+	rig.run(3)
+	local n1 = t.ev.n
+	t.due = 0
+	rig.run(0.6)
+	expect(t.ev.n > n1 and t.ev.auto == true and t.ev.seat == seat, "시간이 지나 대신 둔 것은 그렇다고 알린다")
+	eq(#rig.order, 0, "오류가 없다 " .. tostring(rig.order[1]))
+	g.close()
+end
+
 -- ② 여섯 언어
 for i, loc in LOC do
 	local g, cuts = open(3600 + i, loc, true, ({ "axion", "riven", "reaper", "mooni", "salamander", "riven" })[i])
@@ -185,6 +314,8 @@ for i, loc in LOC do
 	local Yut = g.sreq("ReplicatedStorage/shared/lune/sim/yut")
 	local W = Yut.D.words
 	press(g, "Do_yutHelpLobby")
+	rig.run(0.2)
+	press(g, "Do_yutHelp_pow")
 	rig.run(0.2)
 	press(g, "Do_yutHelpClose")
 	press(g, "Do_yutMake")
@@ -224,9 +355,9 @@ for i, loc in LOC do
 	local Stage = g.creq("Client/lune/stage")
 	expect(w + 36 <= Stage.uiW and h + 64 <= Stage.uiH, ("%s: 창이 화면에 든다(%d x %d / %d x %d)"):format(loc, w, h, Stage.uiW, Stage.uiH))
 	local P = g.creq("Client/modules/ui/pixelText")
-	local room = w - math.max(74, P.Measure(Lang.t(W.leave), "small") + 14) - math.max(64, P.Measure(Lang.t(W.help), "small") + 14) - 20
+	local room = w - math.max(74, P.Measure(Lang.t(W.leave), "small") + 14) - math.max(64, P.Measure(Lang.t(W.help), "small") + 14) - 20 - 34
 	local N = "Moonlight12"
-	for _, s in { W.turnMe, W.pickMe, W.pickMine, W.pickFoe, W.pickSpot, W.hostWait, W.needMore, W.noCount, W.lost, W.saved, W.began, W.full, W.gone, W.tooMany, W.busy,
+	for _, s in { W.turnMe, W.pickMe, W.pickRes, W.pickFirst, W.autoPlay, W.pickMine, W.pickFoe, W.pickSpot, W.hostWait, W.needMore, W.noCount, W.lost, W.saved, W.began, W.full, W.gone, W.tooMany, W.busy,
 		Fmt.fill(W.turnOf, { name = N }), Fmt.fill(W.caught, { name = N }), Fmt.fill(W.caughtBy, { name = N }), Fmt.fill(W.caughtOther, { name = N, who = N }), Fmt.fill(W.out, { name = N }), Fmt.fill(W.gated, { name = N }), Fmt.fill(W.bombed, { name = N }), Fmt.fill(W.winner, { name = N }), Fmt.fill(W.leftGame, { name = N }), Fmt.fill(W.waiting, { n = 2, max = 4 }) } do
 		local v = Lang.t(s)
 		expect(P.Measure(v, "small") <= room, ("%s: 띠에 든다 「%s」 %d / %d"):format(loc, v, P.Measure(v, "small"), room))

@@ -96,32 +96,63 @@ do
 end
 -- 보이는 대로 맞는다(2026-12-30 S916 사용자 "판정이랑 보이는거 직관적이여야하고")
 do
-	-- 투호: 떼는 순간 보이던 자리(Folk.tuhoLand)에 떨어지고, 그때의 색(tuhoKind)대로 점수가 된다 · 던지면 항아리가 멈춘다
+	-- 투호(2026-12-31 S927 사용자 "투호는 너무 쉽잖아  항아리가 계속 움직여야지"): 항아리는 첫 화살부터 쉬지 않고 오간다(겨눌 때 · 날아갈 때 · 다음 화살을 기다릴 때 모두) ·
+	--  떼는 순간 보이던 자리(Folk.tuhoLand)에 떨어지고, 그때 항아리가 있는 자리로 점수가 된다 · 화살마다 빨라진다
+	local T, stops, turns, lastV = Folk.DEF.tuho, 0, 0, 0
 	for k = 1, 60 do
 		local st = Folk.new("tuho", 100 + k * 13)
-		while st.shot < (k % 10) + 1 and not st.over do -- (여러 번째 화살 — 일곱째부터 항아리가 움직인다)
+		while st.shot < (k % 10) + 1 and not st.over do
+			local x0 = st.dist
 			Folk.tick(st, Folk.pilot(st, {}))
+			stops += if math.abs(st.dist - x0) < 0.2 then 1 else 0
 		end
 		local wait = 20 + (k * 7) % 90
 		Folk.tick(st, { 1 })
 		for _ = 1, wait do
 			Folk.tick(st, {})
 		end
-		local dist0, moving = st.dist, st.moving
 		local land = Folk.tuhoLand(st)
 		Folk.tick(st, { 2 })
 		eq(st.phase, "fly", "투호: 떼면 던진다")
 		expect(math.abs(st.range - land) < 1e-9, "투호: 보이던 자리로 날아간다")
-		local d1 = st.dist
-		expect(math.abs(d1 - dist0) <= 1, "투호: 떼는 셈에 항아리가 뛰지 않는다")
-		local kind = Folk.tuhoKind(land - d1)
+		local will, dir = Folk.tuhoJar(st, T.fly), st.dir
+		local kind = Folk.tuhoKind(st.range - will)
 		while st.phase == "fly" do
+			local x0 = st.dist
 			Folk.tick(st, {})
+			stops += if math.abs(st.dist - x0) < 0.2 then 1 else 0
+			expect(st.dist >= T.dist[1] and st.dist <= T.dist[2], "투호: 항아리가 화면 밖으로 나가지 않는다")
 		end
-		eq(st.dist, d1, "투호: 날아가는 동안 항아리는 멈춰 있다")
-		eq(st.kind, kind, ("투호: 떼던 순간의 색대로 된다(%s · 움직이는 항아리 %s)"):format(kind, tostring(moving)))
+		turns += if st.dir ~= dir then 1 else 0
+		expect(math.abs(st.dist - will) < 1e-6, "투호: 날아가는 동안에도 항아리가 같은 빠르기로 간다")
+		eq(st.kind, kind, ("투호: 떨어진 순간 화살과 항아리가 있는 그대로 된다(%s)"):format(kind))
+		if k <= 10 then
+			lastV = math.max(lastV, st.v)
+		end
 	end
+	expect(stops <= turns + 60, ("투호: 항아리가 서 있는 셈이 없다(끝에서 돌아설 때 빼고) — %d"):format(stops))
+	expect(T.move[2] > T.move[1] and lastV > T.move[1] * 1.5, "투호: 화살마다 빨라진다")
 	expect(Folk.DEF.tuho.pts.mouth > Folk.DEF.tuho.pts.ear and Folk.tuhoKind(0) == "mouth", "투호: 한가운데가 귀보다 점수가 높다")
+	-- 항아리에 화살표가 온 때 떼면(옛 방법) 거의 들어가지 않는다 · 앞을 어림한 손은 들어간다
+	local old, new = 0, 0
+	for k = 1, 12 do
+		local st = Folk.new("tuho", 500 + k * 31)
+		while not st.over do
+			local codes = {}
+			if st.phase == "aim" then
+				if not st.hold then
+					codes = if st.pt == 20 then { 1 } else {}
+				elseif st.ct >= T.charge and math.abs(Folk.tuhoLand(st) - st.dist) <= 2 then
+					codes = { 2 }
+				end
+			end
+			Folk.tick(st, codes)
+		end
+		old += Folk.score(st)
+		new += Folk.score((play("tuho", 500 + k * 31, 0)))
+	end
+	print(("    투호: 항아리를 보고 바로 뗀 손 %d점 · 앞을 어림한 손 %d점(열두 판 평균)"):format(old / 12, new / 12))
+	expect(old / 12 < 60 and new / 12 > 200, "투호: 지금 항아리가 있는 자리가 아니라 올 자리에 던져야 한다")
 	-- 제기차기: 고리는 닿는 셈에 딱 과녁이 되고 · 그때의 색 = 누르면 나오는 것
 	for k = 1, 60 do
 		local st = Folk.new("jegi", 7 + k * 31)

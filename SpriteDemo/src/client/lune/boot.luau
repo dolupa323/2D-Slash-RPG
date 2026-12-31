@@ -4442,6 +4442,9 @@ function Boot.start()
 					Windows.open(id)
 				end
 			end,
+			toast = function(text: string) -- (창을 닫아 둔 동안 내 차례가 왔다 — 2026-12-31 S927)
+				Guide.toast(text)
+			end,
 		})
 	end
 	Windows.register("event", require(script.Parent.ui.eventWindow)) -- 이벤트(메뉴 「소식」 — 2026-11-24 · 열린 이벤트마다 배너 하나 → 누르면 그 이벤트의 창)

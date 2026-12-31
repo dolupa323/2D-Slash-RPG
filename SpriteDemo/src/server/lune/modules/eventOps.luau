@@ -278,7 +278,9 @@ function Ops.bind(Net)
 		local base = World.raceDeps() -- (눈길 질주와 같은 것: 마을에서만 · 칭호 · 저장 · 이름)
 		local from = require(lune.data["seol.generated"]).from
 		local function board(game: string): string -- 놀이마다 순위판 하나(이벤트마다 이름: LuneFolk_<놀이>_<시작하는 날>)
-			return ("LuneFolk_%s_%04d%02d%02d"):format(game, from[1], from[2], from[3])
+			local def = FK.DEF[game]
+			local ver = if def and def.board then "_b" .. def.board else "" -- (규칙이 크게 달라진 놀이는 새 판에서 겨룬다 — 투호 2: 2026-12-31 S927 · 쉬운 때의 점수가 위를 막지 않게)
+			return ("LuneFolk_%s_%04d%02d%02d%s"):format(game, from[1], from[2], from[3], ver)
 		end
 		folkDeps = {
 			at = base.at, canRun = base.canRun, clock = base.clock, title = base.title, saveSoon = base.saveSoon, name = base.name, rankName = base.rankName,

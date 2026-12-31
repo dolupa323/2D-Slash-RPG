@@ -3,7 +3,12 @@
 --  2026-12-30 S920 사용자 "윷놀이는 메이플 초능략윷놀이 참고하고 / 디자인도 참고해 말은 원래본인캐릭터 귀여운버전으로 만들어서 말로쓰고":
 --   ① 그림 = yut_bg2(두 사람) · yut_bg4(서너 사람 · 기다리는 판) — 자리는 공방 design/yut.js look(점 320 x 180) ② 말 = 여섯 직업의 귀여운 모습(yut_tok — 서기 · 뛰기 · 기뻐하기 · 잡힘 열두 장씩) · 컴퓨터 = 호랑이 · 까치 · 복양이
 --   ③ 「달의 힘」: 힘 칸을 누르면 설명 → 「쓰기」 → (고를 것이 있으면) 판에서 고른다 → 서버 "power".
---  내 차례에 옮길 때: 나온 윷(구멍의 짐승 얼굴)을 고르면 옮길 수 있는 말마다 「갈 곳」에 테가 켜지고 내 말이 옅게 선다 → 내 말이나 그 테를 누르면 옮긴다(새 말 = 내 판의 기다리는 말).
+--  2026-12-31 S927 사용자 "윷놀이 자꾸 말이랑 화면창 움직이게하지말고 정적으로 있게해야하고 / 글씨체 그냥 글씨체 들어간부분있잖아 / 말을 선택하고 뽑은 윷중에 뭘쓸지를 선택을해야지 지금 그냥 말누르면 바로 가버리네 /
+--   편의, ui 접근성 불편함은 다 체크를 해야할거아니야 / 경우의수 보이는것도 다른말이 그자리에 있으면 잘 보이지도않고":
+--   ① 가만히 있는 판: 말 · 얼굴 · 테 · 단추는 움직이지 않는다(숨쉬기 · 통통 뛰기 · 깜박임 · 판의 흔들림 · 가로지르는 짐승 · 떠오르는 글을 모두 뺐다). 움직이는 것 = 던진 윷가락 · 실제로 옮겨지는 말 · 잡혀 돌아가는 말 · 쓴 힘 · 시간 막대뿐.
+--   ② 내 차례에 옮길 때: 움직일 말을 누른다(금빛 테 = 고를 수 있는 말 · 민트 테 = 고른 말 · 고를 것이 하나뿐이면 미리 골라 둔다) → 아래 줄이 「쓸 윷」 단추가 되고, 갈 자리마다 그 윷의 그림이 맨 앞에 놓인다 → 단추나 그 자리를 누르면 간다.
+--      말만 눌러서는 가지 않는다. 다른 말을 누르면 바꿔 고르고, 고른 말을 다시 누르면 푼다.
+--   ③ 큰 글(단추 · 나온 윷 · 「내 차례!」 · 「잡았다!」)은 그림의 점 크기로 키운 테두리 글씨(lettering).
 --  서버 server/lune/modules/yutGame.luau(Net "Yut" — 돌려받는 것 { ok, msg, list, view } · 판이 바뀌면 "YutState"로 앉은 사람 모두에게) ·
 --  규칙 = shared/lune/sim/yut.luau(갈 곳 · 고를 것의 셈도 같은 것) · 수 · 글 · 치수 = 공방 design/yut.js(data/yut.generated).
 --  창이 닫혀 있을 때 내 판이 시작되면 창이 저절로 열린다(YutWindow.init — boot가 한 번 부른다).
@@ -18,6 +23,7 @@ local ASSETS = require(lune.data["assets.generated"])
 local Ui = require(script.Parent.ui)
 local KitArt = require(script.Parent.Parent.kitArt) -- 윷가락 · 달리는 짐승의 그림(2026-12-30 S916)
 local Stage = require(script.Parent.Parent.stage)
+local UiSound = require(script.Parent.Parent.uiSound)
 local Music = require(script.Parent.Parent.music) -- 윷가락 · 말의 소리(2026-12-23 S846 「설날 대축제」)
 
 local D = Yut.D
@@ -31,6 +37,7 @@ local C = Ui.COLOR
 local VW, VH = D.view[1], D.view[2]
 
 local YutWindow = {}
+YutWindow.mine = false -- 지금 내 차례인가(창을 닫아 둔 동안 차례가 오면 한 번 알린다 — 2026-12-31 S927)
 YutWindow.last = nil -- 서버가 마지막으로 보낸 내 판(YutState · 닫힌 판 = phase "closed")
 local current = nil -- 열린 창(받은 판을 넘긴다)
 
@@ -78,11 +85,17 @@ function YutWindow.init(net, windows)
 			return
 		end
 		YutWindow.last = v
+		local st = v.phase == "play" and v.st or nil
+		local s = st and v.seats and v.seats[st.order[st.turn]]
+		local mine = s ~= nil and s ~= false and not s.bot and not s.gone and Players.LocalPlayer ~= nil and s.uid == Players.LocalPlayer.UserId
 		if current then
 			current.take(v)
 		elseif v.phase == "play" and typeof(v.ev) == "table" and v.ev.kind == "start" and windows then
 			windows.open("yut")
+		elseif mine and not YutWindow.mine and windows and windows.toast then
+			windows.toast(W.awayTurn)
 		end
+		YutWindow.mine = mine
 	end)
 end
 
@@ -90,11 +103,7 @@ end
 local function resName(r: number): string
 	return Yut.nameOf(r)
 end
--- 도 개 걸 윷 모 = 돼지 · 개 · 양 · 소 · 말(뒤로 = 거꾸로 달린다)
-local BEAST = { "pig", "dog", "sheep", "cow", "horse" }
-local function beastOf(r: number): string
-	return BEAST[math.clamp(math.abs(r), 1, 5)]
-end
+-- 나온 윷의 그림: 도 개 걸 윷 모 = 돼지 · 개 · 양 · 소 · 말
 local function coinOf(r: number): string
 	return if r == Yut.BACKDO then "res_rb" else "res_r" .. math.clamp(math.abs(r), 1, 5)
 end
@@ -111,17 +120,17 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 	local me = Players.LocalPlayer and Players.LocalPlayer.UserId or 0
 	local data = nil -- 내 판(서버의 viewOf) — nil이면 목록
 	local list = {} -- 열린 판들
-	local sel = 1 -- 고른 나온 윷
+	local from = nil :: any -- 고른 말: 밭의 번호 | "new"(기다리는 말) — 2026-12-31 S927
+	local srcs = {} :: { [any]: any } -- 지금 움직일 수 있는 말마다의 쓸 수 있는 윷 { [밭 | "new"] = { { ri, res, to, tag } … } }
 	local busy = false
 	local note, noteColor, noteT = "", C.dim, -9
 	local dueAt, dueLen, closeAt = nil, 1, nil -- 남은 초를 받은 때로 센 끝
-	local anim = nil -- { kind = "throw" | "beast" | "move" | "power", t0, ev, old = 바뀌기 전의 판 }
+	local anim = nil -- { kind = "throw" | "result" | "move" | "power", t0, ev, old = 바뀌기 전의 판 }
 	local lastN = nil -- 받은 마지막 일의 번호
 	local pollT = 0
 	local pick = nil -- 힘을 쓰려고 고르는 중: { id, need = { … }, step, tar = {} }
 	local K = w / VW
 	local px = math.max(1, K * math.max(0.1, Stage.uiScale))
-	local born = os.clock()
 	-- 판의 점의 m배로 그리는 그림의 배율(정수 화소로 — 점이 고르게)
 	local function snap(m: number): number
 		if px < 3 and px % 1 ~= 0 then
@@ -145,7 +154,7 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 	if px < 3 then -- (그림은 한 점에 3화소 — 그보다 작게 그릴 때는 부드럽게 줄인다)
 		back.ResampleMode = Enum.ResamplerMode.Default
 	end
-	local table_ = Ui.group(art, 0, 0, VW, VH, "Table") -- (잡을 때 판이 덜컹한다)
+	local table_ = Ui.group(art, 0, 0, VW, VH, "Table")
 	table_.ZIndex = 2
 	local over = Ui.group(body, 0, 0, w, h, "Over")
 	over.ZIndex = 2
@@ -258,17 +267,93 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		return math.max(1, math.floor(m * ui + 0.5)) / ui
 	end
 
+	-- 꾸민 큰 글(2026-12-31 S927 사용자 "글씨체 그냥 글씨체 들어간부분있잖아"): 도트 글씨를 그림의 점만큼 키우고 짙은 테두리 · 그림자 · 위아래 두 빛을 입힌다. 폭 maxW · 높이 maxH(창의 점)에 드는 가장 큰 것.
+	--  (cx, cy) = 글의 가운데(창의 점). 가만히 있는 글이다
+	local FACES = { { "title", 16 }, { "body", 12 }, { "small", 10 } }
+	local EDGES = { { -1, -1 }, { 0, -1 }, { 1, -1 }, { 2, -1 }, { -1, 0 }, { 2, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 2, 1 }, { -1, 2 }, { 0, 2 }, { 1, 2 }, { 2, 2 } }
+	local function lettering(parent: Instance, cx: number, cy: number, maxW: number, maxH: number, z: number)
+		local ui = math.max(0.1, Stage.uiScale)
+		local root = Ui.group(parent, 0, 0, 0, 0, "Lettering")
+		root.ZIndex = z
+		local it = { root = root, text = nil :: string?, w = 0, h = 0, cx = cx, cy = cy }
+		local top, low = hex("#FFF7DF"), hex("#FFD27A")
+		function it.set(text: string, c1: Color3?, c2: Color3?)
+			top, low = c1 or top, c2 or low
+			if it.text == text and not c1 then
+				return
+			end
+			it.text = text
+			for _, d in root:GetChildren() do
+				d:Destroy()
+			end
+			it.w, it.h = 0, 0
+			if text == "" then
+				return
+			end
+			-- 그 칸에 드는 가장 큰 것(글씨의 높이 x 정수 화소 — 점이 고르게)
+			local font, q, best = "small", 1, 0
+			for _, f in FACES do
+				for n = math.max(1, math.floor(px + 0.5)), 1, -1 do
+					if (Ui.measure(text, f[1]) + 3) * n / ui <= maxW and (f[2] + 3) * n / ui <= maxH then
+						if f[2] * n > best then
+							font, q, best = f[1], n, f[2] * n
+						end
+						break
+					end
+				end
+			end
+			local tall = if font == "title" then 16 elseif font == "body" then 12 else 10
+			local tw, th = Ui.measure(text, font) + 3, tall + 3
+			local s = q / ui
+			it.w, it.h = tw * s, th * s
+			root.Position = UDim2.fromOffset(math.floor(it.cx - it.w / 2), math.floor(it.cy - it.h / 2))
+			local g = Ui.group(root, 0, 0, tw, th, "Text")
+			local sc = Instance.new("UIScale")
+			sc.Scale = s
+			sc.Parent = g
+			local W0 = tw + 40 -- (줄임표가 붙지 않게 넉넉히)
+			local dark = hex("#1c0f16")
+			for _, d in EDGES do
+				Ui.text(g, text, 1 + d[1], 1 + d[2], W0, { font = font, color = dark, z = 1 })
+			end
+			local half = math.floor(tall / 2)
+			local clip = Ui.group(g, 0, 1 + half, W0, th, "Low")
+			clip.ClipsDescendants = true
+			clip.ZIndex = 3
+			for b = 0, 1 do
+				Ui.text(g, text, 1 + b, 1, W0, { font = font, color = top, z = 2 })
+				Ui.text(clip, text, 1 + b, -half, W0, { font = font, color = low, z = 3 })
+			end
+		end
+		function it.move(x: number, y: number)
+			it.cx, it.cy = x, y
+			root.Position = UDim2.fromOffset(math.floor(x - it.w / 2), math.floor(y - it.h / 2))
+		end
+		function it.show(on: boolean)
+			root.Visible = on
+		end
+		return it
+	end
+	local LOOK = { -- 글의 두 빛(위 · 아래)
+		gold = { hex("#FFF7DF"), hex("#FFD27A") },
+		mint = { hex("#EAFFF6"), hex("#7FE6CF") },
+		red = { hex("#FFE9E2"), hex("#FF9C8C") },
+		violet = { hex("#F6EEFF"), hex("#C3A6FF") },
+		orange = { hex("#FFF3E0"), hex("#FFB968") },
+		dim = { hex("#A2947F"), hex("#8D7F6B") },
+	}
+
 	------------------------------------------------------------------ 목록
 	local lobby = Ui.group(over, 0, 0, w, h, "Lobby")
 	local PADX = math.floor(14 * K)
 	local lw = w - PADX * 2
 	local LH = h - L.strip
 	do
-		local plate = Ui.box(lobby, PADX - 10, 8, lw + 20, LH - 16, Color3.fromRGB(14, 14, 28), 0.08)
-		Ui.box(plate, 0, 0, lw + 20, 1, EDGE)
-		Ui.box(plate, 0, LH - 17, lw + 20, 1, EDGE)
+		Ui.box(lobby, 0, 0, w, LH, Color3.fromRGB(14, 14, 28), 0.04) -- (말판을 다 덮는다 — 가장자리에 놀이판의 금테가 남아 지저분했다: 2026-12-31 S927)
+		Ui.box(lobby, 0, 0, w, 1, EDGE)
+		Ui.box(lobby, 0, LH - 1, w, 1, EDGE)
 	end
-	Ui.text(lobby, W.rules, PADX, 16, lw, { color = C.dim, lines = 2, line = 12 })
+	Ui.text(lobby, W.rules, PADX, 14, lw, { color = C.text, lines = 2, line = 12 })
 	Ui.text(lobby, W.powerGive, PADX, 41, lw, { color = VIOLET, lines = 1 })
 	local ROWY = 58
 	local rowsN = math.min(D.maxTables, math.floor((LH - ROWY - 46) / L.lobbyRow))
@@ -301,6 +386,7 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 	local parade = {}
 	for i, id in { "axion", "riven", "reaper", "mooni", "salamander", "tiger", "magpie", "lamb" } do
 		local tk = token(sky, 20, 1)
+		tk.set(id, "idle", 0) -- (가만히 선다)
 		tk.at(VW * (i - 0.5) / 8 * 0.86 + VW * 0.07, 126)
 		tk.show(false)
 		parade[i] = { tk = tk, who = id }
@@ -320,30 +406,35 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		marks[i] = part(table_, "gate_6", 12, 0.62, 40 / 44)
 		marks[i].show(false)
 	end
-	-- 갈 곳(내 차례에 고른 윷으로 옮길 수 있는 말마다 하나): 테가 켜지고 그 위에 내 말이 옅게 선다 — 누르면 옮긴다
-	local ghosts = {}
-	for i = 1, 6 do
-		local g = Ui.group(table_, 0, 0, HIT, HIT, "Ghost" .. i)
+	-- 갈 자리(말을 고르면 쓸 수 있는 윷마다 하나 — 2026-12-31 S927): 그 밭의 맨 앞에 그 윷의 그림 · 둘레에 테 · 칸 수 · 「잡기 / 업기 / 나기」. 누르면 그 윷을 쓴다.
+	--  그 밭에 선 말은 옅어진다(전에는 옅은 내 말을 그 밭에 세워, 다른 말이 있으면 뒤에 가려 보이지 않았다)
+	local dests = {}
+	for i = 1, 8 do
+		local g = Ui.group(table_, 0, 0, HIT, HIT, "Dest" .. i)
 		g.AnchorPoint = Vector2.new(0.5, 0.5)
-		g.ZIndex = 60
-		local ring = part(table_, "aim", 13, 1)
-		ring.show(false)
-		local tk = token(table_, 61, TOKM)
-		tk.show(false)
-		local hit = Ui.hit(g)
+		g.ZIndex = 72
 		g.Visible = false
-		ghosts[i] = { frame = g, from = nil, ring = ring, tk = tk, x = 0, y = 0 }
-		hit.Activated:Connect(function()
-			local q = ghosts[i]
-			if q.from ~= nil then
-				view.send("move", sel, q.from)
+		local disc = part(table_, "res_r1", 70, 0.9)
+		disc.show(false)
+		local ring = part(table_, "aim", 71, 1)
+		ring.show(false)
+		local n = Ui.text(game, "", 0, 0, 30, { font = "body", align = "center", outline = true, z = 6 })
+		local pill = Ui.box(game, 0, 0, 10, 13, NAVY)
+		pill.ZIndex = 6
+		pill.Visible = false
+		local pillEdge = Ui.box(pill, 0, 12, 10, 1, EDGE)
+		local tag = Ui.text(pill, "", 0, 1, 90, { align = "left", z = 7 })
+		dests[i] = { frame = g, disc = disc, ring = ring, n = n, pill = pill, pillEdge = pillEdge, tag = tag, opt = nil :: any }
+		Ui.hit(g).Activated:Connect(function()
+			local o = dests[i].opt
+			if o then
+				view.use(o)
 			end
 		end)
 	end
-	local canMove = {} -- 지금 옮길 수 있는 내 말의 밭 { [밭] = true }(뛴다 · 화살 · 눌린다)
 	-- 말(자리마다 넷 — 같은 밭의 말은 맨 앞 하나가 뒤의 말들을 업고 선다 · 수를 적는다)
 	local function makePiece(name: string)
-		local p = { base = part(table_, "base", 14, TOKM), backs = {}, tk = token(table_, 24, TOKM), who = "axion", n = 1, seat = 1 }
+		local p = { base = part(table_, "base", 14, 1), backs = {}, tk = token(table_, 24, TOKM), who = "axion", n = 1, seat = 1 }
 		for i = 1, 3 do
 			p.backs[i] = token(table_, 24 - i, TOKM)
 			p.backs[i].color(Color3.fromRGB(170, 170, 185))
@@ -353,6 +444,12 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			p.tk.show(on)
 			for i = 1, 3 do
 				p.backs[i].show(on and p.n > i)
+			end
+		end
+		function p.fade(t: number)
+			p.tk.fade(t)
+			for i = 1, 3 do
+				p.backs[i].fade(t)
 			end
 		end
 		-- (x, y) = 밭의 가운데 · lift = 떠오른 점
@@ -366,8 +463,8 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			p.tk.label.ZIndex = z + 4
 			for i = 1, 3 do
 				if p.n > i then
-					p.backs[i].set(p.who, clip, f + i * 3, flip)
-					p.backs[i].at(x - i * 4, y + 5 - lift - i * 3)
+					p.backs[i].set(p.who, clip, f, flip)
+					p.backs[i].at(x - i * 3, y + 5 - lift - i * 3)
 					p.backs[i].label.ZIndex = z + 4 - i
 				end
 			end
@@ -382,7 +479,6 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		for k = 1, D.pieces do
 			local p = makePiece("Piece" .. seat .. "_" .. k)
 			p.seat = seat
-			p.phase = ((seat * 5 + k * 3) % TOK.n)
 			local g = Ui.group(table_, 0, 0, HIT, HIT, p.name)
 			g.AnchorPoint = Vector2.new(0.5, 0.5)
 			g.ZIndex = 40
@@ -391,8 +487,8 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			p.spot = nil
 			local hit = Ui.hit(g)
 			p.count = Ui.text(game, "", 0, 0, 26, { font = "body", color = C.gold, align = "center", outline = true }) -- 업은 수(창의 점)
-			p.arrow = part(table_, "down", 70, 0.8)
-			p.arrow.show(false)
+			p.ring = part(table_, "aim", 60, 1) -- 고를 수 있는 말(금빛) · 고른 말(민트)의 테 — 말보다 앞
+			p.ring.show(false)
 			tokens[seat][k] = p
 			hit.Activated:Connect(function()
 				if p.spot == nil then
@@ -400,8 +496,8 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 				end
 				if pick then
 					view.picked(if seat == view.mySeat() then "mine" else "foe", seat, p.spot)
-				elseif seat == view.mySeat() and canMove[p.spot] then -- (윷이 구르는 동안에는 canMove가 비어 있다 — 결과를 보기 전에 옮겨지지 않게: 2026-12-30 S921)
-					view.send("move", sel, p.spot)
+				elseif seat == view.mySeat() then -- (말만 눌러서는 가지 않는다 — 고르기만: 2026-12-31 S927)
+					view.choose(p.spot)
 				end
 			end)
 		end
@@ -484,18 +580,24 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			local cx, by = ox + r[1] + r[3] / 2, oy + r[2] + r[4] - 1
 			local tk = token(g, 5, set.mini)
 			tk.at(cx, by)
-			local arrow = part(g, "down", 7, 0.7)
-			arrow.show(false)
+			local ring = {} -- 새 말로 고를 수 있는 칸의 테(금빛 · 고르면 민트)
+			for q, e in { { r[1], r[2], r[3], 1 }, { r[1], r[2] + r[4] - 1, r[3], 1 }, { r[1], r[2], 1, r[4] }, { r[1] + r[3] - 1, r[2], 1, r[4] } } do
+				ring[q] = Ui.box(g, ox + e[1], oy + e[2], e[3], e[4], C.gold)
+				ring[q].ZIndex = 7
+				ring[q].Visible = false
+			end
 			local hitF = Ui.group(t, math.floor((ox + r[1]) * K), math.floor((oy + r[2]) * K), math.floor(r[3] * K), math.floor(r[4] * K), "Do_yutNew" .. tag .. i .. "_" .. k)
 			Ui.hit(hitF).Activated:Connect(function()
-				if view.canNew and p.seat == view.mySeat() then
-					view.send("move", sel, "new")
+				if p.seat == view.mySeat() and p.minis[k].state == "home" then
+					view.choose("new")
 				end
 			end)
-			p.minis[k] = { tk = tk, arrow = arrow, cx = cx, by = by, top = oy + r[2], state = "home", frame = hitF }
+			p.minis[k] = { tk = tk, ring = ring, cx = cx, by = by, top = oy + r[2], state = "home", frame = hitF }
 		end
 		local nr = set.name
 		p.name = Ui.text(t, "", math.floor((ox + nr[1]) * K), math.floor((oy + nr[2] + nr[4] / 2) * K) - 6, math.floor(nr[3] * K), { font = if set == L.two then "body" else "small", align = "center" })
+		p.tint = Ui.box(g, ox + nr[1] + 3, oy + nr[2] + nr[4] - 1, nr[3] - 6, 1, C.line) -- 그 자리의 말의 색(발밑의 원판과 같은 색 — 직업이 같은 사람끼리도 갈라 보이게)
+		p.tint.ZIndex = 6
 		p.crown = KitArt.new(g, "crown", 6)
 		p.crown.hide()
 		p.crownX, p.crownY = ox + nr[1] + 7, oy + nr[2] + nr[4] / 2
@@ -522,31 +624,16 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		local coin = part(table_, "res_r1", 6, 0.75)
 		coin.at(cx, cy)
 		coin.show(false)
-		local ring = part(table_, "aim2", 7, 0.9)
-		ring.at(cx, cy)
-		ring.color(C.gold)
-		ring.show(false)
 		local s = math.floor(L.holes.gap * K)
-		local f = Ui.group(game, math.floor(cx * K - s / 2), math.floor(cy * K - s / 2), s, s, "Do_yutChip" .. i)
-		f.Visible = false
-		Ui.hit(f).Activated:Connect(function()
-			if data and data.st and data.st.results[i] then
-				sel = i
-				view.paint()
-			end
-		end)
 		local tx = Ui.text(game, "", math.floor(cx * K - s / 2), math.floor((cy + 3) * K), s, { color = C.text, align = "center", outline = true })
-		coins[i] = { coin = coin, ring = ring, frame = f, text = tx, x = cx, y = cy }
+		coins[i] = { coin = coin, text = tx, x = cx, y = cy }
 	end
 	local br = L.btn
 	local gold = Ui.group(game, math.floor(br[1] * K), math.floor(br[2] * K), math.floor(br[3] * K), math.floor(br[4] * K), "Do_yutThrow")
-	local goldW = math.floor(br[3] * K) - 6
-	local goldBig = Ui.text(gold, "", 3, math.floor((br[4] - 2) * K / 2) - 8, goldW, { font = "title", align = "center", color = WOOD })
-	local goldSmall = Ui.text(gold, "", 3, math.floor((br[4] - 2) * K / 2) - 6, goldW, { font = "body", align = "center", color = WOOD })
-	local function setGold(text: string)
-		local big = Ui.measure(text, "title") <= goldW
-		goldBig:set(if big then text else "")
-		goldSmall:set(if big then "" else text)
+	local goldText = lettering(gold, br[3] * K / 2, (br[4] - 1.5) * K / 2, math.floor(br[3] * K) - 4, math.floor((br[4] - 1) * K), 4)
+	local function setGold(text: string, on: boolean)
+		local c = if on then LOOK.gold else LOOK.dim
+		goldText.set(text, c[1], c[2])
 	end
 	local goldOff = Ui.box(gold, 0, 0, math.floor(br[3] * K), math.floor(br[4] * K), Color3.fromRGB(24, 12, 20), 0.45)
 	goldOff.ZIndex = 3
@@ -557,6 +644,43 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			goldDo()
 		end
 	end)
+	-- 「쓸 윷」의 줄(내가 옮길 차례 — 구멍과 금빛 단추의 자리를 덮는다): 나온 윷마다 단추 하나(같은 윷은 한 단추에 x n). 말을 고르기 전에는 어둡다
+	local barX, barY = math.floor(87.5 * K), math.floor(154.5 * K)
+	local barW, barH = math.floor(145 * K), math.floor(21.5 * K)
+	local bar = Ui.group(game, barX, barY, barW, barH, "Bar")
+	bar.ZIndex = 7
+	Ui.box(bar, 0, 0, barW, barH, NAVY)
+	Ui.box(bar, 0, 0, barW, 1, EDGE)
+	Ui.box(bar, 0, barH - 1, barW, 1, EDGE)
+	local chips = {}
+	for i = 1, 8 do
+		local f = Ui.group(bar, 0, 3, 40, barH - 6, "Do_yutPick" .. i)
+		f.ZIndex = 2
+		f.Visible = false
+		local back_ = Ui.box(f, 0, 0, 40, barH - 6, hex("#2a2f5c"))
+		local edge = {}
+		for q = 1, 4 do
+			edge[q] = Ui.box(f, 0, 0, 1, 1, EDGE)
+			edge[q].ZIndex = 3
+		end
+		local ig = Ui.group(f, 0, 0, 2, 2, "Icon")
+		ig.ZIndex = 4
+		local coinS = snap(if barH >= 38 then 0.75 else 0.6) * K
+		local coin = part(ig, "res_r1", 4, coinS, nil, true)
+		coin.label.Position = UDim2.fromScale(0.5, 0.5)
+		local name = Ui.text(f, "", 0, 0, 40, { outline = true, z = 6 })
+		local tag = Ui.text(f, "", 0, 0, 40, { outline = true, z = 6 })
+		chips[i] = { frame = f, back = back_, edge = edge, icon = ig, coin = coin, coinS = coinS, name = name, tag = tag, opt = nil :: any, res = nil :: number? }
+		Ui.hit(f).Activated:Connect(function()
+			local q = chips[i]
+			if q.opt then
+				view.use(q.opt)
+			elseif q.res then
+				view.say(W.pickFirst, C.gold)
+				view.paint()
+			end
+		end)
+	end
 	-- 기다리는 판의 가운데: 방장의 단추
 	local hostW = math.floor(100 * K)
 	local hostX, hostY = math.floor((160 - 50) * K), math.floor(66 * K)
@@ -579,14 +703,20 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 	local leaveW = math.max(74, Ui.measure(W.leave) + 14)
 	local helpW = math.max(64, Ui.measure(W.help) + 14)
 	local leaveBtn = Ui.button(game, W.leave, w - leaveW, SY, leaveW, function()
-		view.send("leave")
+		if data and data.phase == "play" then
+			view.askLeave() -- (두는 중에는 한 번 묻는다 — 잘못 누르면 그 판을 잃었다: 2026-12-31 S927)
+		else
+			view.send("leave")
+		end
 	end, { h = 20, font = "small" })
 	leaveBtn.frame.Name = "Do_yutLeave"
 	local helpBtn = Ui.button(game, W.help, w - leaveW - helpW - 6, SY, helpW, function()
 		view.help(true)
 	end, { h = 20, font = "small" })
 	helpBtn.frame.Name = "Do_yutHelp"
-	local status = Ui.text(game, "", 2, SY + 4, w - leaveW - helpW - 20, { font = "body" })
+	local SECW = 34
+	local status = Ui.text(game, "", 2, SY + 4, w - leaveW - helpW - 20 - SECW, { font = "body" })
+	local secText = Ui.text(game, "", w - leaveW - helpW - 14 - SECW, SY + 4, SECW, { font = "body", align = "right" }) -- 이 차례의 남은 초(2026-12-31 S927 — 전에는 막대뿐이었다)
 
 	------------------------------------------------------------------ 힘의 설명 · 힘 보기
 	local card = Ui.group(words, 0, 0, w, h, "Card")
@@ -621,7 +751,51 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		end, { h = 24 })
 		cd.close.frame.Name = "Do_yutCardClose"
 	end
-	local helpG = nil -- 「힘 보기」(처음 열 때 짓는다)
+	-- 판에서 나갈까요?(두는 중)
+	local quit = Ui.group(words, 0, 0, w, h, "Quit")
+	quit.ZIndex = 8
+	quit.Visible = false
+	do
+		local shade = Ui.box(quit, 0, 0, w, h, Color3.fromRGB(8, 8, 18), 0.45)
+		Ui.hit(Ui.group(shade, 0, 0, w, h, "Shade")).Activated:Connect(function()
+			quit.Visible = false
+		end)
+		local cw, ch = math.min(300, w - 40), 92
+		local g = Ui.group(quit, math.floor((w - cw) / 2), math.floor((LH - ch) / 2), cw, ch, "Plate")
+		g.ZIndex = 2
+		Ui.hit(Ui.group(g, 0, 0, cw, ch, "Stop"))
+		Ui.box(g, 0, 0, cw, ch, Color3.fromRGB(18, 18, 36), 0.02)
+		Ui.box(g, 0, 0, cw, 1, EDGE)
+		Ui.box(g, 0, ch - 1, cw, 1, EDGE)
+		Ui.text(g, W.quitAsk, 10, 12, cw - 20, { font = "body", align = "center" })
+		Ui.text(g, W.quitLine, 10, 32, cw - 20, { color = C.dim, align = "center", lines = 2, line = 12 })
+		local bw = math.floor((cw - 26) / 2)
+		local yes = Ui.button(g, W.quitYes, 10, ch - 32, bw, function()
+			quit.Visible = false
+			view.send("leave")
+		end, { h = 24 })
+		yes.frame.Name = "Do_yutQuitYes"
+		local no = Ui.button(g, W.quitNo, 16 + bw, ch - 32, bw, function()
+			quit.Visible = false
+		end, { main = true, h = 24 })
+		no.frame.Name = "Do_yutQuitNo"
+	end
+	function view.askLeave()
+		card.Visible = false
+		quit.Visible = true
+	end
+	-- 도움말: 「하는 법」 · 「달의 힘」 두 장(처음 열 때 짓는다 — 2026-12-31 S927: 전에는 힘의 목록만 있고 두는 법은 목록의 두 줄뿐이었다)
+	local helpG, helpPages, helpTabs = nil, {}, {}
+	local helpAt = "how"
+	local function helpShow(id: string)
+		helpAt = id
+		for k, g in helpPages do
+			g.Visible = k == id
+		end
+		for k, t in helpTabs do
+			t:setOn(k == id)
+		end
+	end
 	function view.help(on: boolean)
 		if on and not helpG then
 			helpG = Ui.group(words, 0, 0, w, h, "Help")
@@ -630,30 +804,69 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			Ui.box(helpG, 0, 0, w, h, Color3.fromRGB(16, 16, 32), 0.02)
 			Ui.box(helpG, 0, 0, w, 1, EDGE)
 			Ui.box(helpG, 0, h - 1, w, 1, EDGE)
-			Ui.text(helpG, W.powerWhen, 10, 6, w - 100, { color = C.dim })
-			local cw = math.floor(w / 2)
-			local step = math.floor((h - 24) / 8)
-			for n, kind in { "y", "h" } do
-				for i, p in D.powers[kind] do
-					local x, y = (n - 1) * cw + 8, 22 + (i - 1) * step
-					local ig = Ui.group(helpG, x, y + 2, 32, 32, "Icon")
-					local ic = part(ig, "pw_" .. p.id, 2, iconScale(1.3), nil, true)
+			local tx = 10
+			for _, q in { { "how", W.howTab }, { "pow", W.powers } } do
+				local t = Ui.tab(helpG, q[2], tx, 5, function()
+					helpShow(q[1])
+				end)
+				t.frame.Name = "Do_yutHelp_" .. q[1]
+				helpTabs[q[1]] = t
+				tx += Ui.measure(q[2]) + 22
+			end
+			local TOP = 28
+			-- 하는 법
+			local how = Ui.group(helpG, 0, TOP, w, h - TOP, "How")
+			helpPages.how = how
+			local rowH = math.floor((h - TOP - 4) / #W.how)
+			for i, q in W.how do
+				local y = (i - 1) * rowH + 2
+				if q[1] == "res" then
+					Ui.text(how, q[2], 14, y + 2, w - 28, { font = "body" })
+					local cw = math.floor((w - 28) / 6)
+					for k, r in { 1, 2, 3, 4, 5, Yut.BACKDO } do
+						local ig = Ui.group(how, 14 + (k - 1) * cw + 10, y + math.floor(rowH / 2) + 7, 2, 2, "Icon")
+						local ic = part(ig, coinOf(r), 2, iconScale(1), nil, true)
+						ic.label.Position = UDim2.fromScale(0.5, 0.5)
+						Ui.text(how, resName(r), 14 + (k - 1) * cw + 23, y + math.floor(rowH / 2) + 3, cw - 24, { color = C.gold })
+					end
+				else
+					local ig = Ui.group(how, 28, y + math.floor(rowH / 2), 2, 2, "Icon")
+					local ic = part(ig, q[1], 2, iconScale(1.2), nil, true)
 					ic.label.Position = UDim2.fromScale(0.5, 0.5)
-					Ui.text(helpG, p.name, x + 38, y + 1, cw - 54, { color = if kind == "y" then VIOLET else ORANGE })
-					Ui.text(helpG, p.line, x + 38, y + 13, cw - 54, { color = C.text, lines = 2, line = 11 })
+					Ui.text(how, q[2], 52, y + math.floor(rowH / 2) - 11, w - 64, { font = "body", lines = 2, line = 13 })
+				end
+				if i > 1 then
+					Ui.box(how, 14, y - 1, w - 28, 1, C.line, 0.6)
+				end
+			end
+			-- 달의 힘
+			local pow = Ui.group(helpG, 0, TOP, w, h - TOP, "Pow")
+			helpPages.pow = pow
+			Ui.text(pow, W.powerWhen, 10, 0, w - 20, { color = C.dim })
+			local cw = math.floor(w / 2)
+			local step = math.floor((h - TOP - 14) / 8)
+			for n, kind in { "y", "h" } do
+				for i, q in D.powers[kind] do
+					local x, y = (n - 1) * cw + 8, 13 + (i - 1) * step
+					local ig = Ui.group(pow, x, y + 1, 32, 32, "Icon")
+					local ic = part(ig, "pw_" .. q.id, 2, iconScale(1.2), nil, true)
+					ic.label.Position = UDim2.fromScale(0.5, 0.5)
+					Ui.text(pow, q.name, x + 38, y + 1, cw - 54, { color = if kind == "y" then VIOLET else ORANGE })
+					Ui.text(pow, q.line, x + 38, y + 13, cw - 54, { color = C.text, lines = 2, line = 11 })
 				end
 			end
 			local b = Ui.button(helpG, W.close, w - 74, 3, 66, function()
 				view.help(false)
-			end, { h = 18, font = "small" })
+			end, { h = 20, font = "small" })
 			b.frame.Name = "Do_yutHelpClose"
+			helpShow(helpAt)
 		end
 		if helpG then
 			helpG.Visible = on
 		end
 	end
 
-	------------------------------------------------------------------ 이펙트(그림의 점) — 짐승이 판을 가로지른다 · 번쩍임 · 꽃가루 · 날아가는 말 · 큰 글
+	------------------------------------------------------------------ 이펙트(그림의 점) — 번쩍임 · 꽃가루(이겼을 때) · 날아가는 말 · 큰 글
 	local fx = {} -- { t0, dur, step(t), destroy() }
 	local function addFx(dur: number, step: (number) -> (), destroy: () -> ())
 		table.insert(fx, { t0 = os.clock(), dur = dur, step = step, destroy = destroy })
@@ -692,25 +905,22 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			end)
 		end
 	end
-	-- 떠오르는 글(그림의 점 (x, y)) · big = 큰 글씨
-	local function pop(text: string, x: number, y: number, color: Color3, dur: number?, big: boolean?, bare: boolean?)
-		local ww = 280
-		local g = Ui.group(words, 0, 0, ww, 24, "Pop")
+	-- 잠깐 뜨는 큰 글(그림의 점 (x, y)) — 꾸민 글씨 · 짙은 판 위에 · 움직이지 않는다(2026-12-31 S927). bare = 판 없이(남색 띠 위)
+	local function pop(text: string, x: number, y: number, look: { Color3 }, dur: number?, bare: boolean?, size: number?)
+		local g = Ui.group(words, 0, 0, w, 2, "Pop")
 		g.ZIndex = 5
-		if big and not bare then -- (밝은 밭 위에서도 읽히게 짙은 남색 판을 깐다)
-			local tw = Ui.measure(text, "title") + 18
-			local plate = Ui.box(g, math.floor((ww - tw) / 2), -5, tw, 26, NAVY, 0.08)
-			Ui.box(plate, 0, 0, tw, 1, EDGE)
-			Ui.box(plate, 0, 25, tw, 1, EDGE)
+		local it = lettering(g, 0, 0, math.floor(w * 0.6), math.floor((size or 14) * K), 3)
+		it.set(text, look[1], look[2])
+		local cx = math.clamp(x * K, it.w / 2 + 8, w - it.w / 2 - 8)
+		local cy = math.clamp(y * K, it.h / 2 + 6, LH - it.h / 2 - 6)
+		it.move(cx, cy)
+		if not bare then
+			local bw, bh = math.floor(it.w + 7 * K), math.floor(it.h + 3 * K)
+			local plate = Ui.box(g, math.floor(cx - bw / 2), math.floor(cy - bh / 2), bw, bh, NAVY, 0.06)
+			Ui.box(plate, 0, 0, bw, 1, EDGE)
+			Ui.box(plate, 0, bh - 1, bw, 1, EDGE)
 		end
-		if big then
-			Ui.text(g, text, 1, 1, ww, { font = "title", align = "center", color = Color3.fromRGB(14, 12, 26) })
-		end
-		Ui.text(g, text, 0, 0, ww, { font = if big then "title" else "body", align = "center", color = color, outline = not big })
-		addFx(dur or 1, function(t)
-			local rise = math.min(1, t / 0.18)
-			g.Position = UDim2.fromOffset(math.floor(math.clamp(x * K - ww / 2, 0, w - ww)), math.floor(y * K - 10 - rise * 10 - t * 4))
-		end, function()
+		addFx(dur or 1, function() end, function()
 			g:Destroy()
 		end)
 	end
@@ -723,14 +933,11 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 	local bandTop = Ui.box(band, 0, 0, BANDW, 1, EDGE)
 	local bandLow = Ui.box(band, 0, 53, BANDW, 1, EDGE)
 	band.Visible = false
-	local function setBand(open: number)
-		band.Visible = open > 0.02
-		local bh = math.max(2, math.floor(54 * math.clamp(open, 0, 1)))
-		band.Size = UDim2.fromOffset(BANDW, bh)
-		band.Position = UDim2.fromOffset(math.floor(MX - BANDW / 2), math.floor(MY - bh / 2))
-		bandTop.Position = UDim2.fromOffset(0, 0)
-		bandLow.Position = UDim2.fromOffset(0, bh - 1)
+	local function setBand(on: boolean)
+		band.Visible = on
 	end
+	bandTop.Position = UDim2.fromOffset(0, 0)
+	bandLow.Position = UDim2.fromOffset(0, 53)
 	-- 잡힌 말이 제 판으로 날아간다(구르는 장)
 	local function flyHome(seat: number, who: string, x: number, y: number, n: number)
 		local p = shownPanels[seat]
@@ -782,7 +989,6 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			p.hopT = os.clock() + 0.9
 		end
 	end
-	local shakeT = -9
 
 	------------------------------------------------------------------ 셈
 	local function mySeat(): number?
@@ -840,6 +1046,7 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 	local function say(text: string, color: Color3?)
 		note, noteColor, noteT = text, color or C.text, os.clock()
 	end
+	view.say = say
 
 	-- 말들을 판에 놓는다(hideSeat · hideFrom = 옮기는 중이라 숨길 무리)
 	local function placeTokens(st, hideSeat: number?, hideFrom: any)
@@ -868,21 +1075,24 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 					local cx, cy = spotXY(p.spot)
 					tk.x, tk.y = cx, cy
 					at(tk.frame, cx, cy - 5)
+					tk.draw(cx, cy, 0, "idle", 0) -- (가만히 선다)
+					tk.fade(0)
+					tk.count:color(C.gold)
 					if tk.n > 1 then
 						tk.count:set("x" .. tk.n)
 						tk.count:move(math.floor((cx + 9) * K - 13), math.floor((cy + 1) * K))
 					end
-				else
-					tk.arrow.show(false)
 				end
+				tk.ring.at(tk.x or 0, tk.y or 0)
+				tk.ring.show(false)
 			end
 		end
 		local list_ = st and st.marks or {}
 		for i, m in marks do
 			local q = list_[i]
 			m.show(q ~= nil)
-			m.kind = q and q.kind
 			if q then
+				m.set(if q.kind == "gate" then "gate_6" else "bomb_0")
 				local cx, cy = spotXY(q.spot)
 				m.at(cx, cy + 5)
 			end
@@ -921,9 +1131,12 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			p.name:color(if gone or s.gone then C.off elseif s.uid == me and not s.bot then C.accent else C.text)
 			p.face.show(not gone)
 			p.disc.show(not gone)
+			p.tint.Visible = not gone
 			for _, m in p.minis do
 				m.tk.show(not gone and st ~= nil)
-				m.arrow.show(false)
+				for _, e in m.ring do
+					e.Visible = false
+				end
 				m.state = "none"
 			end
 			for _, q in p.pow do
@@ -947,6 +1160,7 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			p.who = whoOf(seat)
 			shownPanels[seat] = p
 			p.disc.color(SEAT[seat])
+			p.tint.BackgroundColor3 = SEAT[seat]
 			if not st then
 				continue
 			end
@@ -960,6 +1174,11 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 				local q = row and row[k]
 				m.state = if not q then "none" elseif q.at == "done" then "done" elseif q.at == "board" then "board" else "home"
 				m.tk.fade(if m.state == "board" then 0.72 else 0)
+				local can = m.state == "home" and seat == my and srcs.new ~= nil and not pick
+				for _, e in m.ring do
+					e.Visible = can
+					e.BackgroundColor3 = if from == "new" then C.accent else C.gold
+				end
 			end
 			local pw = st.powers and st.powers[seat]
 			for _, kind in { "y", "h" } do
@@ -995,6 +1214,10 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			return
 		end
 		local who = nameOf(ev.seat)
+		if ev.auto and ev.seat == mySeat() then
+			say(W.autoPlay, C.red)
+			return
+		end
 		if ev.kind == "start" then
 			say(W.began, C.accent)
 		elseif ev.kind == "throw" then
@@ -1044,35 +1267,31 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		if ev.mark == "gate" then
 			play("gate", x, y + 5, 6, 11, 12, 0.62, 40 / 44)
 			flyOut(ev.seat, who, x, y, ev.stack or 1)
-			confetti(x, y - 6, 26)
-			pop(W.gatePop, x, y - 22, C.gold, 1.2, true)
+			pop(W.gatePop, x, y - 26, LOOK.gold, 1.2)
 			Music.sfx("fk_pouch")
 		elseif ev.mark == "bomb" then
 			play("bomb", x, y + 5, 3, 11, 14, 0.8, 40 / 44)
-			shakeT = os.clock()
 			flyHome(ev.seat, who, x, y, ev.stack or 1)
-			pop(W.bombPop, x, y - 22, C.red, 1.1, true)
+			pop(W.bombPop, x, y - 26, LOOK.red, 1.1)
 			Music.sfx("yt_catch")
 		elseif ev.catch and #ev.catch > 0 then
 			spark(x, y - 4)
-			shakeT = os.clock()
 			for _, c in ev.catch do
 				flyHome(c.seat, whoOf(c.seat), x, y, c.n or 1)
 			end
-			pop(W.catchPop, x, y - 22, C.gold, 1.1, true)
+			pop(W.catchPop, x, y - 30, LOOK.gold, 1.1)
 			local p = shownPanels[ev.seat]
 			if p then
 				p.hopT = os.clock()
 			end
 		elseif (ev.out or 0) > 0 then
-			confetti(x, y - 6, 30)
 			flyOut(ev.seat, who, x, y, ev.out)
-			pop(W.outPop, x - 14, y - 24, C.gold, 1.2, true)
+			pop(W.outPop, x - 14, y - 30, LOOK.gold, 1.2)
 			Music.sfx("fk_pouch")
 		elseif old and ev.from ~= nil then
 			for _, p in old.pieces[ev.seat] or {} do -- 제 말이 서 있던 밭에 섰다 = 업었다
 				if p.at == "board" and p.spot == path[#path] and p.spot ~= ev.from then
-					pop(W.stackPop, x, y - 22, C.accent, 1, true)
+					pop(W.stackPop, x, y - 30, LOOK.mint, 1)
 					spark(x, y - 4)
 					break
 				end
@@ -1104,7 +1323,6 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			return
 		end
 		if ev.id == "shake" then
-			shakeT = os.clock()
 			for _, m in ev.moves or {} do
 				local x, y = spotXY(m.to)
 				play(fxn, x, y, 0, 11, 18, 0.7)
@@ -1126,6 +1344,188 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			champ.tk.destroy()
 			champ.disc.destroy()
 			champ = nil
+		end
+	end
+
+	------------------------------------------------------------------ 말을 고르고 → 쓸 윷을 고른다(2026-12-31 S927)
+	-- 지금 움직일 수 있는 말마다의 쓸 수 있는 윷(같은 윷이 여럿이면 하나로) — 내가 옮길 차례가 아니면 빈 표
+	local function readSrcs()
+		table.clear(srcs)
+		local st = data and data.st
+		local my = mySeat()
+		local mine, phase = myTurn()
+		if not (st and my and mine and phase == "move" and not anim) then
+			return
+		end
+		local rules = rulesOf(st)
+		local mineAt = {}
+		for _, q in st.pieces[my] do
+			if q.at == "board" and q.spot ~= nil then
+				mineAt[q.spot] = true
+			end
+		end
+		local seen = {}
+		for ri, res in st.results do
+			if not seen[res] then
+				seen[res] = true
+				for _, m in Yut.moves(rules, my, ri) do
+					local tag = if m.to == "goal" then "goal" elseif #m.catch > 0 then "catch" elseif mineAt[m.to] and m.to ~= m.from then "stack" else nil
+					srcs[m.from] = srcs[m.from] or {}
+					table.insert(srcs[m.from], { from = m.from, ri = ri, res = res, to = m.to, tag = tag })
+				end
+			end
+		end
+		if from ~= nil and not srcs[from] then
+			from = nil
+		end
+		if from == nil then -- 고를 것이 하나뿐이면 미리 골라 둔다
+			local only, n = nil, 0
+			for k in srcs do
+				only, n = k, n + 1
+			end
+			if n == 1 then
+				from = only
+			end
+		end
+	end
+	function view.choose(k: any)
+		if busy or anim or pick or not srcs[k] then
+			return
+		end
+		local n = 0
+		for _ in srcs do
+			n += 1
+		end
+		from = if from == k and n > 1 then nil else k
+		note = ""
+		UiSound.tap()
+		view.paint()
+	end
+	function view.use(o: any)
+		if busy or anim or pick or from == nil or o.from ~= from then
+			return
+		end
+		from = nil
+		view.send("move", o.ri, o.from)
+	end
+	local TAGC = { catch = "#FF8E7E", stack = "#7FE6CF", goal = "#FFD27A" }
+	local TAGW = { catch = W.tagCatch, stack = W.tagStack, goal = W.tagGoal }
+	-- 고른 말의 갈 자리 · 아래의 「쓸 윷」 줄
+	local function paintChoice(st, my: number?)
+		local list_ = if from ~= nil then srcs[from] or {} else {}
+		local onSpot = {}
+		for i, q in dests do
+			local o = list_[i]
+			q.opt = o
+			q.frame.Visible = o ~= nil
+			q.disc.show(o ~= nil)
+			q.ring.show(o ~= nil)
+			q.n:show(o ~= nil)
+			q.pill.Visible = o ~= nil and o.tag ~= nil
+			if o then
+				local spot = if o.to == "goal" then 0 else o.to
+				local x, y = spotXY(spot)
+				local k = onSpot[spot] or 0 -- (걸 · 윷 · 모가 모두 「나기」면 같은 밭이다 — 옆으로 조금씩 비켜 놓는다)
+				onSpot[spot] = k + 1
+				x, y = x - k * 15, y
+				at(q.frame, x, y)
+				q.disc.set(coinOf(o.res))
+				q.disc.at(x, y)
+				q.ring.at(x, y)
+				q.ring.color(hex(if o.tag then TAGC[o.tag] else "#FFFFFF"))
+				q.n:set(if o.res == Yut.BACKDO then "-1" else tostring(o.res))
+				q.n:move(math.floor((x + 6) * K - 15), math.floor((y + 9) * K - 12))
+				if o.tag then
+					q.tag:set(TAGW[o.tag])
+					q.tag:color(hex(TAGC[o.tag]))
+					local pw = Ui.measure(TAGW[o.tag]) + 8
+					q.tag:move(4, 1)
+					q.pill.Size = UDim2.fromOffset(pw, 13)
+					q.pillEdge.Size = UDim2.fromOffset(pw, 1)
+					q.pillEdge.BackgroundColor3 = hex(TAGC[o.tag])
+					q.pill.Position = UDim2.fromOffset(math.floor(math.clamp(x * K - pw / 2, 0, w - pw)), math.floor((y + 11.5) * K))
+				end
+			end
+		end
+		for _, row in tokens do
+			for _, tk in row do
+				if tk.spot ~= nil then
+					local can = tk.seat == my and srcs[tk.spot] ~= nil and not pick
+					tk.ring.show(can)
+					tk.ring.color(if from == tk.spot then C.accent else C.gold)
+					local under = onSpot[tk.spot] ~= nil and from ~= tk.spot
+					tk.fade(if under then 0.45 else 0)
+					tk.count:show(tk.n > 1 and not under)
+				end
+			end
+		end
+		-- 아래 줄: 나온 윷(같은 것은 하나로)
+		local mine, phase = myTurn()
+		local on = st ~= nil and data.phase == "play" and mine and phase == "move" and not anim
+		bar.Visible = on
+		if not on then
+			return
+		end
+		local kinds, count = {}, {}
+		for _, res in st.results do
+			if not count[res] then
+				table.insert(kinds, res)
+			end
+			count[res] = (count[res] or 0) + 1
+		end
+		local n = math.min(#kinds, #chips)
+		local gap = 3
+		local cw = math.min(math.floor(48 * K), math.floor((barW - 6 - (n - 1) * gap) / math.max(1, n)))
+		local x0 = math.floor((barW - (cw * n + gap * (n - 1))) / 2)
+		local ch = barH - 6
+		for i, q in chips do
+			local res = kinds[i]
+			q.frame.Visible = res ~= nil
+			q.res, q.opt = res, nil
+			if res == nil then
+				continue
+			end
+			for _, o in list_ do
+				if o.res == res then
+					q.opt = o
+				end
+			end
+			local ok = q.opt ~= nil
+			local edge = if ok then (if q.opt.tag then hex(TAGC[q.opt.tag]) else C.accent) else hex("#5a5f86")
+			q.frame.Position = UDim2.fromOffset(x0 + (i - 1) * (cw + gap), 3)
+			q.frame.Size = UDim2.fromOffset(cw, ch)
+			q.back.Size = UDim2.fromOffset(cw, ch)
+			q.back.BackgroundColor3 = if ok then hex("#2f3f6e") else hex("#20233f")
+			for e, b in { { 0, 0, cw, 1 }, { 0, ch - 1, cw, 1 }, { 0, 0, 1, ch }, { cw - 1, 0, 1, ch } } do
+				q.edge[e].Position, q.edge[e].Size = UDim2.fromOffset(b[1], b[2]), UDim2.fromOffset(b[3], b[4])
+				q.edge[e].BackgroundColor3 = edge
+			end
+			local tagText = if ok and q.opt.tag then TAGW[q.opt.tag] elseif count[res] > 1 then "x" .. count[res] else ""
+			local nw, tw = Ui.measure(resName(res)), if tagText ~= "" then Ui.measure(tagText) else 0
+			local cd_ = math.floor(19 * q.coinS + 0.5) -- 그림의 폭
+			local side = cd_ + 5 + math.max(nw, tw) + 6 <= cw -- 옆으로 나란히 드는가(아니면 그림 아래에 이름)
+			q.name:set("") -- (폭을 먼저 바꾸면 앞의 글이 잘린다)
+			q.tag:set("")
+			q.coin.set(coinOf(res))
+			q.coin.fade(if ok then 0 else 0.45)
+			q.name:color(if ok then C.text else C.dim)
+			q.tag:color(if ok and q.opt.tag then hex(TAGC[q.opt.tag]) else C.gold)
+			if side then
+				local x1 = math.floor((cw - (cd_ + 5 + math.max(nw, tw))) / 2)
+				q.icon.Position = UDim2.fromOffset(x1 + math.floor(cd_ / 2) - 1, math.floor(ch / 2) - 1)
+				local two = tagText ~= ""
+				q.name:limit(nw + 4)
+				q.name:move(x1 + cd_ + 5, math.floor(ch / 2) - (if two then 11 else 5))
+				q.tag:limit(math.max(8, tw + 4))
+				q.tag:move(x1 + cd_ + 5, math.floor(ch / 2) + 1)
+				q.tag:set(tagText)
+			else
+				q.icon.Position = UDim2.fromOffset(math.floor(cw / 2) - 1, math.floor((ch - 11) / 2))
+				q.name:limit(cw)
+				q.name:move(math.max(0, math.floor((cw - nw) / 2)), ch - 12)
+				q.tag:set("") -- (좁은 칸 — 갈 자리에 적혀 있다)
+			end
+			q.name:set(resName(res))
 		end
 	end
 
@@ -1252,32 +1652,26 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		local seated = data ~= nil and data.phase ~= "closed"
 		lobby.Visible = not seated
 		game.Visible = seated
-		view.canNew = false
 		if not seated then
 			clearChamp()
 			anim = nil
-			for k = 1, 4 do -- (움직이던 윷가락 · 짐승 · 힘의 그림도 걷는다 — 2026-12-30 S921: 구르는 동안 나가면 목록 위에 남았다)
+			for k = 1, 4 do -- (움직이던 윷가락 · 힘의 그림도 걷는다 — 2026-12-30 S921: 구르는 동안 나가면 목록 위에 남았다)
 				view.sticks[k].hide()
 			end
-			view.beast.hide()
 			view.powIcon.show(false)
-			table.clear(canMove)
+			table.clear(srcs)
+			from = nil
 			pick = nil
 			card.Visible = false
+			quit.Visible = false
 			placeTokens(nil, nil, nil)
 			mover.show(false)
 			paintPanels(nil)
 			paintPick(nil)
-			setBand(0)
-			for _, g in ghosts do
-				g.frame.Visible = false
-				g.ring.show(false)
-				g.tk.show(false)
-				g.from = nil
-			end
+			setBand(false)
+			paintChoice(nil, nil)
 			for _, c in coins do
 				c.coin.show(false)
-				c.ring.show(false)
 			end
 			noneText:show(#list == 0)
 			for _, q in parade do
@@ -1312,7 +1706,11 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		if pick and not (mine and phase == "throw") then
 			pick = nil
 		end
+		if data.phase ~= "play" then
+			quit.Visible = false
+		end
 		-- 말 · 판
+		readSrcs()
 		paintPanels(st)
 		if anim and (anim.kind == "move" or (anim.kind == "power" and not anim.done)) and anim.old then
 			placeTokens(anim.old, if anim.kind == "move" then anim.ev.seat else nil, if anim.kind == "move" then anim.ev.from else nil)
@@ -1328,7 +1726,7 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			if pick then
 				line, lineColor = if pick.need[pick.step] == "mine" then W.pickMine elseif pick.need[pick.step] == "foe" then W.pickFoe else W.pickSpot, C.gold
 			elseif mine then
-				line, lineColor = if phase == "throw" then W.turnMe else W.pickMe, C.accent
+				line, lineColor = if phase == "throw" then W.turnMe elseif from ~= nil then W.pickRes else W.pickMe, C.accent
 			else
 				line = Format.fill(W.turnOf, { name = nameOf(st.order[st.turn]) })
 			end
@@ -1356,8 +1754,10 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 				champ = { disc = part(table_, "base", 90, 2.2), tk = token(table_, 91, 2.2), who = whoOf(st.winner), t0 = os.clock() }
 				champ.disc.color(SEAT[st.winner])
 				champ.disc.at(MX, MY + 34)
+				champ.tk.set(champ.who, "joy", 4)
+				champ.tk.at(MX, MY + 38)
 				confetti(MX, B.y + 50, 44)
-				pop(Format.fill(W.winner, { name = nameOf(st.winner) }), MX, B.y + 24, C.gold, 4, true)
+				pop(Format.fill(W.winner, { name = nameOf(st.winner) }), MX, B.y + 14, LOOK.gold, 4)
 				Music.sfx("rc_newbest")
 			end
 		elseif data.phase ~= "end" then
@@ -1365,59 +1765,17 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		end
 		-- 나온 윷
 		local results = (st and st.results) or {}
-		if sel > #results then
-			sel = 1
-		end
-		local rolling = anim ~= nil and (anim.kind == "throw" or anim.kind == "beast")
+		local rolling = anim ~= nil and (anim.kind == "throw" or anim.kind == "result")
 		for i, c in coins do
 			local r = results[i]
-			local on = r ~= nil and not waiting and not rolling and data.phase == "play" -- (구르는 동안에는 나온 윷도 감춘다)
+			local on = r ~= nil and not waiting and data.phase == "play" and not (rolling and i == #results) -- (구르는 동안에는 막 나온 윷만 감춘다)
 			c.coin.show(on)
-			c.frame.Visible = on
-			c.ring.show(on and i == sel and mine and phase == "move")
-			c.text:set(if on and r < Yut.BACKDO then tostring(r) elseif on and i == #coins and #results > #coins then "+" .. (#results - #coins) else "")
+			c.text:set(if on and i == #coins and #results > #coins then "+" .. (#results - #coins) elseif on then (if r == Yut.BACKDO then "-1" else tostring(r)) else "")
 			if on then
 				c.coin.set(coinOf(r))
 			end
 		end
-		-- 갈 곳
-		for _, g in ghosts do
-			g.frame.Visible = false
-			g.ring.show(false)
-			g.tk.show(false)
-			g.from = nil
-		end
-		table.clear(canMove)
-		if mine and phase == "move" and st and my and results[sel] and not anim then
-			local gi = 0
-			for _, m in Yut.moves(rulesOf(st), my, sel) do
-				if m.from == "new" then
-					view.canNew = true
-				else
-					canMove[m.from] = true
-				end
-				gi += 1
-				local g = ghosts[gi]
-				if g then
-					local spot = if m.to == "goal" then 0 else m.to
-					g.x, g.y = spotXY(spot :: number)
-					at(g.frame, g.x, g.y)
-					g.frame.Visible = true
-					g.from = m.from
-					g.ring.set(if bigSet[spot] then "aim" else "aim2")
-					g.ring.color(if #m.catch > 0 then C.red elseif m.to == "goal" then C.gold else C.accent)
-					g.ring.at(g.x, g.y)
-					g.ring.show(true)
-					g.tk.show(true)
-				end
-			end
-		end
-		-- 옮길 수 있는 내 말은 「갈 곳」보다 위에서 눌린다(2026-12-30 S921: 뒤의 말이 갈 곳이 앞의 내 말을 덮어, 앞의 말을 눌러도 뒤의 말이 움직였다)
-		for seat, row in tokens do
-			for _, tk in row do
-				tk.frame.ZIndex = if seat == my and tk.spot ~= nil and canMove[tk.spot] then 62 else 40
-			end
-		end
+		paintChoice(st, my)
 		-- 금빛 단추: 윷 던지기 · 시작(방장) · 그만두기(고르는 중)
 		local label
 		if waiting then
@@ -1437,14 +1795,15 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 				view.send("throw")
 			end
 		end
+		local lit = goldOn
 		goldOn = goldOn and not busy
-		setGold(label)
-		goldOff.Visible = not goldOn
+		setGold(label, lit) -- (보내는 동안에는 어둡게 하지 않는다 — 누를 때마다 깜박였다: 2026-12-31 S927)
+		goldOff.Visible = not lit
 		gold.Visible = true
 		if data.phase == "end" or (waiting and not host) then -- (누를 것이 없다 — 어둡게만)
 			goldOn = false
 			goldOff.Visible = true
-			setGold("")
+			setGold("", false)
 		end
 		-- 기다리는 판
 		wait.Visible = waiting
@@ -1453,13 +1812,12 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		end
 		botBtn.frame.Visible = waiting and host
 		botOutBtn.frame.Visible = waiting and host
-		botBtn:setEnabled(#data.seats < D.seats and not busy)
+		botBtn:setEnabled(#data.seats < D.seats)
 		local anyBot = false
 		for _, s in data.seats do
 			anyBot = anyBot or s.bot == true
 		end
-		botOutBtn:setEnabled(anyBot and not busy)
-		leaveBtn:setEnabled(not busy)
+		botOutBtn:setEnabled(anyBot)
 	end
 
 	-- 서버가 보낸 내 판을 받는다(YutState · 요청의 대답)
@@ -1482,18 +1840,16 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		local ev = v.ev
 		if typeof(ev) == "table" and ev.n ~= lastN then
 			lastN = ev.n
+			from = nil -- (판이 바뀌었다 — 말을 새로 고른다)
 			if ev.kind == "throw" then
 				note = "" -- (결과의 글은 윷가락이 멈춘 뒤에 — 먼저 적으면 던지는 재미가 없다: 2026-12-30 S916)
 			else
 				tell(ev)
 			end
 			mover.show(false)
-			setBand(0)
+			setBand(false)
 			for k = 1, 4 do
 				view.sticks[k].hide()
-			end
-			if view.beast then
-				view.beast.hide()
 			end
 			if view.powIcon then
 				view.powIcon.show(false)
@@ -1501,10 +1857,7 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			anim = nil
 			if ev.kind == "throw" then
 				anim = { kind = "throw", t0 = os.clock(), ev = ev, down = {} }
-				local p = shownPanels[ev.seat]
-				if p then
-					p.hopT = os.clock()
-				end
+				setBand(true)
 				Music.sfx("yt_throw")
 			elseif ev.kind == "move" and old and typeof(ev.path) == "table" and #ev.path > 0 then
 				anim = { kind = "move", t0 = os.clock(), ev = ev, old = old, step = -1 }
@@ -1513,7 +1866,8 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 				anim = { kind = "power", t0 = os.clock(), ev = ev, old = old }
 				pick = nil
 				card.Visible = false
-				pop(Yut.POWER[ev.id].name, MX, MY - 27 + 27 / K, if Yut.POWER[ev.id].kind == "y" then VIOLET else ORANGE, 1, true, true)
+				setBand(true)
+				pop(Yut.POWER[ev.id].name, MX, MY - 17, if Yut.POWER[ev.id].kind == "y" then LOOK.violet else LOOK.orange, 0.95, true)
 				Music.sfx("fk_perf")
 			end
 		end
@@ -1562,8 +1916,6 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		view.sticks[k] = KitArt.new(sky, "st_flat_0", 90 + k)
 		view.sticks[k].hide()
 	end
-	view.beast = KitArt.new(sky, "a_pig_0", 94)
-	view.beast.hide()
 	view.powIcon = part(sky, "pw_q", 92, 1.6)
 	view.powIcon.show(false)
 	local LAND = 0.78 -- 던지고 이만큼 뒤에 떨어진다(그 뒤 throwShow까지 튀다 멈춘다)
@@ -1574,7 +1926,6 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		return "st_" .. kind .. "_" .. (ang % 8)
 	end
 	local function throwStep(t: number)
-		setBand(math.min(1, t / 0.14))
 		for k = 1, 4 do
 			local tk = t - (k - 1) * 0.05
 			local final = anim.ev.sticks and anim.ev.sticks[k] == true
@@ -1601,34 +1952,19 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 			end
 		end
 	end
-	-- 도 개 걸 윷 모: 그 짐승이 띠 위를 가로질러 달린다 + 큰 이름
-	local function beastStart()
+	-- 멈춘 윷가락 위에 나온 이름을 크게(가만히 — 2026-12-31 S927: 전에는 그 짐승이 띠 위를 달려 지나갔다)
+	local function resultStart()
+		throwStep(99) -- (다 멈춘 모습으로)
 		local ev = anim.ev
-		anim = { kind = "beast", t0 = os.clock(), ev = ev, dur = if math.abs(ev.result) >= 4 then 1.3 else 1.05 }
-		for k = 1, 4 do
-			view.sticks[k].hide()
-		end
+		anim = { kind = "result", t0 = os.clock(), ev = ev }
 		local r = ev.result
-		pop(resName(r), MX, MY - 27 + 27 / K, if r >= 4 then C.gold elseif r < 0 then hex("#FFB0A0") else C.text, anim.dur, true, true)
+		pop(resName(r), MX, MY - 38, if r >= 4 then LOOK.gold elseif r < 0 then LOOK.red else LOOK.mint, D.resultShow, false, 16)
 		if ev.again or ev.double or ev.saved then
-			pop(if ev.saved then W.saved elseif ev.double then W.doubled else W.again, MX, MY + 34, C.accent, anim.dur)
+			pop(if ev.saved then W.saved elseif ev.double then W.doubled else W.again, MX, MY + 36, LOOK.gold, D.resultShow, false, 12)
 		end
 		if r >= 4 then
-			confetti(MX, MY - 10, if r == 5 then 36 else 22)
 			Music.sfx("fk_perf")
 		end
-	end
-	local function beastStep(t: number)
-		local r, dur = anim.ev.result, anim.dur
-		local id = beastOf(r)
-		local u = t / dur
-		setBand(math.min(1, (dur - t) / 0.12))
-		-- 달려 들어와 가운데서 조금 느려졌다가 달려 나간다
-		local p = if u < 0.35 then u / 0.35 * 0.42 elseif u < 0.65 then 0.42 + (u - 0.35) / 0.3 * 0.16 else 0.58 + (u - 0.65) / 0.35 * 0.42
-		local x0, x1 = MX - 72, MX + 72
-		local x = if r < 0 then x1 + (x0 - x1) * p else x0 + (x1 - x0) * p
-		view.beast.set("a_" .. id .. "_" .. (math.floor(t * KitArt.KIT.runFps) % (KitArt.KIT.runs[id] or 1)), x, MY + 22, "b", r < 0)
-		view.beast.fade(math.clamp(math.max(0.12 - u, u - 0.88) / 0.12, 0, 1))
 	end
 	local function moveStep(now: number)
 		local ev = anim.ev
@@ -1655,7 +1991,7 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		local u = math.clamp((frac - 0.18) / 0.62, 0, 1) -- (웅크렸다가 날고 · 내려앉는다)
 		mover.seat, mover.who, mover.n = ev.seat, whoOf(ev.seat), ev.stack or 1
 		mover.show(true)
-		mover.draw(ax + (bx - ax) * u, ay + (by - ay) * u, math.sin(u * math.pi) * 12, "hop", math.min(TOK.n - 1, math.floor(frac * TOK.n)), bx < ax - 0.5)
+		mover.draw(ax + (bx - ax) * u, ay + (by - ay) * u, math.sin(u * math.pi) * 8, "hop", math.min(TOK.n - 1, math.floor(frac * TOK.n)), bx < ax - 0.5)
 		mover.tk.label.ZIndex, mover.base.label.ZIndex = 74, 73
 		for q = 1, 3 do
 			mover.backs[q].label.ZIndex = 74 - q
@@ -1673,13 +2009,13 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 	local function powerStep(t: number)
 		local ev = anim.ev
 		local open = 0.95
-		setBand(math.min(1, t / 0.12, (open + 0.12 - t) / 0.12))
 		if t < open then
 			view.powIcon.set("pw_" .. ev.id)
-			view.powIcon.show(t > 0.06)
-			view.powIcon.at(MX, MY + 8 - math.max(0, math.sin(math.min(1, t / 0.4) * math.pi)) * 6)
+			view.powIcon.show(true)
+			view.powIcon.at(MX, MY + 9)
 		else
 			view.powIcon.show(false)
+			setBand(false)
 			if not anim.done then
 				anim.done = true
 				powered(ev)
@@ -1688,34 +2024,26 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		end
 		if t >= D.powerShow then
 			anim = nil
-			setBand(0)
+			setBand(false)
 			view.paint()
 		end
 	end
 	local function panelStep(now: number)
 		for _, p in shownPanels do
-			local f = math.floor((now - born) * 9)
-			local clip, lift = "idle", 0
-			if now - p.hopT >= 0 and now - p.hopT < 1.2 then
-				clip, f = "joy", math.floor((now - p.hopT) * 12)
+			-- 얼굴 · 기다리는 말: 가만히 선다. 잡거나 잡혔을 때 · 이겼을 때만 그 표정으로 바뀐다(움직이지 않는다 — 2026-12-31 S927)
+			local clip, f = "idle", 0
+			if now >= p.hopT and now - p.hopT < 1.2 then
+				clip, f = "joy", 4
 			elseif now >= p.hitT and now - p.hitT < 1.4 then
-				clip, f = "hit", 9 + math.min(2, math.floor((now - p.hitT) * 5))
+				clip, f = "hit", 10
 			elseif data and data.phase == "end" and data.st and data.st.winner == p.seat then
-				clip, f = "joy", math.floor((now - born) * 12)
-			elseif p.turn then
-				lift = math.max(0, math.sin(now * 6)) * 1.5
+				clip, f = "joy", 4
 			end
-			p.face.set(p.who, clip, f + p.seat * 2, p.cx > MX)
-			p.face.label.Position = UDim2.fromScale(p.fx / p.set.win[3], (p.fy - lift) / p.set.win[4])
-			for k, m in p.minis do
+			p.face.set(p.who, clip, f, p.cx > MX)
+			p.face.label.Position = UDim2.fromScale(p.fx / p.set.win[3], p.fy / p.set.win[4])
+			for _, m in p.minis do
 				if m.state ~= "none" then
-					m.tk.set(p.who, if m.state == "done" then "joy" else "idle", math.floor((now - born) * (if m.state == "done" then 11 else 8)) + k * 3)
-				end
-				local up = m.state == "home" and view.canNew and p.seat == mySeat()
-				m.arrow.show(up)
-				if up then
-					m.arrow.at(m.cx, m.top - 1 + math.sin(now * 7) * 1.5)
-					m.arrow.color(C.accent)
+					m.tk.set(p.who, if m.state == "done" then "joy" else "idle", if m.state == "done" then 4 else 0)
 				end
 			end
 			if p.turn and dueAt then
@@ -1724,18 +2052,6 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 				p.time.Size = UDim2.fromOffset(math.max(1, math.floor(p.timeW * u)), p.set.time[4])
 				p.time.BackgroundColor3 = if u < 0.3 then C.red else C.accent
 			end
-			for _, e in p.glow do
-				e.BackgroundTransparency = 0.15 + 0.35 * (math.sin(now * 5) + 1) / 2
-			end
-			for _, q in p.pow do
-				for _, e in q.ring do
-					e.BackgroundTransparency = 0.1 + 0.5 * (math.sin(now * 6) + 1) / 2
-				end
-			end
-		end
-		if champ then
-			champ.tk.set(champ.who, "joy", math.floor((now - champ.t0) * 12))
-			champ.tk.at(MX, MY + 38)
 		end
 	end
 	local lastSec, lastNote = -1, false
@@ -1750,15 +2066,15 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 				if t < D.throwShow then
 					throwStep(t)
 				else
-					beastStart()
+					resultStart()
 					tell(anim.ev)
 				end
-			elseif anim.kind == "beast" then
-				if t < anim.dur then
-					beastStep(t)
-				else
-					view.beast.hide()
-					setBand(0)
+			elseif anim.kind == "result" then
+				if t >= D.resultShow then
+					for k = 1, 4 do
+						view.sticks[k].hide()
+					end
+					setBand(false)
 					anim = nil
 					view.paint()
 				end
@@ -1772,63 +2088,11 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		if data and not anim then
 			local mine, phase = myTurn()
 			if mine and not wasMine and phase == "throw" then
-				pop(W.myTurn, MX, MY - 6, C.accent, 1.1, true)
+				pop(W.myTurn, MX, MY, LOOK.mint, 1)
 			end
 			wasMine = mine
 		end
-		-- 말들: 숨쉰다 · 옮길 수 있는 내 말은 뛰고 그 위에 화살
-		local wave = (math.sin(now * 5) + 1) / 2
-		local my = if data and data.phase == "play" then mySeat() else nil
-		if data then
-			for seat, row in tokens do
-				for _, tk in row do
-					if tk.spot ~= nil then
-						local go = seat == my and canMove[tk.spot] == true
-						tk.draw(tk.x, tk.y, if go then math.max(0, math.sin(now * 7)) * 3 else 0, "idle", math.floor((now - born) * 9) + tk.phase)
-						-- 힘을 쓰려고 고르는 중이면 고를 수 있는 말 위에
-						local aim = pick ~= nil and aims[tk.spot + 1].frame.Visible and aims[tk.spot + 1].seat == seat
-						tk.arrow.show(go or aim)
-						if go or aim then
-							tk.arrow.at(tk.x, tk.y - 25 + math.sin(now * 7) * 1.5)
-							tk.arrow.color(if aim and seat ~= my then ORANGE else C.accent)
-						end
-					end
-				end
-			end
-			for _, g in ghosts do
-				if g.frame.Visible and my then
-					g.ring.fade(0.05 + 0.35 * wave)
-					g.tk.set(whoOf(my), "idle", math.floor((now - born) * 9))
-					g.tk.at(g.x, g.y + 5)
-					g.tk.fade(0.42 + 0.15 * wave)
-				end
-			end
-			for _, m in marks do
-				if m.kind == "gate" then
-					m.set("gate_" .. (6 + math.floor(now * 8) % 6))
-				elseif m.kind == "bomb" then
-					m.set("bomb_" .. ({ 0, 1, 2, 1 })[math.floor(now * 7) % 4 + 1])
-				end
-			end
-			if pick then
-				for _, a in aims do
-					if a.frame.Visible then
-						a.ring.fade(0.05 + 0.4 * wave)
-					end
-				end
-			end
-		end
-		if not data then -- 목록의 말들: 차례로 한 번씩 뛴다
-			for i, q in parade do
-				local t = (now - born - i * 0.22) % 3.2
-				local hop = t >= 0 and t < 0.6
-				q.tk.set(q.who, if hop then "hop" else "idle", if hop then math.floor(t / 0.05) else math.floor((now - born) * 9) + i)
-				q.tk.label.Position = UDim2.fromScale((i - 0.5) / 8 * 0.86 + 0.07, (126 - (if hop then math.sin(math.clamp((t - 0.12) / 0.36, 0, 1) * math.pi) * 14 else 0)) / VH)
-			end
-		end
 		panelStep(now)
-		local sh = now - shakeT
-		table_.Position = UDim2.fromOffset(if sh >= 0 and sh < 0.24 then (if math.floor(sh * 25) % 2 == 0 then 1 else -1) else 0, 0)
 		for i = #fx, 1, -1 do
 			local e = fx[i]
 			local t = now - e.t0
@@ -1842,6 +2106,13 @@ function YutWindow.build(body: Frame, _ctx, w: number, h: number)
 		-- 남은 초 · 잠깐 보이는 글이 바뀌면 다시
 		local sec = if closeAt then math.ceil(closeAt - now) else -1
 		local fresh = now - noteT < 2.6
+		-- 이 차례의 남은 초(사람의 차례만)
+		local left = if data and data.phase == "play" and dueAt then math.clamp(math.ceil(dueAt - now), 0, if data.st.phase == "throw" then D.throwSec else D.moveSec) else -1
+		if left ~= view.leftShown then
+			view.leftShown = left
+			secText:set(if left >= 0 then Format.fill(W.left, { sec = left }) else "")
+			secText:color(if left <= 5 then C.red else C.text)
+		end
 		if sec ~= lastSec or fresh ~= lastNote then
 			lastSec, lastNote = sec, fresh
 			view.paint()

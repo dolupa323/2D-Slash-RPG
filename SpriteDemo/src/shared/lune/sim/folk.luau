@@ -1,7 +1,7 @@
 -- 민속놀이 셋의 셈 — 제기차기 · 연날리기 · 투호(2026-12-23 S846 「설날 대축제」 · 공방 js/lune/design/seol.js SEOL.folk).
 --  사용자: "1~2월 오로라 이벤트로 되어있는거 설날대축제로 바꾸고 이벤트 풍성하게 겨울이벤트처럼 만들어 미니게임도 만들고 윷놀이같은거나 민속놀이들"
 --  2026-12-30 S916 사용자 "설날이벤트는 미니게임들 다 개선해야한다 / 판정이랑 보이는거 직관적이여야하고 … 널뛰기는 삭제하고": 널뛰기를 뺐다 · 제기의 공중 방향 바뀜 · 투호의 바람을 없앴다(보이는 것과 다르게 갔다) ·
---   투호는 떨어질 자리가 보인다(Folk.tuhoLand) · 뒤로 갈수록 빨라지고 일곱째부터 항아리가 움직인다. 수 = 공방 design/seol.js
+--   투호는 떨어질 자리가 보인다(Folk.tuhoLand) · 항아리가 쉬지 않고 오가고 뒤로 갈수록 빨라진다(2026-12-31 S927). 수 = 공방 design/seol.js
 --  셈만 한다(화면을 모른다 — 서버 server/lune/modules/folkGame.luau · 화면 client/lune/folkView.luau · 시험 304가 같이 쓴다).
 --  눈길 질주(sim/race.luau)와 같은 틀: 서버가 준 씨앗으로 시작해 1초에 hz번 셈한다(Folk.tick). 화면은 몇 번째 셈에 무엇을 눌렀는지 적어 두었다가 끝에 보내고(Folk.encode),
 --   서버는 같은 씨앗 · 같은 기록으로 처음부터 다시 셈해(Folk.run) 점수를 정한다 → 셈은 + - * / 와 floor만 쓴다(어느 기기에서나 같은 수).
@@ -321,25 +321,44 @@ PILOT.kite = function(st, mem)
 end
 
 -- =====================================================================================================
---  ③ 투호: 누르고 있으면 힘(0 ~ 1 ~ 0 …)이 오르내린다 → 떼면 던진다. shot = 던진 화살의 수
+--  ③ 투호: 누르고 있으면 힘(0 ~ 1 ~ 0 …)이 오르내린다 → 떼면 던진다. shot = 던진 화살의 수 · dist = 항아리의 자리 · dir = 가는 쪽 · v = 빠르기
 -- =====================================================================================================
 local T = DEF.tuho
 local function tri(t: number, half: number): number -- 0 → 1 → 0 …(half셈에 한 번 오른다)
 	local p = (t % (half * 2)) / half
 	return if p <= 1 then p else 2 - p
 end
+-- 항아리가 한 셈에 움직인다: 두 끝 사이를 쉬지 않고 오간다(끝에 닿으면 돌아선다) — 겨누는 동안에도 · 화살이 나는 동안에도(2026-12-31 S927)
+local function jarStep(x: number, dir: number, v: number): (number, number)
+	x += dir * v
+	if x > T.dist[2] then
+		x, dir = 2 * T.dist[2] - x, -1
+	elseif x < T.dist[1] then
+		x, dir = 2 * T.dist[1] - x, 1
+	end
+	return x, dir
+end
+-- n셈 뒤에 항아리가 있을 자리(시험의 손이 어림한다)
+function Folk.tuhoJar(st, n: number): number
+	local x, dir = st.dist, st.dir
+	for _ = 1, n do
+		x, dir = jarStep(x, dir, st.v)
+	end
+	return x
+end
 local function tuhoNext(st)
 	st.shot += 1
 	st.phase, st.pt = "aim", 0
-	st.base = pick(st, T.dist[1], T.dist[2])
-	st.dist = st.base
-	st.swing = math.floor(lerp(T.swing.from, T.swing.to, (st.shot - 1) / (T.throws - 1)))
-	st.moving = st.shot >= T.move.from -- 항아리가 움직이는 화살인가
+	local u = (st.shot - 1) / (T.throws - 1)
+	st.swing = math.floor(lerp(T.swing.from, T.swing.to, u))
+	st.v = lerp(T.move[1], T.move[2], u) -- 항아리의 빠르기(셈마다 점 — 화살마다 빨라진다)
 end
 NEW.tuho = function(st)
 	st.shot, st.streak, st.hits, st.ears = 0, 0, 0, 0
 	st.hold, st.ct, st.power = false, 0, 0
 	st.lives = T.throws
+	st.dist = pick(st, T.dist[1], T.dist[2])
+	st.dir = if pick(st, 0, 1) < 0.5 then -1 else 1
 	tuhoNext(st)
 end
 -- 지금의 힘(0 ~ 1 — 세모꼴로 오르내린다)
@@ -361,10 +380,8 @@ function Folk.tuhoKind(off: number): string
 end
 TICK.tuho = function(st, codes)
 	st.pt += 1
+	st.dist, st.dir = jarStep(st.dist, st.dir, st.v)
 	if st.phase == "aim" then
-		if st.moving then -- (던지면 멈춘다 — 보이는 그 자리에 떨어진다)
-			st.dist = clamp(st.base + (tri(st.pt + T.move.period / 2, T.move.period) * 2 - 1) * T.move.span, T.dist[1], T.dist[2])
-		end
 		for _, code in codes do
 			if code == 1 or code == 3 or code == 4 then
 				if not st.hold then
@@ -431,9 +448,9 @@ PILOT.tuho = function(st, mem)
 	if mem.shot ~= st.shot then
 		mem.shot, mem.off = st.shot, (if mem.err then mem.err() else 0)
 	end
-	-- 떨어질 자리가 항아리에 오는 셈에(mem.off셈 어긋나게)
+	-- 떨어질 자리가 「그때 항아리가 올 자리」에 오는 셈에(mem.off셈 어긋나게)
 	local land = T.reach[1] + tri(math.max(0, st.ct - mem.off), st.swing) * T.reach[2]
-	return if st.ct >= T.charge and math.abs(land - st.dist) <= T.reach[2] / st.swing then { 2 } else {}
+	return if st.ct >= T.charge and math.abs(land - Folk.tuhoJar(st, T.fly + 1)) <= (T.reach[2] / st.swing + st.v) / 2 + 0.01 then { 2 } else {}
 end
 
 -- =====================================================================================================
