@@ -12712,5 +12712,8 @@ return {
 		["상자 {n}"] = "Caja {1}",
 		["펫 · 탈것 · 무기 스킨을 누르면 여기에서 본다"] = "Toca una mascota, montura o aspecto para verlo aquí",
 		["대나무 붓이 한 번에 그은 무기 · 떨어진 먹이 번지고 댓잎이 날린다"] = "Un solo trazo de un pincel de bambú · la tinta se extiende y vuelan hojas",
+		["무기 상자 #"] = "Caja de Armas #",
+		["무기 # 선택 상자"] = "Caja de Elección de Armas #",
+		["염색 상자"] = "Caja de Tintes",
 	},
 }

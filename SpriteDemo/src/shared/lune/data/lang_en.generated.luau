@@ -13070,5 +13070,8 @@ return {
 		["상자 {n}"] = "Box {1}",
 		["펫 · 탈것 · 무기 스킨을 누르면 여기에서 본다"] = "Tap a pet, mount or weapon skin to preview it here",
 		["대나무 붓이 한 번에 그은 무기 · 떨어진 먹이 번지고 댓잎이 날린다"] = "One stroke of a bamboo brush · ink spreads, bamboo leaves drift",
+		["무기 상자 #"] = "Weapon Box #",
+		["무기 # 선택 상자"] = "Weapon # Pick Box",
+		["염색 상자"] = "Dye Box",
 	},
 }

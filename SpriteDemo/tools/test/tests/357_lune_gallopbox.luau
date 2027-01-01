@@ -4,7 +4,6 @@
 --  ② 산다(499 루나) → 가진 수 · 탄다 → 다른 사람에게도 보인다 · 저장 · 선물 ③ 상점: 윤슬 탈것 상자가 있던 자리(염색 상자 다음) · 카드를 누르면 여덟을 차례로 타 본다(이름 · 등급)
 --  ④ 확률 창 · 뽑기 연출 · 가방 설명에 등급
 local g = SCREEN_GAME({ seed = 357, who = "riven", admin = true, levels = { riven = 120 } })
-g.openHeld() -- (2026-12-31 S923: 아직 내놓지 않은 상자다 — 닫혀 있는 것은 시험 364 · 여기서는 열어 놓고 본다)
 local rig, World, Windows = g.rig, g.World, g.Windows
 local ME = rig.player
 local BM = g.sreq("ReplicatedStorage/shared/lune/data/bm.generated")
@@ -71,11 +70,11 @@ do
 	expect(near(by.rare, 19) and near(by.epic, 12) and near(by.unique, 7) and near(by.legendary, 5), "레어 19% · 에픽 12% · 유니크 7% · 레전드리 5%")
 	expect(KIT.parts.icons.icons.bm_mountbox2 ~= nil and KIT.parts.pics.icons.bm_mountbox2 ~= nil and p.icon == "bm_mountbox2", "상자의 그림")
 	local rows = Odds.box("mountbox2", nil).rows
-	expect(#rows == 8 and rows[1][1] == "귤 카피바라 · 레어" and rows[8][1] == "해골 뿔 정령 · 레전드리", "확률 창에 이름 · 등급: " .. rows[1][1] .. " / " .. rows[8][1])
-	-- 자리: 꾸밈 탭에서 윤슬 탈것 상자가 있던 곳(염색 상자 다음 · 말풍선 상자 앞)
+	expect(#rows == 8 and rows[1][1] == "귤 카피바라 · 레어" and rows[8][1] == "흰 가면의 밤짐승 · 레전드리" and rows[7][1] == "해골 뿔 정령 · 유니크", "확률 창에 이름 · 등급: " .. rows[1][1] .. " / " .. rows[8][1])
+	-- 자리: 꾸밈 탭의 염색 상자 다음 · 그 곁에 윤슬 탈것 상자(2027-01-01 S942 다시 판다)
 	local look = BM.shop.rows.look
 	local at = table.find(look, "mountbox2")
-	expect(at ~= nil and look[at - 1] == "hornbox" and look[at + 1] == "bubblebox" and table.find(look, "mountbox") == nil, "윤슬 탈것 상자가 있던 자리")
+	expect(at ~= nil and look[at - 1] == "hornbox" and look[at + 1] == "mountbox" and look[at + 2] == "bubblebox", "질주 · 윤슬 탈것 상자가 나란히")
 end
 
 rig.run(3)
@@ -127,7 +126,7 @@ do
 	rig.run(3)
 	local d = Cash.unpack(Cash.pack(s.acct.bm), 6)
 	expect(d.mounts[first] == true, "저장 → 다시 읽기")
-	expect(Cash.giftable("mountbox2") and not Cash.giftable("mountbox"), "선물할 수 있다(윤슬 탈것 상자는 끝났다)")
+	expect(Cash.giftable("mountbox2") and Cash.giftable("mountbox"), "둘 다 선물할 수 있다")
 	-- 여덟을 모두 타 본다: 걷고 뛰고 대쉬해도 탄 채로 · 화면에 판이 있다
 	for _, o in Gacha.odds("mountbox2") do
 		s.acct.bm.mounts[o.id] = true
@@ -142,12 +141,12 @@ end
 -- ③ 뽑기 연출 · 여러 개
 do
 	local GachaView = g.creq("Client/lune/ui/gachaView")
-	local a = GachaView.specOf("mountbox2", "mount_rb_skullbeast")
-	expect(a.rare and a.grade == "legendary" and a.name == "해골 뿔 정령" and string.find(a.line, "^레전드리 · ") ~= nil, "연출: 레전드리 · 이름 — " .. a.line)
+	local a = GachaView.specOf("mountbox2", "mount_rb_maskbeast")
+	expect(a.rare and a.grade == "legendary" and a.name == "흰 가면의 밤짐승" and string.find(a.line, "^레전드리 · ") ~= nil, "연출: 레전드리 · 이름 — " .. a.line)
 	local b = GachaView.specOf("mountbox2", "mount_rb_capy")
 	expect(not b.rare and string.find(b.line, "^레어 · ") ~= nil, "연출: 레어 — " .. b.line)
-	local m = GachaView.specMany("mountbox2", { { got = "mount_rb_capy" }, { got = "mount_rb_skullbeast" }, { got = "mount_rb_capy" } })
-	expect(m.graded == true and m.rareN == 1 and m.many[1].id == "mount_rb_skullbeast", "여러 개: 드문 것이 앞에")
+	local m = GachaView.specMany("mountbox2", { { got = "mount_rb_capy" }, { got = "mount_rb_maskbeast" }, { got = "mount_rb_capy" } })
+	expect(m.graded == true and m.rareN == 1 and m.many[1].id == "mount_rb_maskbeast", "여러 개: 드문 것이 앞에")
 end
 
 -- ④ 상점의 카드를 눌러(진짜 누름) 여덟을 차례로 타 본다 — 이름 · 등급이 아래에 · 「원래대로」면 내 탈것으로

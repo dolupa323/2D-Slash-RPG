@@ -74,10 +74,13 @@ local function setPreview(id: string?)
 	p.ride:setRide(p.rideId)
 	-- 큰 탈것(거대 탈것 「이끼 골렘」 — 2026-10-22)이 미리보기 판에 다 들어가게 판 안의 배율을 줄인다(보통 탈것 · 펫은 그대로 — 판에 들어간다)
 	local fit = 1
+	p.rideOff = 0 -- 그림이 기준점에서 한쪽으로 긴 탈것(이무기 · 별고래 — 꼬리가 뒤로 길다)은 그림의 한가운데가 판의 한가운데에 오게 옮긴다(2027-01-01 S942 — 꼬리가 판 밖으로 잘렸다)
 	local mc = p.rideId and p.ride.mount and p.ride.mount.char
 	if mc then
 		local f1 = mc.clips.idle.frames[1]
 		local ms = Sprite.sizeOn(mc.size or 1)
+		local off = if f1 then (f1[6] + f1[4] / 2 - mc.ox) * ms else 0
+		p.rideOff = if math.abs(off) > 6 then math.floor(off + 0.5) else 0
 		local seat = (p.ride.mount and RIDE_SEAT[p.rideId]) or 0
 		local needW = ((if f1 then f1[4] else mc.fw) * ms) + 16
 		local needH = (seat * ms) + 34 -- 등 높이 + 탄 영웅(약 22점) + 여유
@@ -177,7 +180,7 @@ function CashShop.step(now: number, dt: number)
 	end
 	stepTour(dt) -- 뽑기 상자의 것을 차례로(2026-12-30 S914)
 	local p = parts
-	local cx, floor = p.cx + (if p.rideId and not p.pet then 0 else 8), p.floor -- (탈것만 있으면 한가운데 — 긴 탈것의 머리가 판의 오른쪽 끝에 닿았다: 2026-12-30 S917) 영웅 · 탈것은 가운데에서 8점 오른쪽(펫이 왼쪽에 설 자리 — 공방 탭과 같다)
+	local cx, floor = p.cx + (if p.rideId and not p.pet then 0 else 8) - (p.rideOff or 0), p.floor -- (탈것만 있으면 한가운데 — 긴 탈것의 머리가 판의 오른쪽 끝에 닿았다: 2026-12-30 S917) 영웅 · 탈것은 가운데에서 8점 오른쪽(펫이 왼쪽에 설 자리 — 공방 탭과 같다)
 	-- 탈것이면 영웅을 앉는 자리에 · 펫은 영웅의 뒤(왼쪽 30점)에
 	local hx, hy, hs = p.ride:update(now, dt, cx, floor, 1, false, false, false, nil, nil)
 	local char = p.hero.char

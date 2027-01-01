@@ -2863,11 +2863,13 @@ local function draw(dt: number)
 	end
 	state.seatX = seatX0 or seatX -- (내 이름표를 그 자리 아래로)
 	state.actor.seated = seatX ~= nil -- (앉은 동안 직업 게이지를 그리지 않는다 — 킷의 g.sitting · 2026-12-22 S839)
+	local rideSunk = nil -- 탄 영웅이 탈것의 그림자에 잠긴 몫(그림자 대시 — rideView의 shade · 2027-01-01 S942)
 	if state.ride then
 		-- (맞음은 뺐다 — 2026-12-03 플레이어 제보 「쿠폰으로 받은 펫이 공격받으면 사라졌다 생겼다 해요」: 맞을 때마다 0.25초 탈것을 감추고 영웅을 땅에 세워 깜빡여 보였다. 이제 탄 채 맞은 깜빡임만)
 		local hide = body.climb ~= nil or sk ~= nil or state.dead or seatX ~= nil
 		-- 내 펫은 떨어진 것에 닿으면 서버에 알린다(PetPick — 서버가 거리 · 주인을 확인하고 줍는다)
-		local rx, ry, rs = state.ride:update(state.now, dt, glideX, body.y, state.dir, math.abs(body.vx or 0) > 1, not body.ground, hide, state.fx and state.fx.drops, petPick)
+		local rx, ry, rs, sunk = state.ride:update(state.now, dt, glideX, body.y, state.dir, math.abs(body.vx or 0) > 1, not body.ground, hide, state.fx and state.fx.drops, petPick)
+		rideSunk = sunk
 		state.actor.rideSize = rs -- 탄 동안 영웅을 작게(cast.luau의 look이 곱한다 · 내리면 nil)
 		if rx then
 			hx, hy = rx, ry
@@ -2876,7 +2878,9 @@ local function draw(dt: number)
 			end
 			-- 탄 채 대쉬(state.rideDashTry)로 내달리는 동안: 탈것 + 탄 영웅의 잔상이 연달아(직업 대쉬의 잔상과 같은 때 · 색)
 			local rdm = state.rideDash and RideView.MOUNT[state.ride.rideId]
-			if rdm and rdm.dash and state.fx and state.ride.shownClip then
+			if rdm and rdm.shade and state.fx and state.ride.shownClip == "dash" then
+				state.fx:rideShade(state.ride, state.ride.dashAt, state.ride.rideId, body.x, body.y, state.who, Sprite.frameAt(char, "idle", state.now, false), rx, ry, rs, state.dir) -- (그림자 대시 — S942)
+			elseif rdm and rdm.dash and state.fx and state.ride.shownClip then
 				state.fx:rideTrail(state.rideDash, dt, rdm.dash, state.ride.rideId, state.ride.shownClip, state.ride.shownF, body.x, body.y, state.who, Sprite.frameAt(char, "idle", state.now, false), rx, ry, rs, state.dir, Effects.dashTone(state.who))
 			end
 		end
@@ -2887,7 +2891,7 @@ local function draw(dt: number)
 			poseClip, poseFrame = "idle", Sprite.frameAt(char, "idle", state.now, false)
 		end
 	end
-	state.sprite.melt = if seatX and state.chairs then state.chairs:melt(state.myId, state.now) else nil -- 모래시계 의자: 발부터 모래로(2026-12-26 S861)
+	state.sprite.melt = if seatX and state.chairs then state.chairs:melt(state.myId, state.now) else rideSunk -- 모래시계 의자: 발부터 모래로(2026-12-26 S861)
 	cast:look(me, state.sprite, poseClip, poseFrame, hx, hy, seatD or state.dir, alpha)
 	state.drawX, state.drawY = hx, hy -- 몸을 그린 자리(탄 동안은 안장 위 — 채팅 말풍선이 이 머리 위에 뜬다: 2026-12-05)
 	-- 쓰러지는 동작이 끝나면 몸 대신 비석이 선다

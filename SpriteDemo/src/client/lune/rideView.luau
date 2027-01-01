@@ -151,6 +151,7 @@ function RideView:setRide(id: any)
 		end
 	end
 	self.rideId = id
+	self.act, self.actIn, self.actBag, self.idleT0, self.landOff = nil, nil, nil, nil, true -- (쉬는 모션 · 도착은 새 탈것에서 처음부터)
 	self.goP, self.runT0 = nil, nil -- (몸을 폈다 세우는 탈것의 자세 — update의 「go」)
 	if id then
 		self.mount = Sprite.new(self.layer, id, self.z - 1)
@@ -282,6 +283,63 @@ local FLY_EVERY = { 6, 14 }
 local DOZE_AFTER = 12
 local actRng = Random.new()
 local actsOf = setmetatable({}, { __mode = "k" }) -- 그림마다 애교 동작의 이름(차례대로)
+-- 탈것의 쉬는 모션(2027-01-01 S942 「흰 가면의 밤짐승」): 가만히 선 지 REST_FIRST초 안에 첫 모션 · 끝난 뒤 REST_EVERY초마다 다음 모션 — 섞은 차례대로 하나씩(같은 것이 잇달아 나오지 않고 모두 나온다).
+--  숨쉬기의 첫 장에서만 시작하고, 끝나면 숨쉬기도 첫 장부터(앞뒤가 이어진다). 움직이면 곧바로 그만둔다. 초는 제가 정한 것
+local REST_FIRST, REST_EVERY = { 2.5, 4.5 }, { 4, 8 }
+local restsOf = setmetatable({}, { __mode = "k" }) -- 그림마다 쉬는 모션의 이름(차례대로)
+local restRng = Random.new()
+local function rests(char): { string }
+	local list = restsOf[char]
+	if not list then
+		list = {}
+		for name in char.clips do
+			if string.find(name, "^act_") and not string.find(name, "_front", 1, true) then
+				table.insert(list, name)
+			end
+		end
+		table.sort(list)
+		restsOf[char] = list
+	end
+	return list
+end
+-- 지금 그릴 쉬는 모션 · 장 · 시각(숨쉬기면 장은 nil — 부르는 쪽이 시각으로 센다)
+function RideView:mountAct(now: number): (string, number?, number)
+	local char = self.mount.char
+	local list = rests(char)
+	if #list == 0 then
+		return "idle", nil, now
+	end
+	local a = self.act
+	if a then
+		local c = char.clips[a.clip]
+		local i = if c then math.floor((now - a.at) * c.fps) + 1 else math.huge
+		if c and i <= #c.frames then
+			return a.clip, i, now
+		end
+		self.act, self.idleT0, self.actIn = nil, now, now + restRng:NextNumber(REST_EVERY[1], REST_EVERY[2])
+	end
+	self.idleT0 = self.idleT0 or now
+	self.actIn = self.actIn or now + restRng:NextNumber(REST_FIRST[1], REST_FIRST[2])
+	local t = now - self.idleT0
+	if now >= self.actIn and Sprite.frameAt(char, "idle", t, false) == 1 then
+		local bag = self.actBag
+		if not bag or #bag == 0 then
+			bag = table.clone(list)
+			for i = #bag, 2, -1 do
+				local j = restRng:NextInteger(1, i)
+				bag[i], bag[j] = bag[j], bag[i]
+			end
+			if #bag > 1 and bag[#bag] == self.actLast then
+				bag[#bag], bag[1] = bag[1], bag[#bag]
+			end
+			self.actBag = bag
+		end
+		local name = table.remove(bag) :: string
+		self.act, self.actLast = { clip = name, at = now }, name
+		return name, 1, now
+	end
+	return "idle", nil, t
+end
 local function petActs(char): { string }
 	local list = actsOf[char]
 	if not list then
@@ -622,6 +680,7 @@ function RideView:update(now: number, dt: number, x: number, y: number, dir: num
 		self.mount.label.Visible = false
 		self.front.label.Visible = false
 		self.shownClip, self.shownF = nil, nil
+		self.act, self.actIn, self.idleT0, self.landOff = nil, nil, nil, true
 		return nil, nil
 	end
 	local m = MOUNT[self.rideId]
@@ -631,6 +690,7 @@ function RideView:update(now: number, dt: number, x: number, y: number, dir: num
 	--  그 동작(과 앞 그림 _front)이 그 탈것의 그림에 있을 때만 — 없으면 전처럼
 	local clips = self.mount.char.clips
 	local t = now
+	local sunk = nil -- 탄 영웅이 그림자에 잠긴 몫(0 ~ 1 — 아래 shade)
 	if m.fly and clips.fly and clips.fly_front and RideView.aloft(self.scene, x, y, RideView.FLY_CLEAR) then
 		clip = "fly"
 	end
@@ -638,9 +698,36 @@ function RideView:update(now: number, dt: number, x: number, y: number, dir: num
 		clip, t = "dash", now - (self.dashAt or now)
 	end
 	local f
+	-- 그림자 대시(2027-01-01 S942 「흰 가면의 밤짐승」 — 사용자 "대시할때 그림자로 변해버리고 도착하는 느낌으로 엄청멋진 대시모션"): m.shade가 있는 탈것.
+	--  내달리는 동안 「대시」(웅크림 → 그림자 셋 → 가면만 남은 긴 그림자)를 그 길이에 꼭 맞춰 틀고, 다 온 뒤 「도착」(파도 → 고리 → 가면부터 색이 돌아온다)을 한 번 튼다.
+	--  빠르기 · 거리 · 다시 쓰기는 다른 탈것과 같다(그림만). 영웅은 그림자에 잠겼다가 떠오른다(장마다의 몫 m.shade.dash · land — sprite.luau의 melt) ·
+	--  도착의 free째 장부터는 걷거나 뛰면 곧바로 달리기 · 점프로 넘어간다(조작이 늦게 느껴지지 않게)
+	local sh = m.shade
+	if sh and clips.land and clips.land_front and self.dashTo and self.dashAt then
+		if clip == "dash" then
+			local n = #clips.dash.frames
+			f = math.clamp(math.floor((now - self.dashAt) / math.max(0.05, self.dashTo - self.dashAt) * n) + 1, 1, n)
+			sunk = sh.dash[f]
+			self.landOff = nil
+		elseif not self.landOff then
+			local i = math.floor((now - self.dashTo) * clips.land.fps) + 1
+			if i <= #clips.land.frames and not (i >= sh.free and clip ~= "idle") then
+				clip, f = "land", i
+				sunk = sh.land[i]
+			else
+				self.landOff = true -- (한 번 달리기로 넘어갔으면 도착의 남은 장으로 돌아오지 않는다)
+			end
+		end
+	end
+	-- 서 있는 동안 가끔 트는 모션(2027-01-01 S942 — 사용자 "래전두리답게 idle 모션도 여러개 여야해"): 그림에 act_…가 있는 탈것만(mountAct)
+	if clip == "idle" then
+		clip, f, t = self:mountAct(now)
+	else
+		self.act, self.actIn, self.idleT0 = nil, nil, nil
+	end
 	-- 몸을 폈다 세우는 탈것(2027-01-01 S934 여의주 이무기 — 사용자 "쭉펴지면서 가야지"): 「go」 = 서 있는 자세에서 달리는 자세로 몸이 펴지는 장들.
 	--  나아가면 앞에서 뒤로 · 멈추면 거꾸로 튼다(도중에 바뀌면 그 장에서 되돌아간다). 다 펴진 뒤에는 달리기를 첫 장부터 — 뛰어올라도 편 채로 간다
-	if clips.go and clips.go_front and clip ~= "dash" and clip ~= "fly" then
+	if clips.go and clips.go_front and clip ~= "dash" and clip ~= "fly" and clip ~= "land" then
 		local n, on = #clips.go.frames, clip ~= "idle"
 		local p = self.goP or (if on then n + 1 else 0) -- 0 = 세운 몸 · 1 ~ n = 펴지는 장 · n + 1 = 다 편 몸(처음 보이는 탈것은 이미 끝난 자세로)
 		p = math.clamp(p + (if on then dt else -dt) * clips.go.fps, 0, n + 1)
@@ -663,7 +750,7 @@ function RideView:update(now: number, dt: number, x: number, y: number, dir: num
 	local bobx = (m.bobx and m.bobx[clip] and m.bobx[clip][f]) or 0 -- 어깨를 따라 앞뒤로(질주에서 어깨가 서 있는 그림보다 뒤 — 2026-10-21 사용자 "늑대 탑승위치가 갑자기 앞쪽으로가서")
 	-- 탈것은 char.size배로 그린다(사용자 "탈것들의 크기가 좀더 커야하고" — 화면 화소에 맞춘 배) → 탈것 그림의 점으로 적힌 영웅의 자리도 그 배
 	local ms = Sprite.sizeOn(self.mount.char.size or 1)
-	return x + (m.seat.dx + bobx) * ms * dir, y + (m.seat.dy + bob) * ms, Sprite.sizeOn(RIDE.riderSize or 1)
+	return x + (m.seat.dx + bobx) * ms * dir, y + (m.seat.dy + bob) * ms, Sprite.sizeOn(RIDE.riderSize or 1), if sunk and sunk > 0 then sunk else nil
 end
 
 function RideView:destroy()

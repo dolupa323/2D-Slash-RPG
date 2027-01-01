@@ -319,7 +319,7 @@ function Others:update(now: number, party)
 		if self.chairSeat and o.alive and not act then
 			cx, cy, cd, cx0 = self.chairSeat(id, o.class, now)
 		end
-		local rx, ry, rs = o.rv:update(now, dt, o.x, o.y, o.dir, now - o.moveT < 0.25, now - o.airT < 0.25, onRung or act ~= nil or not o.alive or cx ~= nil)
+		local rx, ry, rs, sunk = o.rv:update(now, dt, o.x, o.y, o.dir, now - o.moveT < 0.25, now - o.airT < 0.25, onRung or act ~= nil or not o.alive or cx ~= nil)
 		o.rv:setVeil(veil, petVeil)
 		if cx then
 			hx, hy = cx, cy
@@ -331,13 +331,15 @@ function Others:update(now: number, party)
 			clip, frame = "idle", Sprite.frameAt(char, "idle", now + (id % 7) * 0.3, false)
 			-- 탄 채 대쉬로 내달리는 동안(boot의 RideDashed가 o.rideDashTo를 둔다 — 2026-11-03): 탈것 · 탄 영웅의 잔상이 연달아(내 것과 같다 — effects.luau rideTrail)
 			local rdm = o.rideDashTo and now < o.rideDashTo and RideView.MOUNT[o.rv.rideId]
-			if rdm and rdm.dash and self.fx and o.rv.shownClip and CLASSES.classes[o.class] then
+			if rdm and rdm.shade and self.fx and o.rv.shownClip == "dash" and CLASSES.classes[o.class] then
+				self.fx:rideShade(o, o.rv.dashAt, o.rv.rideId, o.x, o.y, o.class, frame, rx, ry, rs, o.dir) -- (그림자 대시 — S942)
+			elseif rdm and rdm.dash and self.fx and o.rv.shownClip and CLASSES.classes[o.class] then
 				self.fx:rideTrail(o, dt, rdm.dash, o.rv.rideId, o.rv.shownClip, o.rv.shownF, o.x, o.y, o.class, frame, rx, ry, rs, o.dir, self.fx.dashTone(o.class))
 			end
 		end
 		o.rideSize = rs -- 탄 동안 작게(boot가 버프의 모습을 입힐 때도 — cast.luau의 look)
 		o.hx, o.hy = hx, hy -- 몸을 그린 자리(탄 동안은 안장 위 — boot가 버프의 모습을 이 자리에 입힌다)
-		o.sprite.melt = if cx and self.chairMelt then self.chairMelt(id, now) else nil -- 모래시계 의자(2026-12-26 S861 — chairView.luau)
+		o.sprite.melt = if cx and self.chairMelt then self.chairMelt(id, now) else sunk -- 모래시계 의자(2026-12-26 S861 — chairView.luau)
 		o.sprite:set(clip, frame, hx, hy, cd or o.dir, rs)
 		o.clip, o.frame = clip, frame -- 지금의 동작과 장(boot가 버프의 모습을 그 위에 입힌다 — cast.luau의 look)
 		-- 쓰러진 사람: 쓰러지는 동작이 끝나면 몸 대신 비석이 선다(마을로 돌아가거나 소생을 받을 때까지)

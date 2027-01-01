@@ -38,6 +38,7 @@ Effects.BOLD_WHITE = Color3.fromRGB(242, 248, 251)
 local CLEAR_STEPS = 5
 local NUM_SIDE = 6 -- 옆줄의 숫자(side)가 가운데의 숫자와 떨어지는 점(가운데의 숫자는 한 자리 더 길고 NUM_JITTER만큼 흔들린다)
 local GHOST, STREAK = COMBAT.fx.dash.ghost, COMBAT.fx.dash.streak
+local SHADE = Color3.fromRGB(46, 10, 41) -- 「흰 가면의 밤짐승」의 그림자 색(그 그림의 가장 어두운 점 #2e0a29)
 -- 직업 색(mint · pink): n = 직업 색 · l = 밝은 색
 Effects.TONE = {}
 for name, t in COMBAT.fx.tones do
@@ -258,6 +259,18 @@ function Effects:rideTrail(o, dt: number, d, mount: string, clip: string, f: num
 	local color = Effects.TONE[tone].n
 	self:ghost(mount, clip, f, x, y, dir, color, nil, d.life, d.alpha)
 	self:ghost(who, "idle", hf, rx, ry, dir, color, rs, d.life, d.alpha)
+end
+
+-- 그림자 대시(2027-01-01 S942 「흰 가면의 밤짐승」 — ride.generated의 shade): 직업 색의 잔상 대신, 떠난 자리에 그림자 허물(탈것의 husk 동작)과 탄 영웅의 그림자가 남아 흩어진다.
+--  o = 그 사람의 상태(한 번의 대시에 한 번만 — o.shadeAt) · at = 그 대시를 시작한 때(rideView의 dashAt)
+function Effects:rideShade(o, at: number, mount: string, x: number, y: number, who: string, hf: number, rx: number, ry: number, rs: number?, dir: number)
+	if o.shadeAt == at then
+		return
+	end
+	o.shadeAt = at
+	local k = self.ghostK or 1 -- (흐리게 보기로 한 다른 사람)
+	self:play(mount, "husk", x, y, dir, { back = true, alpha = if k < 1 then k else nil })
+	self:ghost(who, "idle", hf, rx, ry, dir, SHADE, rs, 0.3, 0.95)
 end
 
 -- 속도선: 대쉬를 시작할 때 한 번. (x, y) = 발밑 · speed = 대쉬의 속도(점/초 — 빠를수록 줄이 많고 길다) · tone = 직업 색의 이름(시험 탭의 streaks)

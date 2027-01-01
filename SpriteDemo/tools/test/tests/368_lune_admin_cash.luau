@@ -51,7 +51,11 @@ do
 		end
 		eq(#All.list(kind), n, kind .. ": 목록의 수")
 	end
-	expect(All.list("horn")[1].held and not All.list("mount")[1].held and not All.list("wskin")[1].held, "아직 내놓지 않은 것이 맨 앞(염색 — 무기 상자 · 질주 탈것은 2027-01-01 S941에 열었다)")
+	for _, k in { "horn", "mount", "wskin", "pet" } do -- (2027-01-01 S942: 닫아 둔 상자가 없다 — 다시 닫으면 그 안의 것이 맨 앞에 「미공개」로)
+		for _, q in All.list(k) do
+			expect(not q.held, k .. " " .. q.id .. ": 미공개가 아니다")
+		end
+	end
 
 	-- 산 것 하나(적힌 것이 아니다)
 	local bought = "mount_deer"
