@@ -235,8 +235,24 @@ do
 		eq(FG.runs[ME.UserId] and FG.runs[ME.UserId].id, FV.state() and FV.state().id, id .. ": 화면의 판 = 서버가 기억하는 판")
 		local res = finish(FV, id .. " 「한 번 더」를 세 번 누른 판")
 		expect(res and res.score > 0, id .. ": 점수 " .. tostring(res and res.score))
+		-- 「한 번 더」를 누르고 대답이 오기 전에 나갔다가 곧바로 「시작」(S946): 누름이 사라지지 않고 판이 열린다
+		b = find("FolkAgain")
+		rig.press(b.x, b.y)
+		rig.run(0.1)
+		FV.close()
+		WW.tab, FT.sel = nil, id
+		rig.ctask.spawn(Windows.open, "winter", nil, true)
+		rig.run(0.15)
+		b = find("FolkStart")
+		rig.press(b.x, b.y)
+		rig.run(2.5)
+		expect(FV.active() and FV.state().id == (FG.runs[ME.UserId] and FG.runs[ME.UserId].id), id .. ": 나갔다가 바로 누른 「시작」도 판을 연다")
 		-- 단추를 거치지 않고 두 번 물어도(대답이 아주 늦어 다시 누를 수 있게 된 때) 서버는 같은 판을 준다
 		FV.close()
+		if Windows.isOpen("winter") then
+			Windows.close("winter")
+		end
+		rig.run(0.5)
 		local s = g.session()
 		local r1, r2
 		rig.stask.spawn(function()

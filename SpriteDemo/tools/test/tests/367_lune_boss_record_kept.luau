@@ -111,13 +111,29 @@ expect(#BOSSES >= 13, "보스 " .. #BOSSES .. "곳을 모두 본다")
 
 -- ---------- ① ----------
 to(THU + 300)
-for _, b in BOSSES do -- 깬 지 몇 초 만에 서버가 갑자기 꺼진다(나감도 닫힘도 부르지 않는다)
+-- 서버가 갑자기 꺼진다(나감도 닫힘도 부르지 않는다 — 저장소에 적힌 것만 남는다). 기록과 보상은 함께 남거나 함께 없다(2027-01-02 S946):
+--  S931에는 기록만 깬 지 4초 만에 저장해, 보상을 받기 전에 꺼지면 보상 없이 그 주가 끝났다
+local function wealth(h): string
+	return ("%d %d"):format(h.money or 0, h.dust or (h.bag and h.bag.dust) or 0) -- (저장본의 달가루 = bag.dust)
+end
+for _, b in BOSSES do
 	local p, s = join()
 	World.saveAll(true)
-	clear(p, s, b, if b.hard then "hard" else "normal")
+	local mode = if b.hard then "hard" else "normal"
+	local start = wealth(disk[p.UserId].chars[1].hero)
+	clear(p, s, b, mode)
 	advance(5)
 	World.saveDue()
-	eq(saved(p.UserId, b.id), WEEK .. (if b.hard then "hard" else "normal"), b.name .. ": 깬 지 5초 만에 서버가 꺼져도 격파가 저장돼 있다")
+	expect(saved(p.UserId, b.id) == "없음" and wealth(disk[p.UserId].chars[1].hero) == start, b.name .. ": 보상을 받기 전에 꺼지면 기록도 없다 — 다시 잡을 수 있다(" .. saved(p.UserId, b.id) .. ")")
+	run(20)
+	expect(World.room(s.field).box ~= nil, b.name .. ": 보상의 방에 있다 " .. tostring(s.scene))
+	World.jump(p, b.door.scene) -- 상자를 열지 않고 떠난다 = 제 몫을 받는다
+	run(0.5)
+	expect(wealth(s.hero) ~= start, b.name .. ": 보상을 받았다 " .. start .. " → " .. wealth(s.hero))
+	advance(5)
+	World.saveDue()
+	eq(saved(p.UserId, b.id), WEEK .. mode, b.name .. ": 보상을 받은 지 5초 만에 서버가 꺼져도 격파가 저장돼 있다")
+	eq(wealth(disk[p.UserId].chars[1].hero), wealth(s.hero), b.name .. ": 보상도 저장돼 있다")
 	World.removePlayer(p)
 end
 for _, b in BOSSES do -- 깨자마자 나가는데 그 순간 서버가 닫힌다 · 저장소가 느리다(잠금 확인 3초 · 저장 2초)
@@ -198,8 +214,9 @@ do
 	local b = Weekly.boss("firstdragon")
 	local rift = { week = {} }
 	local asked, sent = 0, nil
+	local LAG = 5 -- 서버의 시계가 이 기기보다 5초 늦다(2027-01-02 S946 — 전에는 기기의 0시에 물어 지난주의 답을 받고 다시 묻지 않았다)
 	local function view()
-		return { ok = true, view = Weekly.view(rift, clockOf()) }
+		return { ok = true, view = Weekly.view(rift, clockOf() - LAG) }
 	end
 	local ctx
 	local got = nil

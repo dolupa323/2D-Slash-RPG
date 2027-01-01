@@ -12,7 +12,7 @@ local SCENES = require(lune.data["scenes.generated"])
 local Ops = { world = {} } -- world = World에 달 함수 · 값
 -- world.luau의 것들(install이 채운다 — 이 파일의 함수는 서버가 다 뜬 뒤에만 불린다)
 local World: any
-local byUser, fire, isBot, roomOf, rooms, sendBag, sendSelf, sessions, toRoom -- (world.luau의 같은 이름 — 표는 같은 표 · 함수는 같은 함수)
+local byUser, fire, isBot, roomOf, rooms, saveSoon, sendBag, sendSelf, sessions, toRoom -- (world.luau의 같은 이름 — 표는 같은 표 · 함수는 같은 함수)
 
 -- ---------- 보상의 방(2026-10-28 — sim/weekly.luau · 공방 design/weekboss.js의 box) — World의 함수로(이 파일의 지역 이름은 한도에 닿아 있다) ----------
 -- 그 보스의 문 앞(장면 · x · y): 보스의 방 · 보상의 방에서 나갈 때
@@ -220,7 +220,7 @@ function Ops.world.boxSettle(room, opt: any?)
 		local given = false
 		for _, s in takers do
 			if Bag.add(s.hero, it) then
-				s.dirty = true
+				saveSoon(s)
 				if not hush(s) then
 					sendBag(s)
 					fire("WeekPay", s.player, { item = it.u, mine = true })
@@ -286,7 +286,7 @@ function Ops.world.stash(s, it, what: any, quiet: boolean?)
 		at = "hold"
 		s.acct.market.list["h_" .. Market.nextToken(s.acct.market, now)] = { hold = true, it = Market.pack(it), p = 0, t = now, e = now }
 	end
-	s.dirty = true
+	saveSoon(s)
 	if not quiet then
 		sendBag(s)
 		what.at = at
@@ -298,7 +298,7 @@ end
 function Ops.world.gemPay(s, it, quiet: boolean?)
 	local Gem = require(lune.sim.gem)
 	if Bag.add(s.hero, it) then
-		s.dirty = true
+		saveSoon(s)
 		if not quiet then
 			sendBag(s)
 			fire("WeekPay", s.player, { gem = Gem.view(it) })
@@ -335,7 +335,7 @@ function Ops.world.boxPay(s, share, quiet: boolean?)
 			fire("WeekPay", s.player, { short = { item = g.id, n = g.n - n } })
 		end
 	end
-	s.dirty = true
+	saveSoon(s) -- (격파의 기록과 함께 몇 초 안에 — 2027-01-02 S946)
 	if not quiet then
 		fire("WeekPay", s.player, { left = true, dust = share.dust, money = share.money, goods = got })
 		sendSelf(s)
@@ -438,8 +438,8 @@ end
 -- world.luau가 부른다: 그 파일의 것들을 받아 두고 World에 함수 · 값을 단다
 function Ops.install(w, d)
 	World = w
-	byUser, fire, isBot, roomOf, rooms, sendBag, sendSelf, sessions, toRoom = d.byUser, d.fire, d.isBot, d.roomOf, d.rooms, d.sendBag, d.sendSelf, d.sessions, d.toRoom
-	for _, name in { "byUser", "fire", "isBot", "roomOf", "rooms", "sendBag", "sendSelf", "sessions", "toRoom" } do
+	byUser, fire, isBot, roomOf, rooms, saveSoon, sendBag, sendSelf, sessions, toRoom = d.byUser, d.fire, d.isBot, d.roomOf, d.rooms, d.saveSoon, d.sendBag, d.sendSelf, d.sessions, d.toRoom
+	for _, name in { "byUser", "fire", "isBot", "roomOf", "rooms", "saveSoon", "sendBag", "sendSelf", "sessions", "toRoom" } do
 		assert(d[name] ~= nil, "rewardRoom: world.luau가 " .. name .. "을 넘기지 않았다")
 	end
 	for k, f in Ops.world do

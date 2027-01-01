@@ -464,7 +464,9 @@ local function disconnect()
 	table.clear(conns)
 end
 
+local WAIT, asked = 10, nil :: number? -- 판을 여는 중이면 물은 때(아래 RaceView.begin)
 function RaceView.close()
+	asked = nil -- (여는 중에 닫았다 — 창의 「시작」을 바로 받는다. 서버는 같은 판을 준다: 2027-01-02 S946)
 	disconnect()
 	if ui then
 		ui.root:Destroy()
@@ -598,7 +600,6 @@ end
 --  from = 「한 번 더」를 누른 판: 대답이 오기 전에 그 판을 닫았으면 새 판을 띄우지 않는다(2026-12-30 S921)
 --  여는 중에 또 누른 것은 모르는 체한다(2027-01-02 S945 — 디스코드 제보 「투호 278점 · 기록을 보내지 못했다」): 대답이 오기 전에 「한 번 더」를 두 번 누르면 서버는 판을 둘 열어 뒤의 것만 기억하고
 --   화면은 먼저 온 판을 놀아, 끝낸 기록이 반드시 버려졌다. (WAIT초 넘게 대답이 없으면 다시 누를 수 있다)
-local WAIT, asked = 10, nil :: number?
 function RaceView.begin(from: any?)
 	if not opts or not opts.invoke then
 		return nil

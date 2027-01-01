@@ -195,11 +195,23 @@ function WeeklyWindow.build(body: Frame, ctx, w: number, _h: number, arg: any)
 		alive = false
 	end
 	task.spawn(function() -- 창을 열어 둔 채 목요일 0시를 넘겼다: 이번 주의 격파를 다시 묻는다(2026-12-31 S931 — 전에는 닫았다 열 때까지 「이번 주 1/1」이 남아 입장이 막혔다)
+		-- 0시는 서버가 알려 준 남은 초(reset)로 센다(2027-01-02 S946): 기기의 시계로 세면, 서버보다 조금 빠른 기기가 서버의 0시 전에 물어 지난주의 답을 받고 다시 묻지 않았다
+		local heard, due = nil :: any, nil :: number?
 		while alive and body.Parent do
 			task.wait(1)
 			local now = Weekly.weekOf(os.time())
-			if now ~= seenWeek and alive and body.Parent then
+			if now ~= seenWeek and alive and body.Parent then -- (기기의 시계로 새 주: 지난주에 고른 [연습]을 푼다)
 				seenWeek = now
+				view.refresh()
+			end
+			local got = ctx.week()
+			if got ~= heard then
+				heard = got
+				local v = got and got.view
+				due = if v and typeof(v.reset) == "number" then os.clock() + v.reset + 1 else nil
+			end
+			if due and os.clock() >= due and alive and body.Parent then
+				due = os.clock() + 10 -- (대답이 없으면 10초 뒤 다시)
 				ctx.weekDo("view")
 				view.refresh()
 			end

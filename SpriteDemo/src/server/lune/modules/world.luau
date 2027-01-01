@@ -2389,6 +2389,10 @@ local function pickupDrop(s, dropId: number, reach: number?, byPet: boolean?)
 	end
 	local drop, why = roomOf(s.field):pickup(s.hero, dropId, reach)
 	if drop then
+		local pay = roomOf(s.field).box ~= nil -- 보스의 보상: 몇 초 안에 저장한다(격파의 기록과 함께 — 2027-01-02 S946)
+		if pay then
+			saveSoon(s)
+		end
 		if drop.kind == "ride" then
 			local bx = roomOf(s.field).box
 			World.ridePay(s, drop.ride, bx and bx.boss, bx and bx.mode)
@@ -2398,6 +2402,9 @@ local function pickupDrop(s, dropId: number, reach: number?, byPet: boolean?)
 			local ps = byUser[id]
 			if ps and ps ~= s then
 				ps.dirty = true
+				if pay then
+					saveSoon(ps)
+				end
 				sendSelf(ps)
 				sendBag(ps)
 			end
@@ -2918,7 +2925,7 @@ local DebugOps = require(script.Parent.debugOps).install(World, {
 -- ---------- 보상의 방 · 보스의 문 앞 · 첫 클리어 · 날파리 → server/lune/modules/rewardRoom.luau(2026-12-14 S748 — 큰 파일을 기능별로) ----------
 --  World.boxDoor · boxSerial · toBox · toStage · revealTick · firstClear · openBoxFor · boxSettle · boxPay · boxLeave · clearLeave · flyIfMacro는 거기 있다(install이 World에 단다)
 local RewardRoom = require(script.Parent.rewardRoom).install(World, {
-	byUser = byUser, fire = fire, isBot = isBot, roomOf = roomOf, rooms = rooms, sendBag = sendBag, sendSelf = sendSelf, sessions = sessions, toRoom = toRoom,
+	byUser = byUser, fire = fire, isBot = isBot, roomOf = roomOf, rooms = rooms, saveSoon = saveSoon, sendBag = sendBag, sendSelf = sendSelf, sessions = sessions, toRoom = toRoom,
 })
 
 -- ---------- 관리자의 즉시 조치(2026-11-12 — server/lune/modules/adminCmd.luau · 관리 창 「매크로」) ----------
@@ -3682,7 +3689,7 @@ function World.stepRoom(key, room, dt: number)
 					wk.who, wk.mul, wk.test = {}, 1, nil
 					for _, s in here do
 						local first = Weekly.mark(s.hero.rift, wk.boss, wk.mode, now)
-						saveSoon(s) -- 몇 초 안에 저장한다(2026-12-31 S931 — 전에는 60초마다 도는 저장을 기다려, 그 사이 서버가 갑자기 꺼지면 격파의 기록이 없었다)
+						s.dirty = true -- 기록은 보상과 함께 저장한다(2027-01-02 S946): 보상을 받을 때(줍기 · 떠나기 · 방이 닫힐 때) saveSoon. S931에는 여기서 바로 저장했는데, 그러면 보상을 줍기 전에 서버가 갑자기 꺼졌을 때 기록만 남아 보상 없이 그 주가 끝났다. 줍기 전에 꺼지면 둘 다 없던 일이라 다시 잡을 수 있다
 						Analytics.custom(s, "WeeklyClear", 1, wk.boss .. "_" .. wk.mode)
 						if s.acct then
 							require(lune.sim.winter).count(s.acct.wn, "boss", 1) -- 겨울 패스의 미션(2026-11-24 — 연습이 아닌 격파)
