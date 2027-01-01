@@ -19,6 +19,7 @@ RaceGame.runs = {} -- [uid] = { id, seed, at(연 때 — clock) }
 RaceGame.top = nil -- { at(clock), rows = { { uid, score } … } } — 읽어 둔 전체 순위
 RaceGame.mine = {} -- [uid] = 이 서버에서 올린 점수(읽은 순위판이 아직 그것을 모를 때 — 저장소의 읽기는 몇 초 늦을 수 있다)
 RaceGame.names = {} -- [uid] = { name, at } — 순위판의 이름(rank.nameKeep초 동안 쓴다)
+RaceGame.SAME = 12 -- 판을 연 지 이만큼(초) 안에 끝내지 않고 또 열면 같은 판(화면이 기다리는 10초보다 길게)
 RaceGame.SLACK = 3 -- 진짜 시간보다 이만큼(초)은 더 달린 것으로 받는다(화면의 시계 · 보내는 데 걸린 시간)
 local nextId = 0
 
@@ -129,6 +130,11 @@ local function start(s, deps)
 	end
 	if not deps.canRun(s) then
 		return { ok = false, msg = W.town }
+	end
+	-- 방금 연 판(아직 끝내지 않은 것)이면 그 판을 다시 준다(2027-01-02 S945 — folkGame.luau와 같다: 새로 열면 화면이 달리는 판과 어긋나 기록이 버려졌다)
+	local open0 = RaceGame.runs[uidOf(s)]
+	if open0 and clock(deps) - open0.at < RaceGame.SAME then
+		return { ok = true, id = open0.id, seed = open0.seed }
 	end
 	nextId += 1
 	local run = { id = nextId, seed = Race.seed(math.floor(rng(deps) * 2147483646)), at = clock(deps) }

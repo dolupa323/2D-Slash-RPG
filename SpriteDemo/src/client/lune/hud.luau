@@ -722,10 +722,13 @@ local BUFF_ROW = PIC + 16 -- 줄과 줄 사이(그림 + 남은 시간의 글)
 local BUFF_HOLD = 3 -- 한 줄로 돌아와도 이만큼은 아래의 판을 올리지 않는다(초 — 버프가 끊겼다 이어질 때 보스 체력 줄이 오르내리지 않게)
 Hud.blocks = {} :: { () -> (number?, number?, number?, number?) } -- 버프 줄의 왼쪽을 막는 것들의 자리(화면 틀의 점 — x, y, w, h · 없으면 nil): boot가 단다
 -- 한 줄에 들어가는 칸 수: 버프 자리의 오른쪽 끝에서 왼쪽으로, 처음 막히는 것까지
-function Hud.buffCols(): number
+--  막는 것의 자리는 「제자리」로 본다 — 버프 줄 때문에 내려가 있는 자리로 보면 둘이 서로를 밀어 되풀이한다(2027-01-02 S945 — Stage.underBuffs)
+local function buffCorner(): (number, number) -- 버프 자리의 오른쪽 위(화면 틀의 점)
 	local p = Hud.buffRoot.Position
-	local right = p.X.Scale * Stage.uiW + p.X.Offset + UI.hud.buffs.w
-	local top = p.Y.Scale * Stage.uiH + p.Y.Offset
+	return p.X.Scale * Stage.uiW + p.X.Offset + UI.hud.buffs.w, p.Y.Scale * Stage.uiH + p.Y.Offset
+end
+function Hud.buffCols(): number
+	local right, top = buffCorner()
 	local left = 4
 	for _, get in Hud.blocks do
 		local x, y, w, h = get()
@@ -742,17 +745,28 @@ local function buffAt(i: number, cols: number): (number, number)
 end
 Hud.onDrop = nil :: (() -> ())? -- 버프 줄의 아래 끝이 바뀌었다(그 아래의 판들을 옮긴다 — boot)
 local dropLow = nil :: number? -- 줄이 준 때
-local function setDrop(rows: number)
-	local want = math.max(0, rows - 1) * BUFF_ROW
-	if want < Stage.buffDrop then
+local rowsHeld = 0 -- 자리를 비워 둔 줄 수(줄이 줄어도 BUFF_HOLD초 동안은 그대로)
+local areaKey = ""
+local function setDrop(n: number, cols: number)
+	local rows = math.ceil(n / cols)
+	if rows < rowsHeld then
 		dropLow = dropLow or os.clock()
-		if os.clock() - (dropLow :: number) < BUFF_HOLD then
-			return
+		if os.clock() - (dropLow :: number) >= BUFF_HOLD then
+			rowsHeld, dropLow = rows, nil
 		end
+	else
+		rowsHeld, dropLow = rows, nil
 	end
-	dropLow = nil
-	if want ~= Stage.buffDrop then
-		Stage.buffDrop = want
+	local drop = math.max(0, rowsHeld - 1) * BUFF_ROW
+	local area = nil
+	if rowsHeld > 0 then -- (너비 = 한 줄에 놓일 수 있는 칸 모두: 버프가 하나 늘고 줄 때마다 아래의 판이 움직이지 않게)
+		local right, top = buffCorner()
+		local w = cols * BUFF_PITCH - 6
+		area = { x = right - w, y = top, w = w, h = rowsHeld * BUFF_ROW - 2 }
+	end
+	local key = if area then ("%d:%d:%d:%d"):format(area.x, area.y, area.w, area.h) else ""
+	if drop ~= Stage.buffDrop or key ~= areaKey then
+		Stage.buffDrop, Stage.buffArea, areaKey = drop, area, key
 		if Hud.onDrop then
 			Hud.onDrop()
 		end
@@ -915,7 +929,7 @@ end
 
 function Hud.setBuffs(list)
 	local cols = Hud.buffCols()
-	setDrop(math.ceil(#list / cols))
+	setDrop(#list, cols)
 	local key = { tostring(cols) }
 	for i, b in list do
 		key[i + 1] = b.pic .. ":" .. b.text .. ":" .. tostring(b.hot == true)

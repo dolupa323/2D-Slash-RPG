@@ -4923,9 +4923,12 @@ function Boot.start()
 			return Touch.chatRect() -- 폰의 「채팅」 단추
 		end,
 		function()
-			if BossView.box then
-				local x, y, w, h = Stage.rect(BossView.box) -- 보스 체력 줄(보스가 없을 때도 비워 둔다 — 싸움이 시작될 때 칸이 자리를 바꾸지 않게) · 틀의 장식이 양옆으로 50점쯤 나온다
-				return x - 50, y, w + 100, h
+			if BossView.layoutTouch then
+				return nil -- (폰에서는 체력 줄이 버프 줄의 아래로 비킨다 — BossView.replace: 버프가 줄을 바꾸지 않는다 · 2027-01-02 S945)
+			end
+			local x, y, w, h = BossView.homeRect() -- 보스 체력 줄(보스가 없을 때도 비워 둔다 — 싸움이 시작될 때 칸이 자리를 바꾸지 않게) · 틀의 장식이 양옆으로 50점쯤 나온다
+			if x and w then
+				return x - BossView.PAD, y, w + BossView.PAD * 2, h
 			end
 			return nil
 		end,

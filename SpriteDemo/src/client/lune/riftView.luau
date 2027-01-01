@@ -27,7 +27,11 @@ RiftView.comboN, RiftView.comboT, RiftView.comboFlash = 0, 0, 0 -- 몰려오기�
 --  보스 체력 줄이 2026-11-07에 같은 까닭으로 yTouch = 58이 됐다) [폰의 높이 58은 제가 정한 것 — 보스 체력 줄과 같게]
 function RiftView.top(): number
 	local H = Layout.RIFT_HUD
-	return if Stage.touchLike() then (H.yTouch or H.y) + Stage.buffDrop else H.y -- (버프가 두 줄이면 그만큼 아래로 — 2026-12-29 S884)
+	if not Stage.touchLike() then
+		return H.y
+	end
+	local y = H.yTouch or H.y
+	return y + Stage.underBuffs("Rift", "tc", math.floor((Stage.REF_W - H.w) / 2), y, H.w, H.h) -- (버프 줄과 겹치면 그 아래로 — 2026-12-29 S884 · 2027-01-02 S945)
 end
 -- 손가락 단추가 켜지고 꺼졌을 수 있다: 방에 들어설 때마다 자리를 다시 맞춘다
 function RiftView.place()

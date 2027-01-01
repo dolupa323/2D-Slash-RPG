@@ -17,6 +17,7 @@ FolkGame.top = {} -- [놀이] = { at(clock), rows = { { uid, score } … } } —
 FolkGame.mine = {} -- [놀이] = { [uid] = 이 서버에서 올린 점수 }(저장소의 읽기는 몇 초 늦을 수 있다)
 FolkGame.names = {} -- [uid] = { name, at }
 FolkGame.SLACK = 3 -- 진짜 시간보다 이만큼(초)은 더 논 것으로 받는다
+FolkGame.SAME = 12 -- 판을 연 지 이만큼(초) 안에 끝내지 않고 또 열면 같은 판(화면이 기다리는 10초보다 길게)
 local nextId = 0
 
 -- deps = { at(s) = 그 계정의 지금 · canRun(s) = 지금 놀 수 있는 곳 · 몸인가(마을) · clock() · rng() · give(s, 엽전) = 다 들어갔나 · title(s, 칭호) · saveSoon(s) · name(s) ·
@@ -169,6 +170,11 @@ local function start(s, game: any, deps)
 		return { ok = false, msg = W.lost }
 	elseif not deps.canRun(s) then
 		return { ok = false, msg = W.town }
+	end
+	-- 방금 연 판(아직 끝내지 않은 같은 놀이)이면 그 판을 다시 준다(2027-01-02 S945): 대답이 늦어 두 번 물은 것이다 — 새로 열면 화면이 노는 판과 서버가 기억하는 판이 어긋나 기록이 버려졌다
+	local open0 = FolkGame.runs[uidOf(s)]
+	if open0 and open0.game == game and clock(deps) - open0.at < FolkGame.SAME then
+		return { ok = true, id = open0.id, game = game, seed = open0.seed }
 	end
 	nextId += 1
 	local r = if deps.rng then deps.rng() else math.random()

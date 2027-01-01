@@ -32,7 +32,7 @@ BossView.__index = BossView
 function BossView.init(root: Frame)
 	local B = Layout.BOSS
 	local touch = Stage.touchLike()
-	local bw, by = if touch then B.wTouch or B.w else B.w, if touch then (B.yTouch or B.y) + Stage.buffDrop else B.y -- (폰에서 버프가 두 줄이면 그만큼 아래로 — 2026-12-29 S884)
+	local bw, by = if touch then B.wTouch or B.w else B.w, if touch then B.yTouch or B.y else B.y -- (폰에서 버프 줄과 겹치면 그 아래로 — 아래 BossView.replace)
 	BossView.root, BossView.layoutTouch, BossView.top = root, touch, by
 	local box = Stage.place(root, "Boss", "tc", math.floor((Stage.REF_W - bw) / 2), by, bw, math.max(B.patY, Layout.WEEKLY.timeY) + 16 + IMM_GAP) -- (데스 카운트 · 남은 시간 줄은 패턴 이름 아래 — 2026-11-07 · 그 아래 바인드 면역 줄 — 2026-12-10)
 	box.Visible = false
@@ -55,14 +55,26 @@ function BossView.init(root: Frame)
 	BossView.imm = Ui.text(box, "", 0, Layout.WEEKLY.timeY + IMM_GAP, bw, { align = "center", color = IMM_COLOR, outline = true })
 	BossView.shownImm = nil
 	BossView.shownName, BossView.shownHp, BossView.shownPat = nil, nil, nil
+	BossView.replace()
 end
 
+-- 체력 줄의 제자리(버프 줄을 피해 내려가지 않았을 때 — 화면 틀의 점: x, y, w, h · 틀의 장식이 양옆으로 나온 만큼 BossView.PAD를 더해 본다): 버프 줄이 이것을 보고 줄을 바꾼다(boot.luau Hud.blocks)
+BossView.PAD = 50
+function BossView.homeRect(): (number?, number?, number?, number?)
+	local box = BossView.box
+	if not box then
+		return nil
+	end
+	local B, touch = Layout.BOSS, BossView.layoutTouch
+	return Stage.rectAt(box.Name, "tc", math.floor((Stage.REF_W - (if touch then B.wTouch or B.w else B.w)) / 2), if touch then B.yTouch or B.y else B.y, box.Size.X.Offset, box.Size.Y.Offset)
+end
 -- 폰: 버프 줄이 두 줄이 되거나 한 줄로 돌아왔다(Stage.buffDrop) — 체력 줄을 그 아래로 옮긴다
 function BossView.replace()
 	if BossView.box and BossView.layoutTouch then
 		local B = Layout.BOSS
-		BossView.top = (B.yTouch or B.y) + Stage.buffDrop
-		Stage.move(BossView.box, "tc", math.floor((Stage.REF_W - (B.wTouch or B.w)) / 2), BossView.top)
+		local x, y = math.floor((Stage.REF_W - (B.wTouch or B.w)) / 2), B.yTouch or B.y
+		BossView.top = y + Stage.underBuffs(BossView.box.Name, "tc", x, y, BossView.box.Size.X.Offset, BossView.box.Size.Y.Offset, BossView.PAD)
+		Stage.move(BossView.box, "tc", x, BossView.top)
 	end
 end
 

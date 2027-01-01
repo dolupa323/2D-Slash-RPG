@@ -24,6 +24,7 @@ Stage.ratio = 1 -- 게임 도트 하나가 화면 틀의 몇 점인가(1080p에�
 Stage.uiW, Stage.uiH = UI.grid.w, UI.grid.h -- 지금 화면 틀의 격자
 Stage.REF_W, Stage.REF_H = UI.grid.w, UI.grid.h -- 자리를 적을 때의 기준 격자(960x540)
 Stage.buffDrop = 0 -- 버프 줄이 두 줄이 되어 아래로 내려온 만큼(화면 틀의 점 — hud.luau Hud.setBuffs가 정한다 · 그 아래에 놓이는 판들이 본다: 2026-12-29 S884)
+Stage.buffArea = nil :: { x: number, y: number, w: number, h: number }? -- 버프가 놓인 네모(화면 틀의 점 — 줄이 준 뒤에도 잠깐은 그대로 · 버프가 없으면 nil): 위 가운데의 판들이 이것을 피한다(Stage.underBuffs · 2027-01-02 S945)
 Stage.insetLeft = 0 -- 화면 왼쪽 위의 Roblox 기본 단추 무리(로고 · 메뉴 · 채팅 · 마이크)가 끝나는 오른쪽 끝(화면 틀의 점 — GuiService.TopbarInset · 2026-12-01 밤 유저 제보 「모바일 채팅 ui」: 폰의 「채팅」 단추가 그 밑에 가려졌다)
 Stage.insetTop = 0 -- 화면 왼쪽 위의 Roblox 기본 단추(메뉴 · 채팅)가 가리는 높이(화면 틀의 점) — 왼쪽 위에 붙는 것은 이만큼 내려 놓는다
 -- 게임 세계를 정수 배율로 키워 화면보다 커졌을 때 잘려 안 보이는 만큼(아래 scalesFor의 「(다)」 — 2026-12-18 S798h). 잘리지 않으면 0
@@ -421,6 +422,27 @@ function Stage.place(parent: Instance, name: string, at: string, x: number, y: n
 	frame.Parent = parent
 	Stage.placed[name] = { frame = frame, at = at, x = x, y = y, w = w, h = h }
 	return frame
+end
+
+-- 그 이름의 판을 (x, y)에 놓으면 차지할 자리(화면 틀의 점 — x, y, w, h). 지금 어디에 내려가 있든 그 자리로 센다
+function Stage.rectAt(name: string, at: string, x: number, y: number, w: number, h: number): (number, number, number, number)
+	local p = Stage.movedPosition(name, at, x, y, w, h)
+	return p.X.Scale * Stage.uiW + p.X.Offset, p.Y.Scale * Stage.uiH + p.Y.Offset, w, h
+end
+-- 위 가운데의 판(보스 체력 줄 · 토벌 · 배의 남은 시간)이 버프 줄을 피해 내려갈 만큼: 그 판의 제자리가 버프가 놓인 네모(Stage.buffArea)와 겹칠 때만, 그 바로 아래까지(pad = 틀의 장식이 양옆으로 나온 만큼)
+--  2027-01-02 S945(디스코드 제보 「가만히 있질 못하네요 — 폰만 이래요」): 전에는 겹치지 않아도 줄 수만큼 내려갔다. 버프 자리를 메뉴 줄 아래로 옮긴 폰에서는
+--   체력 줄에 막혀 두 줄 → 체력 줄이 비켜 준다 → 막는 것이 없어 한 줄 → 3초 뒤 체력 줄이 돌아온다 → 또 두 줄 …로, 버프 셋이 3.3초마다 아랫줄로 내려갔다 올라왔다
+function Stage.underBuffs(name: string, at: string, x: number, y: number, w: number, h: number, pad: number?): number
+	local a = Stage.buffArea
+	if not a then
+		return 0
+	end
+	local p = pad or 0
+	local rx, ry = Stage.rectAt(name, at, x, y, w, h)
+	if rx - p < a.x + a.w and rx + w + p > a.x and ry < a.y + a.h and ry + h > a.y then
+		return math.max(0, math.ceil(a.y + a.h + 6 - ry))
+	end
+	return 0
 end
 
 -- 화면 칸(data/ui.generated.luau의 hud.*)의 자리에 놓는 틀

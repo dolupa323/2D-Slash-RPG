@@ -30,18 +30,28 @@ function VoyageView.draw()
 	VoyageView.text:set(Voyage.leftText({ dest = VoyageView.dest }, VoyageView.left))
 end
 
+-- 판의 윗자리: 폰에서는 버프 줄과 겹치면 그 아래(riftView.luau의 RiftView.top과 같다 — 2027-01-02 S945)
+function VoyageView.top(): number
+	local H = Layout.RIFT_HUD
+	if not Stage.touchLike() then
+		return H.y
+	end
+	local y = H.yTouch or H.y
+	return y + Stage.underBuffs(VoyageView.box.Name, "tc", math.floor((Stage.REF_W - H.w) / 2), y, VoyageView.box.Size.X.Offset, VoyageView.box.Size.Y.Offset)
+end
+
 -- 판의 아래 끝 — 보이지 않으면 nil(boot.luau의 Guide.setBelow)
 function VoyageView.bottom(): number?
 	if not (VoyageView.box and VoyageView.box.Visible) then
 		return nil
 	end
 	local H = Layout.RIFT_HUD
-	return (if Stage.touchLike() then (H.yTouch or H.y) + Stage.buffDrop else H.y) + VoyageView.box.Size.Y.Offset
+	return VoyageView.top() + VoyageView.box.Size.Y.Offset
 end
 -- 자리: 폰에서는 버프 줄 아래(두 줄이면 그만큼 더 — 2026-12-29 S884)
 function VoyageView.place()
 	local H = Layout.RIFT_HUD
-	Stage.move(VoyageView.box, "tc", math.floor((Stage.REF_W - H.w) / 2), if Stage.touchLike() then (H.yTouch or H.y) + Stage.buffDrop else H.y) -- (Stage.move: 옮긴 만큼 · 화면 안 — 검토 ⑥)
+	Stage.move(VoyageView.box, "tc", math.floor((Stage.REF_W - H.w) / 2), VoyageView.top()) -- (Stage.move: 옮긴 만큼 · 화면 안 — 검토 ⑥)
 end
 
 function VoyageView.start(left: number, dest: string)

@@ -173,6 +173,9 @@ do
 	expect(r.ok and typeof(r.id) == "number" and typeof(r.seed) == "number" and r.seed >= 1 and r.seed < 2147483647 and r.seed == math.floor(r.seed), "마을에서 연다: 판 번호 · 씨앗(1 ~ 2147483646)")
 	expect(r.view.running == true and RG.runs[2] and RG.runs[2].id == r.id and RG.runs[2].seed == r.seed and RG.runs[2].at == T, "서버가 판을 적어 둔다(번호 · 씨앗 · 연 때)")
 	rv = 0.75
+	local twin = RG.on(s, "start", nil, deps)
+	expect(twin.ok and twin.id == r.id and twin.seed == r.seed and RG.runs[2].id == r.id, "곧바로 또 열면(대답이 오기 전에 두 번 눌렀다) 같은 판 — 2027-01-02 S945")
+	T += RG.SAME
 	local r2 = RG.on(s, "start", nil, deps)
 	expect(r2.ok and r2.id ~= r.id and r2.seed ~= r.seed and RG.runs[2].id == r2.id, "다시 열면(「한 번 더」) 새 판 · 다른 씨앗 — 앞의 판은 버린다")
 	local e = RG.on(s, "end", { id = r.id, n = 10, log = {} }, deps)

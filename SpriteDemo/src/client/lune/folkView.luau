@@ -736,8 +736,13 @@ function FolkView.drawResult()
 	end
 	y += 6
 	local bw = math.floor((w - E.pad * 2 - 8) / 2)
-	local again = Ui.button(panel, W.again, E.pad, y, bw, function()
+	local again
+	again = Ui.button(panel, W.again, E.pad, y, bw, function()
+		again:setEnabled(false) -- (대답이 올 때까지 — 두 번 누르지 않게: 2027-01-02 S945)
 		FolkView.again()
+		if again.frame.Parent then
+			again:setEnabled(true)
+		end
 	end, { main = true })
 	again.frame.Name = "FolkAgain"
 	local out = Ui.button(panel, W.out, E.pad + bw + 8, y, bw, function()
@@ -817,11 +822,22 @@ end
 
 -- 서버에 판을 연다 → 열면 판을 띄운다. 돌려주는 것 = 서버의 대답(창이 글을 적는다)
 --  from = 「한 번 더」를 누른 판: 대답이 오기 전에 그 판을 닫았으면 새 판을 띄우지 않는다(2026-12-30 S921)
+--  여는 중에 또 누른 것은 모르는 체한다(2027-01-02 S945 — 디스코드 제보 「투호 278점 · 기록을 보내지 못했다」): 대답이 오기 전에 「한 번 더」를 두 번 누르면 서버는 판을 둘 열어 뒤의 것만 기억하고
+--   화면은 먼저 온 판을 놀아, 끝낸 기록이 반드시 버려졌다. (WAIT초 넘게 대답이 없으면 다시 누를 수 있다)
+local WAIT, asked = 10, nil :: number?
 function FolkView.begin(game: string, from: any?)
 	if not opts or not opts.invoke then
 		return nil
 	end
+	if asked and os.clock() - asked < WAIT then
+		return { ok = true, busy = true }
+	end
+	local mine = os.clock()
+	asked = mine
 	local res = opts.invoke("start", game)
+	if asked == mine then
+		asked = nil
+	end
 	if from and R ~= from then
 		return nil
 	end

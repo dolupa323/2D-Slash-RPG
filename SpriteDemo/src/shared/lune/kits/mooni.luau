@@ -481,8 +481,13 @@ local FALL_N, FALL_GAP = 8, 0.1 -- 레이저 수 · 사이(초)
 local FALL_SPOTS = { 40, 100, 160, 70, 130 } -- 적이 다섯보다 적을 때 채우는 자리(내 앞 몇 도트)
 local NIGHT = 0x10173a -- 물든 하늘의 빛깔(짙은 남색)
 local FALL_LIFE = 1.9 -- 하늘이 물들어 있는 시간(초)
--- 초승달이 뜨는 자리(화면 위 가운데)
-local function moonAt(g): (number, number)
+-- 초승달이 뜨는 자리: 내가 쓴 것 = 내 화면 위 가운데 · 남이 쓴 것 = 그 사람의 머리 위(x, y = 쓴 자리 — 그 사람의 화면에서 보이는 높이쯤)
+--  2027-01-02 S945(디스코드 제보 「다른 무니가 쓴 달빛낙하도 제가 쓴 것처럼 제 화면 중앙에 나타나요」): 전에는 남의 것도 내 카메라에 붙여 그려, 내 화면에 밤하늘이 덮이고 달이 떴다
+local MOON_UP = 104
+local function moonAt(g, x: number, y: number): (number, number)
+	if g.own ~= true then
+		return x, y - MOON_UP
+	end
 	local cam = g.cam
 	return cam.x + 192, cam.y + 34
 end
@@ -518,12 +523,13 @@ local function fall(g)
 	g.fx.add(FALL_LIFE, function(ctx, k)
 		local cam, t = g.cam, k * FALL_LIFE
 		local a = if k < 0.12 then k / 0.12 elseif k > 0.82 then (1 - k) / 0.18 else 1
-		for b = 0, 5 do -- 위가 짙고 아래로 옅어지는 남색
+		local mine = g.own == true -- (화면을 덮는 밤하늘 · 별은 쓴 사람의 화면에만 — 살라맨더 파공권과 같다)
+		for b = 0, if mine then 5 else -1 do -- 위가 짙고 아래로 옅어지는 남색
 			ctx:alpha(a * (0.78 - b * 0.1))
 			ctx:style(NIGHT)
 			ctx:rect(R(cam.x) - 8, R(cam.y) - 8 + b * 40, 400, 40)
 		end
-		for i = 1, 18 do -- 반짝이는 별
+		for i = 1, if mine then 18 else 0 do -- 반짝이는 별
 			if (floor(t * 9) + i) % 4 ~= 0 then
 				local sx, sy = R(cam.x + (i * 67) % 384), R(cam.y + 8 + (i * 37) % 100)
 				ctx:alpha(a * (if i % 3 == 0 then 1 else 0.7))
@@ -535,7 +541,7 @@ local function fall(g)
 				end
 			end
 		end
-		local mx, my = moonAt(g)
+		local mx, my = moonAt(g, x, y)
 		my -= 30 * max(0, 1 - t / 0.3) -- 위에서 내려와 뜬다
 		ctx:alpha(a * 0.25)
 		disc(ctx, mx, my, 22, tone.l)
@@ -548,7 +554,7 @@ local function fall(g)
 		local bx, by = spots[i][1], spots[i][2]
 		g.after(0.3 + (i - 1) * FALL_GAP, function() -- ② 달에서 레이저 발사
 			g.fx.add(0.32, function(ctx, k)
-				local sx, sy = moonAt(g)
+				local sx, sy = moonAt(g, x, y)
 				local th = if k < 0.12 then 12 * (k / 0.12) elseif k < 0.55 then 12 else 12 * (1 - (k - 0.55) / 0.45)
 				if th >= 2 then
 					laser(ctx, tone, sx, sy + 6, bx, by, th)
