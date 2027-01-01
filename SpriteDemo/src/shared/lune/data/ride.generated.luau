@@ -688,7 +688,7 @@ return {
 			speed = 1.5,
 			dash = { speed = 360, dist = 120, cd = 0.8, every = 0.075, life = 0.36, alpha = 0.45 },
 			fly = { rise = 135, sink = 170, top = 78 },
-			seat = { dx = 3, dy = -36 },
+			seat = { dx = 0, dy = -36 },
 			bob = {
 				fly = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 				dash = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
