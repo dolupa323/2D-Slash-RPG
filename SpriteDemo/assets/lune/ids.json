@@ -56,8 +56,8 @@
   "id": "rbxassetid://105450659975716"
  },
  "ui_kit.png": {
-  "hash": "9e56b6c7a6bb61bab586c8f497a76e45",
-  "id": "rbxassetid://86994674216362"
+  "hash": "764fc526d241997721e7931f787b3f5b",
+  "id": "rbxassetid://104121620327489"
  },
  "font_small_2.png": {
   "hash": "a39c57d23acf7233f3419f3f15021ff7",
@@ -4916,8 +4916,8 @@
   "id": "rbxassetid://72988378912655"
  },
  "horn_dye.png": {
-  "hash": "f838b6ff07ae9950cbe00320e47d373a",
-  "id": "rbxassetid://140027502590872"
+  "hash": "9461b92cf2639eb0b9b14a40cea6bd89",
+  "id": "rbxassetid://93558003312790"
  },
  "wskin_fx.png": {
   "hash": "3c1687b77d637b3e72a9f4440cc22ad0",
@@ -5008,16 +5008,16 @@
   "id": "rbxassetid://128149901696977"
  },
  "chars_mask_162.png": {
-  "hash": "d98150c5e685df1cbd09fe74cd6c7f23",
-  "id": "rbxassetid://86986628183511"
+  "hash": "c21b30353b6ada400118499fcd27d8c7",
+  "id": "rbxassetid://98994311710447"
  },
  "chars_mask_163.png": {
-  "hash": "22850d4444bcf0c716bddd51e25a4d14",
-  "id": "rbxassetid://129851879439605"
+  "hash": "e3b5e071584e0083505abcd2c23f88c2",
+  "id": "rbxassetid://95612101245621"
  },
  "chars_163.png": {
-  "hash": "8012d4b22b9a1f20d2a89f27bd45b514",
-  "id": "rbxassetid://131692871371839"
+  "hash": "184e56ed18f47fc1b825b7f133ecc90a",
+  "id": "rbxassetid://108390814180871"
  },
  "chars_164.png": {
   "hash": "fffc5ea8c3e5c165a24656584250c6dc",
@@ -5028,16 +5028,16 @@
   "id": "rbxassetid://98994311710447"
  },
  "chars_mask_161.png": {
-  "hash": "1239be29568fe3622371c488fda07447",
-  "id": "rbxassetid://132376605989127"
+  "hash": "ee3970f1fa92cffdc58a0697d6bb2557",
+  "id": "rbxassetid://128185411029588"
  },
  "chars_162.png": {
-  "hash": "7d8e57fa9e5e84ff7d123b9cac1cd1c2",
-  "id": "rbxassetid://71921089933884"
+  "hash": "fffc5ea8c3e5c165a24656584250c6dc",
+  "id": "rbxassetid://129444477081491"
  },
  "chars_161.png": {
-  "hash": "6662d3aa910fe8d7a95d326d345aacda",
-  "id": "rbxassetid://117219343427451"
+  "hash": "63d73c2b14b83fe6ccc58c3ed00450bf",
+  "id": "rbxassetid://107314111382889"
  },
  "chars_165.png": {
   "hash": "184e56ed18f47fc1b825b7f133ecc90a",
@@ -5046,5 +5046,9 @@
  "chars_mask_165.png": {
   "hash": "e3b5e071584e0083505abcd2c23f88c2",
   "id": "rbxassetid://95612101245621"
+ },
+ "wskin_cover.png": {
+  "hash": "3199951a8b9133e2bd7115da8b4cac27",
+  "id": "rbxassetid://110160764846577"
  }
 }

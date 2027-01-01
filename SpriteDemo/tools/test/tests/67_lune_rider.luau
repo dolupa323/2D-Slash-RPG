@@ -38,6 +38,15 @@ eq(Real.sizeOn(RIDE.riderSize), 1, "1080p: 원래 크기(한 점 5화소)")
 
 -- (아래 ⑤의 WINTER_NEW와 같은 표 — 늑대 · 사슴 · 멧돼지의 id를 쓰지만 그림은 전용 시안의 새 탈것)
 local WINTER_NEW0 = { mount_boar_frost = true, mount_wolf_snow = true, mount_wolf_aurora = true, mount_deer_ice = true, mount_deer_snow = true }
+-- 윤슬 탈것 상자의 새 디자인(2026-12-31 S929) — 늑대 둘 · 사슴 둘 · 멧돼지 둘은 2027-01-01 S935에 그 전 그림으로(사용자 "윤슬시리즈에서 멧돼지, 사슴,늑대라인은 롤백해")
+local LAKE_NEW = { mount_jelly = true, mount_whale = true, mount_serpent = true, mount_cloud = true }
+for id, like in { mount_wolf_lake = "mount_wolf", mount_wolf_dusk = "mount_wolf", mount_deer_lake = "mount_deer", mount_deer_obsidian = "mount_deer", mount_boar_lake = "mount_boar", mount_boar_blossom = "mount_boar" } do
+	local a, b = CHARS.chars[id], CHARS.chars[like]
+	expect(a.fw == b.fw and a.fh == b.fh and a.ox == b.ox and a.oy == b.oy and a.size == b.size, id .. ": 되돌린 그림 = " .. like .. "의 장 그대로(색만)")
+	for clip, c in b.clips do
+		expect(a.clips[clip] ~= nil and #a.clips[clip].frames == #c.frames and a.clips[clip].fps == c.fps, id .. ": 동작 " .. clip)
+	end
+end
 -- ② · ③ 자리와 크기
 for _, m in RIDE.mounts do
 	local rv = RideView.new({}, 4, nil)
@@ -71,7 +80,7 @@ for _, m in RIDE.mounts do
 	-- (2026-12-11 S714: 이끼 골렘 · 황금 골렘의 걷기 = 새 Aether 한 걸음 열두 장 · 서리 비룡의 날기 = 날개가 등 위에서만 오르내리는 여덟 장
 	--  — 사용자 "골렘 라이딩 엄청이상하거든?" · "빙룡 팔이없어져서" — 그 전: 골렘 여덟 장 · 비룡 여섯 장(날개를 배 아래로 내리칠 때 배 밑 발이 가려졌다))
 	--  (같은 날 S714e 사용자 "비룡은 내가 팔요청 하기 이전으로 롤백" — 서리 비룡은 S714 전 그대로(날기 여섯 장 = 아래의 else). 골렘은 S714b 스무 장)
-	local runN = if m.box == "mountbox" then 24 -- (2026-12-31 S929 윤슬 탈것 상자의 열 — 새 디자인 · 장마다 통째로 그린 24장)
+	local runN = if LAKE_NEW[m.id] then 24 -- (2026-12-31 S929 윤슬 탈것 상자의 새 디자인 — 장마다 통째로 그린 24장)
 		elseif string.find(m.id, "^mount_golem") then 20
 		elseif (string.find(m.id, "^mount_wolf") or string.find(m.id, "^mount_boar")) and not WINTER_NEW0[m.id] then 8
 		elseif string.find(m.id, "^mount_deer") and not WINTER_NEW0[m.id] then 7
@@ -107,10 +116,10 @@ end
 local G = req("ReplicatedStorage/shared/lune/config/game")
 for _, m in RIDE.mounts do
 	local size = CHARS.chars[m.id].size
-	-- (2026-12-31 S929: 윤슬 탈것 상자의 열은 새 디자인 — 점 그대로 · 서기 · 달리기 24장)
+	-- (2026-12-31 S929: 윤슬 탈것 상자의 새 디자인 넷 — 점 그대로 · 서기 · 달리기 24장)
 	-- (2026-11-25: the imugi is drawn at its own size 1 - the user: the design as it is, a little smaller; every other mount is drawn larger)
 	-- (2026-12-19 S804: Lv.200 달빛 그리폰 금 · 은 · 동도 도트 그대로의 크기 — 91 x 66점으로 서리 비룡만큼 커서 · 사용자가 본 시험 탭 · gif의 크기)
-	if m.box == "mountbox" or m.id == "mount_remnant" or WINTER_NEW[m.id] or string.find(m.id, "^mount_top200_griffin") or string.find(m.id, "^mount_sl_") or string.find(m.id, "^mount_rb_") then -- (설날의 둘 — 2026-12-23 S846 · 질주 탈것 상자의 여덟 — 2026-12-30 S917)
+	if LAKE_NEW[m.id] or m.id == "mount_remnant" or WINTER_NEW[m.id] or string.find(m.id, "^mount_top200_griffin") or string.find(m.id, "^mount_sl_") or string.find(m.id, "^mount_rb_") then -- (설날의 둘 — 2026-12-23 S846 · 질주 탈것 상자의 여덟 — 2026-12-30 S917)
 		eq(size, 1, m.id .. ": drawn at the dots' own size")
 	else
 		expect(size ~= nil and size > 1, m.id .. ": 탈것은 원래보다 크게 그린다")

@@ -2,6 +2,9 @@
 --  sprite.luau가 부른다: 영웅의 그림(label)의 아이로 얹어 자리 · 크기 · 보이기 · 좌우를 따른다.
 --   무기 스킨 = 장마다 달라지는 점만 담은 판(DYE.skins의 sheet) — 늘 보이는 겹(Skin) + 서기 · 달리기에서 움직이는 겹(SkinA: q.anim)
 --   뿔 염색 = 뿔(살라맨더는 머리카락)의 흰 점 판(DYE.horns.page) — 뿌리에서 몇째 점인가마다 한 겹(Horn1 …)에 색을 입힌다. 뿔의 모양은 한 점도 바뀌지 않는다
+--  (2027-01-01 S935 사용자 「뿔 염색들 시트마다 빈부분 생기잖아 빨간색 염색약썼는데 뿔흰부분보여버리고」: 겹을 제 칸만 한 네모로 얹으면 소수 배율(최대화 창 4.68배 · 폰)에서
+--   로블록스가 몸 그림과 겹의 네모를 따로 화소에 맞춰 1화소씩 어긋나고, 그 틈으로 원래 흰 뿔 · 민트 날이 보였다(스튜디오에서 재현). → 뿔은 겹을 몸 그림과 똑같은 네모로 그리고 그 칸만 보이게 자른다(over · inside).
+--   무기 스킨은 그 밑에 가리개(DYE.cover — 염색 판과 같은 자리 · 몸 그림과 똑같은 네모)를 깔아 원래 날을 그 스킨의 색으로 먼저 덮는다)
 --  자리 = DYE.skinCells · DYE.horns.cells(열쇠 = 그 장의 염색 판 칸 "ux,uy" · 염색 판에 없는 몸은 "p판,x,y")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local data = ReplicatedStorage.shared.lune.data
@@ -135,7 +138,7 @@ function SkinLayer.hornCell(f: any): any
 	return c
 end
 
-local function child(sp: any, name: string, image: string, z: number): ImageLabel
+local function child(sp: any, name: string, image: string, z: number, parent: any?): ImageLabel
 	local o = Instance.new("ImageLabel")
 	o.Name = name
 	o.BackgroundTransparency = 1
@@ -145,6 +148,18 @@ local function child(sp: any, name: string, image: string, z: number): ImageLabe
 	o.ZIndex = z
 	o.Visible = false
 	o.Image = ImgRetry.of(ASSETS[image] or "")
+	o.Parent = parent or sp.label
+	return o
+end
+-- 몸 그림과 똑같은 네모로 그릴 겹을 담는 틀(칸 밖을 자른다)
+local function frame(sp: any, name: string, z: number): Frame
+	local o = Instance.new("Frame")
+	o.Name = name
+	o.BackgroundTransparency = 1
+	o.BorderSizePixel = 0
+	o.ClipsDescendants = true
+	o.ZIndex = z
+	o.Visible = false
 	o.Parent = sp.label
 	return o
 end
@@ -161,7 +176,7 @@ function SkinLayer.wear(sp: any, skinId: any, hornId: any)
 	local skin, horn = SKIN[skinId], HORN[hornId]
 	if sp.sheetQ ~= skin then
 		sp.sheetQ = skin
-		for _, k in { "skinB", "skinA" } do
+		for _, k in { "skinB", "skinX", "skinA" } do
 			if sp[k] then
 				sp[k]:Destroy()
 				sp[k] = nil
@@ -171,6 +186,9 @@ function SkinLayer.wear(sp: any, skinId: any, hornId: any)
 			sp.skinB = child(sp, "Skin", skin.sheet, 2)
 			sp.ovBase = nil -- (새 겹에도 지금의 비침을 입힌다 — 2026-12-30 S921: 「다른 사람의 캐릭터」를 흐리게 해 두면 갈아 낀 무기만 또렷했다)
 			warm(sp.skinB, skin.sheet)
+			sp.skinX = child(sp, "SkinX", DYE.cover, 1) -- 가리개(스킨의 둘째 색 — 가장자리의 그늘처럼 보인다)
+			sp.skinX.Size = UDim2.fromScale(1, 1)
+			warm(sp.skinX, DYE.cover)
 			if skin.anim and skin.deltas > 0 then
 				sp.skinA = child(sp, "SkinA", skin.sheet, 3)
 			end
@@ -181,9 +199,14 @@ function SkinLayer.wear(sp: any, skinId: any, hornId: any)
 		for _, o in sp.hornL or {} do
 			o:Destroy()
 		end
+		if sp.hornC then
+			sp.hornC:Destroy()
+			sp.hornC = nil
+		end
 		sp.hornL = if horn then {} else nil
 		if horn then
-			sp.hornL[1] = child(sp, "Horn1", DYE.horns.page, 4)
+			sp.hornC = frame(sp, "HornC", 4)
+			sp.hornL[1] = child(sp, "Horn1", DYE.horns.page, 1, sp.hornC)
 			warm(sp.hornL[1], DYE.horns.page)
 		end
 	end
@@ -212,6 +235,36 @@ local function put(o: ImageLabel, f: any, right: boolean, k: number, x: number, 
 	return true
 end
 
+-- 몸 그림과 똑같은 네모로: 틀(c)은 칸(x · y · w · h — 판의 자리 · ox · oy = 장에서의 자리)의 둘레 반 점까지만 보이고, 겹(o)은 몸 그림의 네모(f[4] x 보이는 줄) 그대로 — 점의 경계가 몸 그림과 한 화소도 어긋나지 않는다.
+--  (판의 칸 사이는 한 점씩 비어 있다 — 반 점 여유에 이웃 칸이 들어오지 않는다)
+local function over(c: Frame, f: any, right: boolean, w: number, h: number, ox: number, oy: number, rows: number?): boolean
+	local W, H = f[4], rows or f[5]
+	h = min(h, H - oy)
+	if h <= 0 then
+		c.Visible = false
+		return false
+	end
+	local x = if right then ox else W - ox - w
+	c.Position = UDim2.fromScale((x - 0.5) / W, (oy - 0.5) / H)
+	c.Size = UDim2.fromScale((w + 1) / W, (h + 1) / H)
+	c.Visible = true
+	return true
+end
+local function inside(o: ImageLabel, f: any, right: boolean, x: number, y: number, w: number, h: number, ox: number, oy: number, rows: number?)
+	local W, H = f[4], rows or f[5]
+	h = min(h, H - oy)
+	o.Position = UDim2.fromScale(-((if right then ox else W - ox - w) - 0.5) / (w + 1), -(oy - 0.5) / (h + 1))
+	o.Size = UDim2.fromScale(W / (w + 1), H / (h + 1))
+	if right then
+		o.ImageRectOffset = Vector2.new(x - ox, y - oy)
+		o.ImageRectSize = Vector2.new(W, H)
+	else
+		o.ImageRectOffset = Vector2.new(x - ox + W, y - oy)
+		o.ImageRectSize = Vector2.new(-W, H)
+	end
+	o.Visible = true
+end
+
 -- 영웅의 장이 바뀌었다(sprite.luau의 set): 겹들을 그 장에 맞춘다
 function SkinLayer.cut(sp: any, f: any, right: boolean, k: number, rows: number?)
 	sp.ovF, sp.ovR, sp.ovK, sp.ovRows = f, right, k, rows
@@ -223,18 +276,29 @@ function SkinLayer.cut(sp: any, f: any, right: boolean, k: number, rows: number?
 		else
 			sp.skinB.Visible = false
 		end
+		local x = sp.skinX
+		x.Visible = c ~= false and f[8] ~= nil
+		if x.Visible then
+			local w, h = f[4], rows or f[5]
+			x.ImageRectOffset = Vector2.new(if right then f[8] else f[8] + w, f[9])
+			x.ImageRectSize = Vector2.new(if right then w else -w, h)
+		end
 	end
 	local L = sp.hornL
 	if L then
 		local c = SkinLayer.hornCell(f)
 		local n = if not c then 0 elseif sp.hornQ.k == "solid" then 1 else c[7]
 		for i = #L + 1, n do
-			L[i] = child(sp, "Horn" .. i, DYE.horns.page, 4)
+			L[i] = child(sp, "Horn" .. i, DYE.horns.page, 1, sp.hornC)
+		end
+		local seen = c and over(sp.hornC, f, right, c[3], c[4], c[5], c[6], rows)
+		if not seen then
+			sp.hornC.Visible = false
 		end
 		for i, o in L do
-			if i <= n then
+			if seen and i <= n then
 				local at = if sp.hornQ.k == "solid" then 0 else i -- (한 색 = 뿔 모두를 담은 첫 칸 하나)
-				put(o, f, right, k, c[1] + at * (c[3] + 1), c[2], c[3], c[4], c[5], c[6], rows)
+				inside(o, f, right, c[1] + at * (c[3] + 1), c[2], c[3], c[4], c[5], c[6], rows)
 			else
 				o.Visible = false
 			end
@@ -253,6 +317,9 @@ function SkinLayer.tick(sp: any, now: number)
 		sp.ovBase, sp.ovTint = base, tint
 		if sp.skinB then
 			sp.skinB.ImageTransparency, sp.skinB.ImageColor3 = base, tint
+			local r, g, b = rgb(sp.sheetQ.ramp[2])
+			sp.skinX.ImageColor3 = Color3.new(r * tint.R, g * tint.G, b * tint.B)
+			sp.skinX.ImageTransparency = if base > 0.01 then 1 else 0 -- (흐리게 보는 동안은 한 겹만 — 두 겹이 겹치면 무기만 또렷해진다: S921)
 		end
 	end
 	local a = sp.skinA
