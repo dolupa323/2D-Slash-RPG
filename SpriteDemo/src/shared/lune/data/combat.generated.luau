@@ -1854,13 +1854,13 @@ return {
 					pillar = { hit = 30, to = 53, swing = 3 },
 					fall = { hold = 0.8, fade = 0.6 },
 					loops = {
-						open = { 6, 27 },
+						open = { 7, 27 },
 					},
-					back = { breath = 3, wing = 1, rain = 6, pillar = 2, moon = 2, open = 19, roar = 36, death = 36 },
+					back = { breath = 2, wing = 20, rain = 15, pillar = 1, moon = 7, open = 4, roar = 6, death = 21 },
 					first = { moon = 12 },
 					poses = {
-						pulse = { "roar", 21 },
-						choke = { "death", 15 },
+						pulse = { "roar", 22 },
+						choke = { "death", 16 },
 					},
 				},
 				down = "bs_firstdragon_down",

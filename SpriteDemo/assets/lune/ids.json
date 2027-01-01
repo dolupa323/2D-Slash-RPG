@@ -5054,5 +5054,29 @@
  "wskin_ink.png": {
   "hash": "5426518a2427adac792eb3b2b5e9811e",
   "id": "rbxassetid://87388532376556"
+ },
+ "chars_166.png": {
+  "hash": "cce25469a142fa506ecceeab2e5edda9",
+  "id": "rbxassetid://74665644407314"
+ },
+ "chars_167.png": {
+  "hash": "e9b5b047a446bd459f512e47c41ca433",
+  "id": "rbxassetid://108459859649947"
+ },
+ "chars_168.png": {
+  "hash": "91c0e4d5272a314ccd3fa336ce924138",
+  "id": "rbxassetid://122860090935931"
+ },
+ "chars_mask_166.png": {
+  "hash": "2426688571d8f73a83cdee0a367cf725",
+  "id": "rbxassetid://131568793311893"
+ },
+ "chars_mask_167.png": {
+  "hash": "4b11965bf66b0c38790bdf498995a027",
+  "id": "rbxassetid://83942075765850"
+ },
+ "chars_mask_168.png": {
+  "hash": "cca6841898fe202f7e7d3147422e4308",
+  "id": "rbxassetid://104841663656573"
  }
 }
