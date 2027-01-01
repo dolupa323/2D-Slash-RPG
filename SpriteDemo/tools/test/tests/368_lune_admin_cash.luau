@@ -51,7 +51,7 @@ do
 		end
 		eq(#All.list(kind), n, kind .. ": 목록의 수")
 	end
-	expect(All.list("mount")[1].held and All.list("horn")[1].held and All.list("wskin")[1].held, "아직 내놓지 않은 것이 맨 앞")
+	expect(All.list("horn")[1].held and not All.list("mount")[1].held and not All.list("wskin")[1].held, "아직 내놓지 않은 것이 맨 앞(염색 — 무기 상자 · 질주 탈것은 2027-01-01 S941에 열었다)")
 
 	-- 산 것 하나(적힌 것이 아니다)
 	local bought = "mount_deer"
@@ -146,7 +146,13 @@ for _, mode in { "pc", "ph" } do
 	rig.ctask.spawn(Windows.open, "admin", nil, true)
 	rig.run(1)
 	press("Tab_cos")
-	local dodo = "mount_rb_dodo"
+	local dodo = "" -- 아직 없는 탈것 가운데 첫째(목록의 맨 위 — 굴리지 않고 눌린다)
+	for _, q in All.list("mount") do
+		if not c.mounts[q.id] then
+			dodo = q.id
+			break
+		end
+	end
 	press("Do_cos_" .. dodo)
 	expect(c.mounts[dodo] == true and s.riding and g.state.myRide == dodo, mode .. ": 누르면 받아서 바로 탄다")
 	press("Do_cos_" .. dodo)

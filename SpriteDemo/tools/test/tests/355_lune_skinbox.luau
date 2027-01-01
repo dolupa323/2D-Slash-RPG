@@ -28,7 +28,7 @@ do
 			Q[q.id] = q
 		end
 	end
-	for _, e in { { "wskinbox", 399, "wskin", 8, "시즌 1 무기 스킨 뽑기 상자" }, { "wskinbox2", 399, "wskin", 9, "시즌 2 무기 스킨 뽑기 상자" }, { "hornbox", 299, "horn", 27, "염색 뽑기 상자" } } do
+	for _, e in { { "wskinbox", 399, "wskin", 9, "유저참여형 무기 상자 1" }, { "wskinbox2", 399, "wskin", 9, "유저참여형 무기 상자 2" }, { "hornbox", 299, "horn", 27, "염색 뽑기 상자" } } do
 		local id, luna, kind, n, name = table.unpack(e)
 		local p, b = PROD[id], Gacha.box(id)
 		expect(p ~= nil and p.name == name and Cash.lunaPrice(id) == luna and p.random == true and Cash.ready(p), id .. ": 이름 · 값 " .. luna .. " 루나 · 판다")
@@ -51,6 +51,11 @@ do
 			end
 		end
 		expect(math.abs(sum - 100) < 1e-6, id .. ": 확률의 합 100 — " .. sum)
+		if kind == "wskin" then -- (2027-01-01 S941 사용자 "캐시무기는 유저참여형상자 1.2 로 나누어서 등급,확률 정하고": 두 상자의 꼴이 같다 — 레어 셋 19 · 에픽 셋 8 · 유니크 둘 7 · 레전드리 하나 5)
+			for grade, want in { rare = 19, epic = 8, unique = 7, legendary = 5 } do
+				expect(math.abs((by[grade] or 0) - want) < 1e-6, id .. ": " .. grade .. " 하나의 확률 " .. want .. "% — " .. tostring(by[grade]))
+			end
+		end
 		expect(by.rare > by.epic and by.epic > by.unique and by.unique > by.legendary, id .. ": 등급이 높을수록 확률이 낮다")
 		local rows = Odds.box(id, nil).rows
 		expect(#rows == n and string.find(rows[1][1], "레어", 1, true) ~= nil, id .. ": 확률 창에 이름 · 등급이 모두")
@@ -149,6 +154,25 @@ do
 	local now = rows()
 	expect(now.wskinbox ~= nil and now.wskinbox2 == nil and now.hornbox ~= nil, "시즌 1에는 시즌 1 상자만 진열")
 	eq(now.wskinbox.count, "1월 27일까지", "카드에 파는 날")
+	do -- 화면에도 정말 적혀 있다(2027-01-01 S941: 값은 있는데 확률 상품이라고 지워져 한 번도 보이지 않았다)
+		local Shop, text = g.creq("Client/lune/cashShop"), g.creq("Client/modules/ui/pixelText")
+		rig.ctask.spawn(Shop.enter, g.state.shopCtx)
+		rig.run(4)
+		local b = g.findButton("Tab_look")
+		rig.press(b.x, b.y)
+		rig.run(0.8)
+		local seen = false
+		for inst, line in text.Texts() do
+			if line == "1월 27일까지" and inst.Visible then
+				seen = true
+			end
+		end
+		expect(seen, "상점 카드에 「1월 27일까지」가 보인다")
+		Shop.leave(g.state.shopCtx)
+		rig.run(5)
+		rig.from(ME, "Cash", "enter") -- (상점 안에서만 살 수 있다)
+		rig.run(1)
+	end
 	expect(now.hornbox.count == nil or now.hornbox.count == "", "염색 상자에는 날짜가 없다")
 	eq(try("wskinbox2"), 399, "시즌 2 상자는 아직 사지지 않는다")
 	local real = s.acct.wn and s.acct.wn.shift
@@ -331,7 +355,7 @@ end
 -- ⑤ 뽑기 연출 · 여러 개
 do
 	local GachaView = g.creq("Client/lune/ui/gachaView")
-	for _, e in { { "wskinbox2", "wskin_error" }, { "hornbox", "horn_flowing" } } do
+	for _, e in { { "wskinbox2", "wskin_ink" }, { "hornbox", "horn_flowing" } } do
 		local spec = GachaView.specOf(e[1], e[2], nil)
 		expect(spec ~= nil and spec.name == Q[e[2]].name and spec.rare and string.find(spec.line, "레전드리", 1, true) == 1, e[2] .. ": 이름 · 등급이 뜬다 — " .. tostring(spec and spec.line))
 		spec.hero, spec.look = "salamander", { skin = if e[1] == "wskinbox2" then e[2] else nil, horn = if e[1] == "hornbox" then e[2] else nil }

@@ -171,10 +171,12 @@ local function move(p: any, dt: number, g: any, clock: number): boolean
 				p.st, p.t = 2, 0
 			end
 		else
-			if t > 0.26 or not e.splash then
+			local st = e.st or 0.13 -- 튀는 장 하나의 시간(수묵 무기의 먹은 천천히 번진다 — 2027-01-01 S941)
+			local all = if e.st then st * #e.splash else 0.26
+			if t > all or not e.splash then
 				return true
 			end
-			draw(p.d, e.splash[min(#e.splash, 1 + floor(t / 0.13))], p.x, p.gy - D, D, a0 * 0.9)
+			draw(p.d, e.splash[min(#e.splash, 1 + floor(t / st))], p.x, p.gy - D, D, a0 * (if e.st then min(1, (all - t) / (st * 0.8)) else 0.9))
 		end
 		return false
 	elseif m == "leaf" then

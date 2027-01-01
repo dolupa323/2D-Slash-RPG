@@ -1,7 +1,7 @@
--- 아직 내놓지 않은 상자 셋(무기 스킨 · 염색 · 질주 탈것)이 플레이어에게 보이지 않는다(2026-12-31 S923)
+-- 아직 내놓지 않은 상자가 플레이어에게 보이지 않는다(2026-12-31 S923) · 2027-01-01 S941 사용자 "캐시무기는 유저참여형상자 1.2 로 나누어서 … 신규 탈것상자도 확률,등급정해서 넣고" → 무기 상자 둘 · 질주 탈것 상자는 열었고, 염색 상자만 닫혀 있다
 --  사용자: "일단 무기스킨, 염색, 탈것새로운상자 다  일단 유저한테 안보이게 지금 퍼블리시에서 출시안할거야"
 --  진짜 게임 전체에서(보통 플레이어 · PC와 폰): 달빛 상점의 모든 탭 · 작은 분류를 눌러 화면의 글을 읽는다 · 사기 · 선물 · 여러 개 사기를 서버에 바로 보낸다 · 시즌 2의 날에도
-local HELD = { "wskinbox", "wskinbox2", "hornbox", "mountbox2" }
+local HELD = { "hornbox" }
 for _, mode in { "pc", "ph" } do
 	local g = SCREEN_GAME({ seed = 364, who = "riven", levels = { riven = 120 } })
 	local rig, World = g.rig, g.World
@@ -12,22 +12,16 @@ for _, mode in { "pc", "ph" } do
 	end
 	local BM = g.creq("ReplicatedStorage/shared/lune/data/bm.generated")
 	local DYE = g.creq("ReplicatedStorage/shared/lune/data/dye.generated")
-	local RIDE = g.creq("ReplicatedStorage/shared/lune/data/ride.generated")
 	local Cash = g.sreq("ReplicatedStorage/shared/lune/sim/cash")
 	local Winter = g.sreq("ReplicatedStorage/shared/lune/sim/winter")
 	eq(#BM.shop.hold.ids, #HELD, "닫아 둔 상자의 수")
 
-	-- 보이면 안 되는 이름: 상자 셋(시즌 둘) · 그 안의 무기 스킨 17 · 염색 27 · 탈것 8
+	-- 보이면 안 되는 이름: 염색 상자 · 그 안의 염색 27
 	local bad = {}
 	for _, p in BM.products do
 		if table.find(HELD, p.id) then
 			table.insert(bad, p.name)
 			expect(not Cash.ready(Cash.product(p.id)) and not Cash.giftable(p.id), p.id .. ": 팔지 않는다 · 선물할 수 없다")
-		end
-	end
-	for _, q in DYE.skins do
-		if (q.season or 0) > 0 then
-			table.insert(bad, q.name)
 		end
 	end
 	for _, o in BM.boxes.hornbox.pool do
@@ -37,13 +31,8 @@ for _, mode in { "pc", "ph" } do
 			end
 		end
 	end
-	for _, q in RIDE.mounts do
-		if q.box == "mountbox2" then
-			table.insert(bad, q.name)
-		end
-	end
-	eq(#bad, 4 + 17 + 27 + 8, "살필 이름의 수")
-	for _, t in { "유저참여형", "무기 스킨", "염색을 누르면" } do
+	eq(#bad, 1 + 27, "살필 이름의 수")
+	for _, t in { "염색을 누르면", "뿔 염색 하나" } do
 		table.insert(bad, t)
 	end
 
@@ -130,7 +119,7 @@ for _, mode in { "pc", "ph" } do
 		rig.run(0.8)
 		local seen = 0
 		for inst, line in text.Texts() do
-			if shown(inst) and (line == "염색 뽑기 상자" or line == "질주 탈것 상자") then
+			if shown(inst) and (line == "염색 뽑기 상자" or line == "유저참여형 — 뿔 염색 하나") then
 				seen += 1
 			end
 		end

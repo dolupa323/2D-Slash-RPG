@@ -354,6 +354,7 @@ function CashWindow.rows(view, tab: number, gift: boolean?)
 				elseif lim and not gift and not ((isPet or isMount) and v.own) then Format.fill(if lim.per == "week" then W.week else W.once, { n = bought, max = lim.n })
 				else nil,
 			full = (full and not gift) or soldOut == true,
+			sale = p.sale ~= nil,
 		})
 	end
 	return out
@@ -1530,7 +1531,11 @@ function CashWindow.build(body: Frame, ctx, w: number, h: number, arg: any, grid
 					ru.odds.frame.Visible = r.random == true
 					ru.oddsArg = if r.random then (if string.sub(r.id, 1, 7) == "yunseul" then "reroll:150" else "box:" .. r.id) else nil
 					ru.own:set(if r.boxAll then (W.boxAll or W.own) else W.own)
-					ru.count:set(if r.random then "" else (r.count or ""))
+					-- (2027-01-01 S941: 기간 판매 상자의 「1월 27일까지」가 확률 상품이라고 지워져 한 번도 보이지 않았다 → 파는 날은 늘 적는다. 줄 모양의 창에서는 「확률 보기」 단추의 오른쪽에)
+					ru.count:set(if r.random and not r.sale then "" else (r.count or ""))
+					if not ru.card then
+						ru.count:move(S.textX + (if r.random then 70 else 0), S.countY)
+					end
 					ru.count:color(if r.full then C.red else C.accent)
 					ru.price:set(r.price)
 					ru.price:color(if r.state == "soon" or r.state == "soldOut" then C.dim else C.gold)

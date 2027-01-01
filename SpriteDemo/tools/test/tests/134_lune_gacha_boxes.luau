@@ -239,7 +239,7 @@ expect(Cash.grant(fresh, "petbox", "f1", NOW, Account.MAX) and fresh.bm.lastBox.
 eq(Cash.count(fresh.bm, fresh.bm.lastBox.got), 1, "처음 나온 것 = 하나")
 expect(not Cash.grant(fresh, "petbox", "f1", NOW, Account.MAX), "같은 결제 번호는 두 번 주지 않는다")
 -- 확률형도 선물한다(2026-11-11 사용자: "선물이 가능하고 영국 18세이하라던가 그러면 선물이 안된다고떠야지" — 뽑기 제한 계정은 서버가 막는다 · 시험 116 ⑫)
-expect(Cash.giftable("petbox") and not Cash.giftable("mountbox") --[[ 2026-12-30 S914 판매 종료 ]] and not Cash.giftable("wskinbox") and not Cash.giftable("hornbox") --[[ 2026-12-31 S923 아직 내놓지 않음 ]] and Cash.giftable("yunseul"), "확률형 상품도 선물한다")
+expect(Cash.giftable("petbox") and not Cash.giftable("mountbox") --[[ 2026-12-30 S914 판매 종료 ]] and Cash.giftable("wskinbox") and Cash.giftable("mountbox2") --[[ 2027-01-01 S941 열었다 ]] and Cash.giftable("wskinbox2") --[[ 파는 날(1월 28일부터)은 살 때 따로 막는다 — 시험 355 ]] and not Cash.giftable("hornbox") --[[ 2026-12-31 S923 아직 내놓지 않음 ]] and Cash.giftable("yunseul"), "확률형 상품도 선물한다")
 
 -- ④ 많이 열어 본 확률이 표와 맞는다(새 계정 · 처음 한 번 열 때의 분포)
 local rng = Random.new(5)
