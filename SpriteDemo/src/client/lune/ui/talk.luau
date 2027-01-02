@@ -76,6 +76,7 @@ local chat: Frame
 local chatBack, chatTail, chatBody
 local chatNpc: any = nil
 local chatTill = 0
+local chatRaw = "" -- 그 혼잣말의 처음 글(언어가 바뀌면 여기서 다시 — Talk.resay)
 local chatSize = { w = 0, h = 0 }
 
 local function utf8len(s: string): number
@@ -535,6 +536,7 @@ function Talk.say(npc, text: string, seconds: number?)
 	if not chat or npc == Talk.npc then
 		return
 	end
+	chatRaw = text
 	text = require(script.Parent.Parent.input).upShow(text) -- (「문 앞에서 ↑ 키를 …」 — 폰 · WASD: 2026-12-27 S868)
 	chatBody:set(text)
 	local fittedChat = pixelText.Fit(text, B.textW, B.lines, "body")
@@ -548,6 +550,14 @@ function Talk.say(npc, text: string, seconds: number?)
 	chatNpc, chatTill = npc, os.clock() + (seconds or Format.IDLE.show)
 	chat.Visible = true
 	Talk.place()
+end
+
+-- 언어가 바뀌면 떠 있는 혼잣말을 그 말로 다시(남은 시간은 그대로 — 글만 바뀌고 말풍선의 크기는 그대로라 글이 밖으로 넘쳤다: 2027-01-02 S949)
+function Talk.resay()
+	local left = chatTill - os.clock()
+	if chat and chatNpc and left > 0 then
+		Talk.say(chatNpc, chatRaw, left)
+	end
 end
 
 -- 혼잣말 말풍선을 바로 거둔다 — 장면(맵)을 바꿀 때(2026-10-15 사용자: "npc 가 혼잣말 하는데 다음포탈로 넘어가면 그 말풍선이 그대로 있는 문제" —

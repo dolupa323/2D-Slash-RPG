@@ -442,6 +442,9 @@ function Ui.tagLead(label, text: string)
 	if not label.lead then
 		label.lead = pixelText.new(label.Frame, { Text = text, Font = "small_o", Color = C.text, MaxWidth = 80, MaxLines = 1 })
 		label.lead.Frame.Name = "Lead"
+		label.lead.Placed = function() -- (언어가 바뀌면 바뀐 폭으로 — S949)
+			label.lead.Frame.Position = UDim2.fromOffset(-P.padX - Ui.TAG_LEAD_GAP - (label.leadShift or 0) - label.lead.Width, 0)
+		end
 	else
 		label.lead:SetText(text)
 	end
@@ -573,6 +576,7 @@ function Ui.tagTitle(label, text: string, color: Color3?)
 			label.title.Frame.Position = UDim2.fromOffset(math.floor((label.Width - label.title.Width) / 2), M.small + P.padY + Ui.TAG_TITLE_GAP)
 		end
 		label.titleCenter = center
+		label.title.Placed = center -- (언어를 바꾸면 칭호의 폭만 바뀌고 자리는 그대로라 한쪽으로 밀렸다 — 2027-01-02 S949 디스코드 제보 · modules/ui/pixelText.luau RefreshAll이 부른다)
 		label.Frame:GetPropertyChangedSignal("Size"):Connect(center)
 	else
 		label.title:SetText(text)

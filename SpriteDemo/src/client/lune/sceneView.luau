@@ -205,11 +205,12 @@ function SceneView.new(view: Frame, key: string, scene, tagLayer: Frame)
 	self.tagOut = {} -- tagList가 돌려주는 표(장마다 다시 채운다)
 	self.tagRects = {} -- 주민 · 문의 이름표들의 자리 { x, y, w }(화면 틀의 점)
 	local function tag(text: string, wx: number, wy: number, dy: number, color: Color3, portal: any?)
+		local up = if not portal and string.sub(text, 1, #"↑") == "↑" then text else nil -- (고치기 전의 글 — relabelUp: 2027-01-02 S949)
 		if string.sub(text, 1, #"↑") == "↑" then
 			text = require(script.Parent.input).upFix(text) -- (「↑ 불꽃 쏘기」 축포 상자: WASD 타입이면 W — 2026-12-03 점검)
 		end
 		local label = Ui.tag(tagLayer, text, color, 260)
-		table.insert(self.tags, { label = label, wx = wx, wy = wy, dy = dy, portal = portal })
+		table.insert(self.tags, { label = label, wx = wx, wy = wy, dy = dy, portal = portal, up = up })
 		return label
 	end
 	for _, npc in self.npcs do
@@ -550,6 +551,8 @@ function SceneView:relabelUp()
 	for _, t in self.tags do
 		if t.portal and typeof(t.portal.label) == "string" then
 			t.label:SetText(Input.upLead(t.portal.label))
+		elseif t.up then
+			t.label:SetText(Input.upFix(t.up)) -- (마을의 축포 상자 — 언어 · 조작 타입을 바꿔도 맵을 옮길 때까지 옛 글이 남았다 — S949)
 		end
 	end
 end

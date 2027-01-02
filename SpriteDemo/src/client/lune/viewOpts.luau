@@ -164,6 +164,9 @@ function ViewOpts.applyLang()
 		pcall(function()
 			require(script.Parent.chat).build() -- 채팅 창의 탭 자리는 글의 폭으로 놓는다(언어가 바뀌면 다시 — 2026-11-06)
 		end)
+		if ViewOpts.onLang then
+			ViewOpts.onLang() -- 화면의 말로 바꿔 적어 둔 글(「↑ …」) · 떠 있는 주민의 말풍선(boot가 단다 — 2027-01-02 S949)
+		end
 	end
 end
 

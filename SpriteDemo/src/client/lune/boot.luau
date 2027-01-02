@@ -837,6 +837,10 @@ local function enterScene(key: string, x: number, y: number, room)
 	state.tagMark = if state.me then state.me.gmark or false else false -- (길드 마크 — S908)
 	Others.setGuild(state.tag, state.tagGuild, state.tagMark) -- 내 이름표 아래의 길드 이름(2026-11-24)
 	Chat.setGuild(state.tagGuild ~= false) -- 채팅 창의 「길드」 탭 · 보낼 곳(길드가 있을 때만 — 2026-11-24)
+	ViewOpts.onLang = function() -- 언어를 바꾸면(2027-01-02 S949): 「↑ …」 이름표를 그 말로 · 떠 있는 주민의 말풍선을 그 글의 크기로
+		state.relabelUp()
+		Talk.resay()
+	end
 	ViewOpts.onTags = function() -- 설정의 「이름표 — 칭호 · 길드」를 바꾸면: 내 이름표 · 다른 사람들의 이름표를 다시(2026-11-25)
 		if state.tag then
 			Others.setTitle(state.tag, state.tagTitle)
